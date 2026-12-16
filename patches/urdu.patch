@@ -1,0 +1,395 @@
+diff --git a/ext/data/recommended-settings.json b/ext/data/recommended-settings.json
+index 34bd09b..9d081fe 100644
+--- a/ext/data/recommended-settings.json
++++ b/ext/data/recommended-settings.json
+@@ -835,6 +835,35 @@
+             "description": "Turn off Yomitan's internal parser for languages with spaces."
+         }
+     ],
++    "ur": [
++        {
++            "modification": {
++                "action": "set",
++                "path": "scanning.scanResolution",
++                "value": "word"
++            },
++            "description": "Scan text one word at a time (as opposed to one character)."
++        },
++        {
++            "modification": {
++                "action": "set",
++                "path": "translation.searchResolution",
++                "value": "word"
++            },
++            "description": "Lookup whole words in the dictionary."
++        },
++        {
++            "modification": {
++                "action": "push",
++                "path": "sentenceParsing.terminationCharacters",
++                "items": [
++                    {"enabled": true, "character1": "۔", "character2": null, "includeCharacterAtStart": false, "includeCharacterAtEnd": true},
++                    {"enabled": true, "character1": "؟", "character2": null, "includeCharacterAtStart": false, "includeCharacterAtEnd": true}
++                ]
++            },
++            "description": "Add Urdu full stops and question marks to sentence boundaries. Skip if already configured."
++        }
++    ],
+     "vi": [
+         {
+             "modification": {
+diff --git a/ext/js/dom/dom-text-scanner.js b/ext/js/dom/dom-text-scanner.js
+index 4ffe26d..59c94a0 100644
+--- a/ext/js/dom/dom-text-scanner.js
++++ b/ext/js/dom/dom-text-scanner.js
+@@ -23,12 +23,12 @@ import {readCodePointsBackward, readCodePointsForward} from '../data/string-util
+  */
+ export class DOMTextScanner {
+     /**
+-     * A regular expression used to match word delimiters.
++     * Arabic vowel marks, combining hamza and join controls remain inside words.
+      * \p{L} matches any kind of letter from any language
+      * \p{N} matches any kind of numeric character in any script
+      * @type {RegExp}
+      */
+-    static WORD_DELIMITER_REGEX = /[^\w\p{L}\p{N}]/u;
++    static WORD_DELIMITER_REGEX = /[^\w\p{L}\p{N}\u064b-\u0655\u0670\u200c\u200d]/u;
+ 
+     /**
+      * Creates a new instance of a DOMTextScanner.
+diff --git a/ext/js/language/language-descriptors.js b/ext/js/language/language-descriptors.js
+index c3aac0e..bb209e6 100644
+--- a/ext/js/language/language-descriptors.js
++++ b/ext/js/language/language-descriptors.js
+@@ -67,6 +67,8 @@ import {tagalogTransforms} from './tl/tagalog-transforms.js';
+ import {removeUkrainianDiacritics, ukrainianApostropheVariants} from './uk/ukrainian-text-preprocessors.js';
+ import {ukrainianTransforms} from './uk/ukrainian-transforms.js';
+ import {isStringPartiallyUkrainian} from './uk/ukrainian.js';
++import {normalizeUrdu} from './ur/urdu-text-preprocessors.js';
++import {urduTransforms} from './ur/urdu-transforms.js';
+ import {normalizeDiacritics} from './vi/viet-text-preprocessors.js';
+ import {convertFinalLetters, convertYiddishLigatures} from './yi/yiddish-text-postprocessors.js';
+ import {combineYiddishLigatures, removeYiddishDiacritics} from './yi/yiddish-text-preprocessors.js';
+@@ -576,6 +578,14 @@ const languageDescriptors = [
+         },
+         languageTransforms: ukrainianTransforms,
+     },
++    {
++        iso: 'ur',
++        iso639_3: 'urd',
++        name: 'Urdu',
++        exampleText: 'پڑھنا',
++        textPreprocessors: {normalizeUrdu},
++        languageTransforms: urduTransforms,
++    },
+     {
+         iso: 'vi',
+         iso639_3: 'vie',
+diff --git a/ext/js/language/translator.js b/ext/js/language/translator.js
+index b7992b3..d50ec88 100644
+--- a/ext/js/language/translator.js
++++ b/ext/js/language/translator.js
+@@ -644,7 +644,7 @@ export class Translator {
+      */
+     _getNextSubstring(searchResolution, currentString) {
+         const nextSubstringLength = searchResolution === 'word' ?
+-            currentString.search(/[^\p{Letter}][\p{Letter}\p{Number}]*$/u) :
++            currentString.search(/[^\p{Letter}\u064b-\u0655\u0670\u200c\u200d][\p{Letter}\p{Number}\u064b-\u0655\u0670\u200c\u200d]*$/u) :
+             currentString.length - 1;
+         return currentString.substring(0, nextSubstringLength);
+     }
+diff --git a/ext/js/language/ur/urdu-text-preprocessors.js b/ext/js/language/ur/urdu-text-preprocessors.js
+new file mode 100644
+index 0000000..893693f
+--- /dev/null
++++ b/ext/js/language/ur/urdu-text-preprocessors.js
+@@ -0,0 +1,33 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++/** @type {import('language').TextProcessor} */
++export const normalizeUrdu = {
++    name: 'Normalize Urdu spelling',
++    description: 'كِتاب → کتاب',
++    process: (text) => {
++        const normalized = text
++            .replace(/[\ufb50-\ufdff\ufe70-\ufefc]/gu, (character) => character.normalize('NFKC'))
++            .replaceAll('ـ', '')
++            .replace(/[\u064b-\u0652\u200b-\u200f\ufeff]/gu, '')
++            .normalize('NFC')
++            .replaceAll('ك', 'ک')
++            .replaceAll('ي', 'ی')
++            .replaceAll('ه', 'ہ');
++        return normalized.length === 0 || normalized === text ? [text] : [text, normalized];
++    },
++};
+diff --git a/ext/js/language/ur/urdu-transforms.js b/ext/js/language/ur/urdu-transforms.js
+new file mode 100644
+index 0000000..47e124d
+--- /dev/null
++++ b/ext/js/language/ur/urdu-transforms.js
+@@ -0,0 +1,100 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++import {suffixInflection, wholeWordInflection} from '../language-transforms.js';
++
++const conditions = {
++    v: {name: 'Verb', isDictionaryForm: true},
++    n: {name: 'Noun', isDictionaryForm: true},
++    adj: {name: 'Adjective', isDictionaryForm: true},
++};
++
++/** @typedef {keyof typeof conditions} Condition */
++
++/**
++ * Use only single words with a stem of at least two letters. Empty input
++ * conditions prevent another rule from firing after a POS has been assigned.
++ * @param {string} ending
++ * @param {string} replacement
++ * @param {Condition[]} partsOfSpeech
++ * @returns {import('language-transformer').Rule<Condition>}
++ */
++function endingRule(ending, replacement, partsOfSpeech) {
++    return {
++        ...suffixInflection(ending, replacement, [], partsOfSpeech),
++        type: 'other',
++        isInflected: new RegExp('^[ء-غف-يٹپچڈڑژکگںھہۂۃیئےۓ]{2,40}' + ending + '$'),
++    };
++}
++
++/** @type {import('language-transformer').LanguageTransformDescriptor<Condition>} */
++export const urduTransforms = {
++    language: 'ur',
++    conditions,
++    transforms: {
++        habitual: {
++            name: 'habitual participle',
++            rules: ['تا', 'تی', 'تے', 'تیں'].map((ending) => endingRule(ending, 'نا', ['v'])),
++        },
++        infinitive: {
++            name: 'oblique infinitive',
++            rules: [endingRule('نے', 'نا', ['v'])],
++        },
++        imperative: {
++            name: 'imperative',
++            rules: [endingRule('و', 'نا', ['v'])],
++        },
++        subjunctive: {
++            name: 'subjunctive or polite imperative',
++            rules: [endingRule('یں', 'نا', ['v'])],
++        },
++        plural: {
++            name: 'direct plural',
++            rules: [endingRule('یں', '', ['n']), endingRule('یاں', 'ی', ['n'])],
++        },
++        oblique: {
++            name: 'oblique plural',
++            rules: [
++                endingRule('وں', '', ['n']),
++                endingRule('وں', 'ا', ['n']),
++                endingRule('وں', 'ہ', ['n']),
++            ],
++        },
++        masculine: {
++            name: 'masculine oblique or plural',
++            rules: [endingRule('ے', 'ا', ['n', 'adj']), endingRule('ے', 'ہ', ['n'])],
++        },
++        feminine: {
++            name: 'feminine adjective',
++            rules: [endingRule('ی', 'ا', ['adj'])],
++        },
++        perfective: {
++            name: 'irregular perfective',
++            rules: [
++                wholeWordInflection('کیا', 'کرنا', [], ['v']),
++                wholeWordInflection('گیا', 'جانا', [], ['v']),
++                wholeWordInflection('گئی', 'جانا', [], ['v']),
++                wholeWordInflection('گئے', 'جانا', [], ['v']),
++                wholeWordInflection('لیا', 'لینا', [], ['v']),
++                wholeWordInflection('لیے', 'لینا', [], ['v']),
++                wholeWordInflection('دیا', 'دینا', [], ['v']),
++                wholeWordInflection('ہوا', 'ہونا', [], ['v']),
++                wholeWordInflection('ہوئے', 'ہونا', [], ['v']),
++            ],
++        },
++    },
++};
+diff --git a/test/dom-text-scanner.test.js b/test/dom-text-scanner.test.js
+index efe19bb..d88b5f0 100644
+--- a/test/dom-text-scanner.test.js
++++ b/test/dom-text-scanner.test.js
+@@ -192,3 +192,12 @@ describe('DOMTextScanner seek tests', () => {
+         }
+     }
+ });
++
++test('Arabic-script word scanning keeps marks and joiners but stops at punctuation', () => {
++    for (const character of 'کِتَابوں\u200c\u200d') {
++        expect(DOMTextScanner.isWordDelimiter(character)).toBe(false);
++    }
++    for (const character of ' ۔؟،') {
++        expect(DOMTextScanner.isWordDelimiter(character)).toBe(true);
++    }
++});
+diff --git a/test/language/urdu-processors.test.js b/test/language/urdu-processors.test.js
+new file mode 100644
+index 0000000..6c335a7
+--- /dev/null
++++ b/test/language/urdu-processors.test.js
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++import {describe, expect, test} from 'vitest';
++import {normalizeUrdu} from '../../ext/js/language/ur/urdu-text-preprocessors.js';
++
++describe('Urdu lookup variants', () => {
++    test.each([
++        ['كِتَابوں', 'کتابوں'],
++        ['پاني', 'پانی'],
++        ['وه', 'وہ'],
++        ['ﮐتاب', 'کتاب'],
++        ['کـت\u200cاب', 'کتاب'],
++        ['ا\u0653ج', 'آج'],
++        ['A 123 كِتاب!', 'A 123 کتاب!'],
++    ])('%s preserves source and normalizes once', (source, expected) => {
++        expect(normalizeUrdu.process(source)).toStrictEqual([source, expected]);
++        expect(normalizeUrdu.process(expected)).toStrictEqual([expected]);
++    });
++    test.each(['ی ے ہ ھ ن ں', 'ئ ؤ ۓ أ إ', 'ـ', '', 'ک'.repeat(10000)])('keeps %s', (source) => {
++        expect(normalizeUrdu.process(source)).toStrictEqual([source]);
++    });
++});
+diff --git a/test/language/urdu-transforms.test.js b/test/language/urdu-transforms.test.js
+new file mode 100644
+index 0000000..9804c12
+--- /dev/null
++++ b/test/language/urdu-transforms.test.js
+@@ -0,0 +1,68 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++import {describe, expect, test} from 'vitest';
++import {LanguageTransformer} from '../../ext/js/language/language-transformer.js';
++import {urduTransforms} from '../../ext/js/language/ur/urdu-transforms.js';
++
++const transformer = new LanguageTransformer();
++transformer.addDescriptor(urduTransforms);
++
++describe('Urdu dictionary forms', () => {
++    test.each([
++        ['پڑھتا', 'پڑھنا', 'v'],
++        ['پڑھتی', 'پڑھنا', 'v'],
++        ['پڑھتے', 'پڑھنا', 'v'],
++        ['رہنے', 'رہنا', 'v'],
++        ['چاہتی', 'چاہنا', 'v'],
++        ['کھاتے', 'کھانا', 'v'],
++        ['لکھو', 'لکھنا', 'v'],
++        ['کریں', 'کرنا', 'v'],
++        ['لکھیں', 'لکھنا', 'v'],
++        ['کیا', 'کرنا', 'v'],
++        ['گیا', 'جانا', 'v'],
++        ['گئی', 'جانا', 'v'],
++        ['ہوا', 'ہونا', 'v'],
++        ['کتابیں', 'کتاب', 'n'],
++        ['کتابوں', 'کتاب', 'n'],
++        ['لڑکیاں', 'لڑکی', 'n'],
++        ['لڑکوں', 'لڑکا', 'n'],
++        ['بچوں', 'بچہ', 'n'],
++        ['لوگوں', 'لوگ', 'n'],
++        ['ساتھیوں', 'ساتھی', 'n'],
++        ['اچھی', 'اچھا', 'adj'],
++        ['بڑے', 'بڑا', 'adj'],
++    ])('%s offers %s with compatible grammar', (source, lemma, pos) => {
++        const results = transformer.transform(source);
++        expect(results[0].text).toBe(source);
++        const candidate = results.find(({text}) => text === lemma);
++        expect(candidate).toBeDefined();
++        if (!candidate) { return; }
++        for (const grammar of [pos, 'unrecognized', pos === 'v' ? 'n' : 'v']) {
++            const flags = transformer.getConditionFlagsFromPartsOfSpeech([grammar]);
++            expect(LanguageTransformer.conditionsMatch(candidate.conditions, flags)).toBe(grammar === pos);
++        }
++        expect(LanguageTransformer.conditionsMatch(candidate.conditions, 0)).toBe(false);
++        expect(results.length).toBeLessThanOrEqual(5);
++        expect(results.every(({trace}) => trace.length <= 1)).toBe(true);
++    });
++
++    test.each(['Englishتے', 'تیں', '۳۴وں', '؟تا', 'وہ کرتے', 'کتاب۔', 'ا'.repeat(10000) + 'وں'])(
++        'reject malformed or unsupported input %#',
++        (text) => { expect(transformer.transform(text)).toHaveLength(1); },
++    );
++});
+diff --git a/types/ext/language-descriptors.d.ts b/types/ext/language-descriptors.d.ts
+index 8dcd182..b32a52f 100644
+--- a/types/ext/language-descriptors.d.ts
++++ b/types/ext/language-descriptors.d.ts
+@@ -280,6 +280,11 @@ type AllTextProcessors = {
+             ukrainianApostropheVariants: TextProcessor;
+         };
+     };
++    ur: {
++        pre: {
++            normalizeUrdu: TextProcessor;
++        };
++    };
+     vi: {
+         pre: CapitalizationPreprocessors & {
+             normalizeDiacritics: TextProcessor;

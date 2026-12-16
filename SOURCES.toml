@@ -157,3 +157,26 @@ attribution="Entry histories, Kaikki, link license and indicate changes"
 share_alike=true
 status="local"
 unresolved="Urdu spellings can be generated. Require separate Urdu sense review. Do not distribute training frequencies."
+
+[cldr]
+name="Unicode Common Locale Data Repository"
+author="Unicode, Inc."
+version="release-47"
+url="https://raw.githubusercontent.com/unicode-org/cldr/release-47/"
+license="Unicode-3.0"
+license_url="https://github.com/unicode-org/cldr/blob/release-47/LICENSE"
+provenance="Parallel locale labels, long singular units and annotation short names only"
+commercial=true
+redistribution=true
+modification=true
+attribution="Include complete pinned copyright and permission notice"
+share_alike=false
+status="local"
+unresolved="Labels describe specific concepts. Avoid interpreting keyword lists as synonyms."
+
+[cldr.files]
+"LICENSE"="b4c0ae8ef04f7059f96ce5bbe0467f9fe6f6d81bbe13517701dfeb961fb4d0b6"
+"common/annotations/en.xml"="b33e2e88ed2fb8c438c1efa9747b9d845e8d7d74ef0c32342a805c0f46fdd7ec"
+"common/annotations/ur.xml"="b5c6a82fbe4e97e6950fcd2fdfff60f9bf483f434e2afaa65d5ee71da7bcb6ec"
+"common/main/en.xml"="cdb3d09f4d5cd206616a57cc8a8cb54c458c6678758c59b8b817125fe2dfb147"
+"common/main/ur.xml"="9a048d83301a0c3c4acf7b0685a7ba0893918d2a6ccc40630f44391f80d2401e"

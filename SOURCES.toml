@@ -1,0 +1,159 @@
+[kaikki]
+name="English Wiktionary Urdu via Kaikki"
+url="https://kaikki.org/dictionary/Urdu/kaikki.org-dictionary-Urdu.jsonl"
+version="6fef1d227ce1cbc309d38f7475e502bc0f6335dc63f4133c7757c44ed2271ec9"
+author="English Wiktionary contributors, extraction by Kaikki / Wiktextract"
+license="CC BY-SA 4.0 for text"
+license_url="https://creativecommons.org/licenses/by-sa/4.0/"
+provenance="English Wiktionary Urdu entries and inflection tables"
+commercial=true
+redistribution=true
+modification=true
+attribution="Credit contributors via entry links, credit Kaikki, indicate changes and link license"
+share_alike=true
+status="local"
+unresolved="Review individual exceptions, notices and attribution before release"
+
+[wty]
+name="wty-ur-en"
+url="https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/ur/en/wty-ur-en.zip"
+version="87c0e5ed7e33fa39f5f00df4a51bcce6cbad518e0bdb9ae040ec7f1e79b1d76c"
+author="wty contributors"
+provenance="2026.12.13 via Kaikki"
+license="Wiktionary text CC BY-SA 4.0, package unverified"
+license_url="https://en.wiktionary.org/wiki/Wiktionary:Copyrights"
+commercial="unknown"
+redistribution="unknown"
+modification="unknown"
+share_alike=true
+attribution="Wiktionary, Kaikki and wty"
+status="local"
+unresolved="Package rights"
+
+[udtb]
+name="UD Urdu-UDTB test split"
+url="https://github.com/UniversalDependencies/UD_Urdu-UDTB"
+version="f2a5fc0980bb2d6bfd2e152d5a04953addec3881"
+author="IIIT-H, Bhat et al."
+license="CC BY-NC-SA 4.0"
+license_url="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+provenance="Converted Urdu Dependency Treebank, test-s1 through test-s12 plus dev diagnostic and train frequency checks"
+commercial=false
+redistribution="noncommercial only"
+modification="noncommercial only"
+attribution="Bhat et al., The Hindi/Urdu Treebank Project. See upstream README for full publication credits. Selection, lemma mapping and gloss cues added."
+share_alike=true
+status="noncommercial"
+unresolved="Evaluation only. Do not bundle in dictionary."
+
+[readurdu]
+name="Urdu Samajh"
+url="https://github.com/rohan-c0de/ReadUrdu-Devanagari-English"
+version="4cbf70802a9ad39d14318178f489447c6af3899f"
+author="Rohan Upalekar"
+license="Code MIT, combined data claimed CC BY-SA 4.0 in NOTICE"
+license_url="https://github.com/rohan-c0de/ReadUrdu-Devanagari-English/blob/4cbf70802a9ad39d14318178f489447c6af3899f/NOTICE.md"
+provenance="curated + Urdu and Hindi Wiktionary via Kaikki + DSAL Platts + Wikidata labels via QLever + generated forms"
+commercial="unknown"
+redistribution="unknown"
+modification="unknown"
+attribution="Credit curator and each underlying source"
+share_alike="claimed, conflict unresolved"
+status="unknown"
+unresolved="No reliable per-sense rights chain. DSAL restrictions. Curated sources and generated Hindi spellings need review."
+
+[platts]
+name="A dictionary of Urdu, classical Hindi, and English"
+url="https://dsal.uchicago.edu/dictionaries/platts/"
+version="1884 W. H. Allen, DSAL page checked 2026-12-16"
+author="John T. Platts, DSAL transcription"
+license="DSAL links CC BY-NC-ND 2.0"
+license_url="https://creativecommons.org/licenses/by-nc-nd/2.0/"
+provenance="1884 London edition digitized by DSAL"
+commercial=false
+redistribution="noncommercial unchanged subject to license"
+modification="no sharing adaptations under linked terms"
+attribution="Platts and DSAL"
+share_alike=false
+status="unknown"
+unresolved="Separate original from transcription. Seek independent public-domain scans or permission."
+
+[golden]
+name="Urdu English Dictionary v.200riz"
+url="https://downloads.sourceforge.net/project/goldendict/dictionaries/Urdu_English_Dictionary_Ur_En.zip"
+version="f8f0de56b6e840c771396f5d4be5171ec5b787c54fce43d64240eaa6085c488b"
+author="Waseem Siddiqui and Shahab Alam, conversion credited to fast_rizwaan"
+license="Companion text reports noncommercial educational use"
+license_url="https://sourceforge.net/projects/goldendict/files/dictionaries/Urdu_English_Dictionary_Ur_En.zip/download"
+provenance="Word document converted to UTF-16 DSL"
+commercial=false
+redistribution="unknown"
+modification="unknown"
+attribution="Authors and converter"
+share_alike="unknown"
+status="local"
+unresolved="Obtain original grant for conversion and distribution."
+
+[qureshi]
+name="Kitabistan's 20th century standard dictionary"
+url="https://dsal.uchicago.edu/dictionaries/qureshi/"
+version="1971 Lahore"
+author="Bashir Ahmad Qureshi"
+license="Copyright Kitabistan Publishing Co."
+license_url="https://dsal.uchicago.edu/dictionaries/qureshi/"
+provenance="DSAL digital edition"
+commercial="unknown"
+redistribution="unknown"
+modification="unknown"
+attribution="Qureshi and Kitabistan"
+share_alike="unknown"
+status="unknown"
+unresolved="No verified conversion grant"
+
+[apertium]
+name="Apertium Urdu"
+url="https://github.com/apertium/apertium-urd"
+version="8d83e85d124c20697d1a44f0089a93fe34777c5a"
+author="Tyers, Unhammer, Rathi, Choudhary and contributors"
+license="GPL v3 COPYING"
+license_url="https://github.com/apertium/apertium-urd/blob/8d83e85d124c20697d1a44f0089a93fe34777c5a/COPYING"
+provenance="Based on Humayoun's UrduMorph"
+commercial="GPL permits subject to terms"
+redistribution="GPL conditions"
+modification="GPL conditions"
+attribution="Preserve notices"
+share_alike="GPL copyleft"
+status="local"
+unresolved="Check generated-paradigm rights before shipping"
+
+[unimorph]
+name="UniMorph Urdu"
+url="https://github.com/unimorph/urd"
+version="17b2fb34fac79ba7bc4b90f8e10e6a25bac3d396"
+author="UniMorph project"
+license="No license in checked tree"
+license_url="https://github.com/unimorph/urd/tree/17b2fb34fac79ba7bc4b90f8e10e6a25bac3d396"
+provenance="Urdu lemma form feature triples"
+commercial="unknown"
+redistribution="unknown"
+modification="unknown"
+attribution="UniMorph"
+share_alike="unknown"
+status="unknown"
+unresolved="Confirm dataset terms"
+
+[hindi]
+name="English Wiktionary Hindi via Kaikki"
+url="https://kaikki.org/dictionary/Hindi/kaikki.org-dictionary-Hindi.jsonl"
+version="f4a417e93e7d494712a974e0ce167d071d01a75898917e194f4ca58ec7817e6c"
+author="English Wiktionary contributors and Kaikki"
+license="CC BY-SA 4.0 for text"
+license_url="https://creativecommons.org/licenses/by-sa/4.0/"
+provenance="Hindi articles with Urdu-tagged forms, local candidate review only"
+commercial=true
+redistribution=true
+modification=true
+attribution="Entry histories, Kaikki, link license and indicate changes"
+share_alike=true
+status="local"
+unresolved="Urdu spellings can be generated. Require separate Urdu sense review. Do not distribute training frequencies."

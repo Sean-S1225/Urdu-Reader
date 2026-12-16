@@ -1,0 +1,66 @@
+وہ [کتابوں] کا مطالعہ کرتا ہے۔|کتاب|noun|oblique plural|book
+یہ [کتابیں] میری ہیں۔|کتاب|noun|plural|book
+ایک [لڑکا] باہر ہے۔|لڑکا|noun|singular|boy
+دو [لڑکے] آئے۔|لڑکا|noun|plural|boy
+میں نے [لڑکوں] کو بلایا۔|لڑکا|noun|oblique plural|boy
+اس نے [ساتھیوں] سے پوچھا۔|ساتھی|noun|oblique plural|companion
+ہم نے [لوگوں] کو دیکھا۔|لوگ|noun|oblique plural|people
+ان [عورتوں] کی بات سنیں۔|عورت|noun|oblique plural|woman
+تمہاری [باتیں] یاد ہیں۔|بات|noun|plural|talk
+کئی [ممالک] میں بارش ہوئی۔|ملک|noun|irregular plural|country
+ان [بچوں] کو پانی دو۔|بچہ|noun|oblique plural|child
+میرے [دوست] یہاں ہیں۔|دوست|noun|invariant plural|friend
+یہ [اچھی] خبر ہے۔|اچھا|adj|feminine|good
+وہ [اچھے] دوست ہیں۔|اچھا|adj|plural|good
+وہ [بڑی] بہن ہے۔|بڑا|adj|feminine|elder
+دو [بڑے] کمرے ہیں۔|بڑا|adj|plural|big
+یہ [سرخ] پھول ہے۔|سرخ|adj|invariant|red
+وہ روز [پڑھتا] ہے۔|پڑھنا|verb|habitual|read
+وہ اخبار [پڑھتی] ہے۔|پڑھنا|verb|habitual|read
+آپ کیا [پڑھتے] ہیں؟|پڑھنا|verb|habitual|read
+مجھے [پڑھنے] دو۔|پڑھنا|verb|oblique infinitive|read
+وہ یہاں [رہنے] لگا۔|رہنا|verb|oblique infinitive|live
+وہ جانا [چاہتی] ہے۔|چاہنا|verb|habitual|want
+وہ اردو [بولتا] ہے۔|بولنا|verb|habitual|speak
+ہم ساتھ [کھاتے] ہیں۔|کھانا|verb|habitual|eat
+اپنا نام [لکھو]۔|لکھنا|verb|imperative|write
+تم نے یہ [کیا]؟|کرنا|verb|irregular perfective|do
+آپ [کیا] پڑھ رہے ہیں؟|کیا|pron|interrogative|what
+آپ یہ کام [کریں]۔|کرنا|verb|imperative|do
+وہ گھر [گیا]۔|جانا|verb|irregular perfective|go
+امی بازار [گئی] ہیں۔|جانا|verb|irregular perfective|go
+سب کہاں [گئے]؟|جانا|verb|irregular perfective|go
+اس نے قلم [لیا]۔|لینا|verb|irregular perfective|take
+اس نے دو سیب [لیے]۔|لینا|verb|irregular perfective|take
+اس نے جواب [دیا]۔|دینا|verb|irregular perfective|give
+یہ کب [ہوا]؟|ہونا|verb|irregular perfective|happen
+آج [ہوا] تیز ہے۔|ہوا|noun|singular|wind
+ہم بہت خوش [ہوئے]۔|ہونا|verb|irregular perfective|become
+[میں] گھر پر ہوں۔|میں|pron|first person|I
+وہ کمرے [میں] ہے۔|میں|postp|locative|in
+[وہ] کل آیا۔|وہ|pron|third person|he
+وہ [اور] میں گئے۔|اور|conj|coordinator|and
+وہ گھر [سے] نکلا۔|سے|postp|ablative|from
+میں [نہیں] آؤں گا۔|نہیں|adv|negative|not
+یہ [كتاب] میری ہے۔|کتاب|noun|variant|book
+وہ [پاني] پی رہا ہے۔|پانی|noun|variant|water
+یہ میرا [گھر] ہے۔|گھر|noun|singular|house
+وہ [کِتَابوں] پر لکھتا ہے۔|کتاب|noun|variant|book
+اس نے [کـتاب] خریدی۔|کتاب|noun|variant|book
+یہ [کِتاب] ہے۔|کتاب|noun|variant|book
+ایک [ﮐتاب] میز پر ہے۔|کتاب|noun|variant|book
+یہ [ک‌تاب] ہے۔|کتاب|noun|variant|book
+مجھے [فیصلہ کرنا] ہے۔|فیصلہ کرنا|verb|compound|decide
+ان سے [بات کرنا] مشکل ہے۔|بات کرنا|verb|compound|talk
+یہ نظم [یاد کرنا] ہے۔|یاد کرنا|verb|compound|memorize
+ذرا [دیکھ لینا]۔|دیکھ لینا|verb|compound|check
+مجھے [کام کرنا] ہے۔|کام کرنا|verb|compound|work
+میں نے [لیپ ٹاپ] خریدا۔|لیپ ٹاپ|noun|loan|laptop
+کیا [وائی فائی] چل رہا ہے؟|وائی فائی|noun|loan|Wi-Fi
+اس نے [پاس ورڈ] بدلا۔|پاس ورڈ|noun|loan|password
+یہ [کتابھ] غلط لکھا ہے۔|-|-|negative|no match
+یہ [پانےںں] غلط ہے۔|-|-|negative|no match
+یہ [کتابیںوں] درست نہیں۔|-|-|negative|no match
+یہ [پڑھتاتا] غلط ہے۔|-|-|negative|no match
+کوڈ [XYZ۹۸] درج کریں۔|-|-|negative|no match
+نمبر [۱۲۳۴۵۶] ہے۔|-|-|negative|no match

@@ -1,6 +1,6 @@
 const Ajv = require("../yomitan/node_modules/ajv");
 const { execFileSync } = require("node:child_process");
-const zip = process.argv[2] ?? "artifacts/Urdu-Reader-2.zip";
+const zip = process.argv[2] ?? "artifacts/Urdu-Reader-3.zip";
 const unzip = (...args) =>
   execFileSync("unzip", args, { encoding: "utf8", maxBuffer: 64000000 });
 const ajv = new Ajv({ strict: false });

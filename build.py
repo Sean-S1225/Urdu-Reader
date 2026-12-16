@@ -1,4 +1,5 @@
-"""Build only from the pinned Urdu extract. Source archives stay local."""
+"""Build local Urdu dictionaries from pinned extracts and reviewed annotations. Source archives stay local."""
+import modern
 import hashlib, json, re, subprocess, sys, tomllib, unicodedata, zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -31,6 +32,7 @@ def normalize(s):
 
 def build():
     v2 = "--v1" not in sys.argv
+    v3 = v2 and "--v2" not in sys.argv
     meta = sources["kaikki"]
     if "--public" in sys.argv:
         raise SystemExit(
@@ -38,12 +40,24 @@ def build():
         )
     records, tags, links, seen = [], set(), defaultdict(set), set()
     pointers = {}
+    preference = (
+        {(r["surface"], r["pos"]): int(r["score"]) for r in modern.table("preferences")}
+        if v3
+        else {}
+    )
     posmap = dict(noun="n", verb="v", adj="adj")
     for row in map(json.loads, source("kaikki", "ur.jsonl").open()):
         word, pos = row["word"], row["pos"]
         if row["lang_code"] != "ur" or not re.search("[ء-ۿ]", word):
             continue
         forms = row.get("forms", [])
+        if (
+            v3
+            and pos != "verb"
+            and any(h.get("name") == "ur-verb" for h in row.get("head_templates", []))
+            and any(f.get("source") == "conjugation" for f in forms)
+        ):
+            pos = "verb"
         roman = next(
             (f["form"] for f in forms if "romanization" in f.get("tags", [])), ""
         )
@@ -86,8 +100,28 @@ def build():
             pointers[len(records)] = {
                 (normalize(t["word"]), pos) for s in row["senses"] for t in s["form_of"]
             }
+        # A table supports a productive analysis more strongly than a bare
+        # homograph. Yomitan considers scores only after exactness and depth.
+        score = 0
+        if v3:
+            if any(f.get("source") == "declension" for f in forms):
+                score = 1
+            if pos == "verb" and word.endswith("نا"):
+                score = 2
+            score = preference.get((word, pos), score)
+            if word == "بڑا" and pos == "adj":
+                senses.append("elder, older (of a sibling) · Urdu Reader editorial")
         records.append(
-            [word, "", pos, posmap.get(pos, ""), 0, [heading, *senses, credit], -1, ""]
+            [
+                word,
+                "",
+                pos,
+                posmap.get(pos, ""),
+                score,
+                [heading, *senses, credit],
+                -1,
+                "",
+            ]
         )
         if normalize(word) != word:
             links[normalize(word), word, pos].add("spelling")
@@ -112,8 +146,33 @@ def build():
             for spelling in {surface, f["form"]}:
                 if spelling != word:
                     links[spelling, word, pos].add(" ".join(info))
+    if v3:
+        existing = {(r[0], r[2]) for r in records}
+        for word, pos, glosses in modern.additions(
+            source("hindi", "hi.jsonl"), normalize
+        ):
+            if (word, pos) in existing:
+                raise ValueError(f"Unexpected collision: {word}/{pos}")
+            tags.add(pos)
+            records.append([word, "", pos, posmap.get(pos, ""), 0, glosses, -1, ""])
+        for t in modern.table("forms"):
+            links[t["surface"], t["lemma"], t["pos"]].add(t["analysis"])
+        # Two source articles consist entirely of plural references. Keep
+        # both readings of ممالک and fail if their destinations disappear.
+        for i, r in enumerate(records):
+            if r[2] == "noun" and r[0] in ("ممالک", "انتخابات"):
+                if not all("plural of " in g for g in r[5][1:-1]):
+                    raise ValueError(r[0])
+                targets = ["ملک", "مملکت"] if r[0] == "ممالک" else ["انتخاب"]
+                pointers[i] = {(target, "noun") for target in targets}
+                if not all((r[0], target, "noun") in links for target in targets):
+                    raise ValueError(r[0])
     # Plain form-of articles would otherwise outrank the actual gloss.
     lemmas = {(r[0], r[2]) for i, r in enumerate(records) if i not in pointers}
+    if v3:
+        for t in modern.table("forms"):
+            if (t["lemma"], t["pos"]) not in lemmas:
+                raise ValueError(t)
     records = [
         r
         for i, r in enumerate(records)
@@ -131,6 +190,10 @@ def build():
     for (surface, target, pos), labels in sorted(links.items()):
         if surface == target or (target, pos) not in lemmas or not surface:
             continue
+        if v3:
+            # Preserve genuinely ambiguous subjunctives, even where the
+            # extractor flags a malformed column heading.
+            labels = {x.replace("error-unrecognized-form ", "") for x in labels}
         item = [target, [" / ".join(sorted(labels))]]
         if item not in by_surface[surface]:
             by_surface[surface].append(item)
@@ -153,8 +216,20 @@ def build():
         description="Local experiment. Entry links lead to contributors via page history. SHA256 "
         + meta["version"],
     )
+    if v3:
+        index.update(
+            title="Urdu Reader EN 3",
+            revision=meta["version"][:12] + ".3",
+            description=index["description"]
+            + " · Includes editorial glosses and selected Hindi senses via Kaikki "
+            + sources["hindi"]["version"],
+            attribution=index["attribution"]
+            + " · Hindi articles adapted with reviewed POS and gloss edits. See article links for contributors. Editorial additions by Urdu Reader (AI-assisted, speaker review pending).",
+        )
     Path("artifacts").mkdir(exist_ok=True)
     archive = "artifacts/Urdu-Reader-2.zip" if v2 else "artifacts/Urdu-Reader.zip"
+    if v3:
+        archive = "artifacts/Urdu-Reader-3.zip"
     with zipfile.ZipFile(archive, "w") as z:
 
         def write(name, data):

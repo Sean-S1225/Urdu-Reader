@@ -1,4 +1,4 @@
-"""Review candidates only. No candidate is added to a published or local dictionary."""
+"""Review candidates only. Build the local queue against Reader 2. Reader 3 resolves decisions separately."""
 from build import source, normalize
 from audit import rows
 import json, collections, re, csv

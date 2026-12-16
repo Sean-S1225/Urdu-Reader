@@ -10,7 +10,12 @@ def rows(path):
 
 
 if __name__ == "__main__":
-    for path in (source("wty", "wty.zip"), "artifacts/Urdu-Reader.zip", "artifacts/Urdu-Reader-2.zip"):
+    for path in (
+        source("wty", "wty.zip"),
+        "artifacts/Urdu-Reader.zip",
+        "artifacts/Urdu-Reader-2.zip",
+        "artifacts/Urdu-Reader-3.zip",
+    ):
         data = list(rows(path))
         lex = [r for r in data if any(not isinstance(g, list) for g in r[5])]
         heads = {r[0] for r in lex}

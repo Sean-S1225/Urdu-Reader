@@ -13,7 +13,7 @@ assert (
     == Path("test.sha256").read_text().strip()
 )
 bank = defaultdict(list)
-for row in rows("artifacts/Urdu-Reader-2.zip"):
+for row in rows("artifacts/Urdu-Reader-3.zip"):
     bank[row[0]].append(row)
 for group in bank.values():
     for r in group:
@@ -56,3 +56,30 @@ for i, c in enumerate(cases):
         assert data["Reader2-ur"][i]["rank"] == 1
     if c["surface"] == "کتابوں":
         assert not any(e["word"] == "ک" for e in data["Reader2-ur"][i]["hits"])
+
+for surface, lemma in [
+    ("ممالک", "مملکت"),
+    ("بھیجا", "بھیجنا"),
+    ("نکل", "نکلنا"),
+    ("کارروائیاں", "کارروائی"),
+]:
+    assert any(
+        d[0] == lemma for r in bank[surface] for d in r[5] if isinstance(d, list)
+    )
+for surface in ("ممالک", "انتخابات"):
+    assert all(r[2] == "non-lemma" for r in bank[surface])
+assert "death" not in str(bank["میچ"])
+assert "nickel" not in str(bank["نکل"])
+assert any(r[3] == "v" for r in bank["پونا"])
+required = {"ممالک", "انتخابات", "بچوں", "اچھی", "کھاتے", "کریں"}
+for c, old, new in zip(cases, data["Reader2-ur"], data["Reader3-ur"], strict=True):
+    assert not old["useful"] or new["useful"], c["surface"]
+    if c["surface"] in required:
+        assert new["rank"] == 1, c["surface"]
+assert required <= {c["surface"] for c in cases}
+for mode, size in [("dev-ur", 495), ("dev-modern", 2119)]:
+    results = json.loads(Path("reports/comparison-" + mode + ".json").read_text())
+    assert len(results) == size
+    assert all(not r["before"] or r["after"] for r in results)
+    assert all(r["before"] != 1 or r["after"] == 1 for r in results)
+print("Reader 3 ranking and development retention passed.")

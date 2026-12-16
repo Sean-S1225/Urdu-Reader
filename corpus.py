@@ -7,10 +7,27 @@ def prepare():
     seen = {c["surface"] for c in json.loads(Path("reports/cases.json").read_text())}
     pos = {"NOUN": "noun", "ADJ": "adj", "VERB": "verb"}
     targets = {}
+    modern = {}
+    expanded = dict(pos, ADV="adv", ADP="postp", SCONJ="conj")
     for line in next(Path("../UD_Urdu-UDTB").glob("*dev.conllu")).open():
         if line.startswith("# sent_id = "):
             ref = line.strip().split()[-1]
         f = line.split("\t")
+        if (
+            len(f) == 10
+            and f[3] in expanded
+            and f[1] not in seen
+            and re.fullmatch("[ء-غف-يٹ-ۓ]+", f[1])
+        ):
+            modern.setdefault(
+                (f[1], f[2], f[3]),
+                dict(
+                    surface=f[1],
+                    lemma=f[2],
+                    pos=expanded[f[3]],
+                    source=ref + " #" + f[0],
+                ),
+            )
         if len(f) != 10 or f[3] not in pos:
             continue
         token, lemma = f[1:3]
@@ -20,6 +37,9 @@ def prepare():
             (token, lemma, pos[f[3]]),
             dict(surface=token, lemma=lemma, pos=pos[f[3]], source=ref + " #" + f[0]),
         )
+    Path("reports/modern-dev.json").write_text(
+        json.dumps(list(modern.values()), ensure_ascii=False)
+    )
     Path("reports/dev.json").write_text(
         json.dumps(list(targets.values()), ensure_ascii=False)
     )

@@ -5,13 +5,13 @@ import fs from "node:fs";
 import { createTranslatorContext } from "./fixtures/translator-test.js";
 import { createAnkiNoteData } from "../ext/js/data/anki-note-data-creator.js";
 import { getAllLanguageTextProcessors } from "../ext/js/language/languages.js";
-const dir = "../urdu-yomitan/reports/";
+const dir = "@reports/";
 const cases = JSON.parse(fs.readFileSync(dir + "cases.json"));
 const modes = ["xxx"];
 if (getAllLanguageTextProcessors().some((x) => x.iso === "ur"))
   modes.push("ur");
 test("Import dictionary archives and query full spans", async () => {
-  for (const dictionary of ["WTY", "Reader", "Reader2"]) {
+  for (const dictionary of ["WTY", "Reader", "Reader2", "Reader3"]) {
     const { translator } = await createTranslatorContext(
       "@temp/" + dictionary,
       dictionary,
@@ -29,8 +29,8 @@ test("Import dictionary archives and query full spans", async () => {
     const native = modules.get("ur");
     expect(native).toBeDefined();
     const modesToRun =
-      dictionary === "Reader2"
-        ? [...modes, "norm", "dev-norm", "dev-ur"]
+      ["Reader2","Reader3"].includes(dictionary)
+        ? [...modes, "norm", "dev-norm", "dev-ur","dev-modern"]
         : modes;
     for (const mode of modesToRun) {
       const diagnostic = mode.startsWith("dev-");
@@ -38,7 +38,7 @@ test("Import dictionary archives and query full spans", async () => {
       if (mode.endsWith("norm")) modules.delete("ur");
       else modules.set("ur", native);
       const targets = diagnostic
-        ? JSON.parse(fs.readFileSync(dir + "dev.json"))
+        ? JSON.parse(fs.readFileSync(dir + (mode==="dev-modern"?"modern-dev.json":"dev.json")))
         : cases;
       const results = [];
       for (const c of targets) {
@@ -113,7 +113,7 @@ test("Import dictionary archives and query full spans", async () => {
         });
       }
       fs.writeFileSync(
-        dir + (diagnostic ? mode : dictionary + "-" + mode) + ".json",
+        dir + (diagnostic && dictionary==="Reader2" ? mode : dictionary + "-" + mode) + ".json",
         JSON.stringify(results),
       );
     }

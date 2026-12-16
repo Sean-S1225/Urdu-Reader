@@ -83,7 +83,7 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
     await settings.waitForTimeout(1200);
     await settings
       .locator("#dictionary-import-file-input")
-      .setInputFiles("artifacts/Urdu-Reader-2.zip");
+      .setInputFiles("artifacts/Urdu-Reader-3.zip");
     await expect(settings.locator("#dictionary-install-count")).toHaveText(
       "1",
       { timeout: 60000 },
@@ -161,8 +161,13 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
       ["کیا", "کرنا"],
       ["پڑھتی", "پڑھنا"],
       ["گئی", "جانا"],
-      ["ممالک", "ملک"],
-      ["انتخابات", "انتخاب"],
+      ["ممالک", "ملک", null, "country"],
+      ["انتخابات", "انتخاب", null, "election"],
+      ["میچ", "میچ", null, "sports match"],
+      ["پولیس", "پولیس", null, "police force"],
+      ["نکل", "نکلنا", null, "come out"],
+      ["بچوں", "بچہ", null, "child"],
+      ["اچھی", "اچھا", null, "good"],
     ];
     const results = [];
     for (const [word, lemma, sentence, gloss] of checks) {
@@ -186,13 +191,14 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
       await expect.poll(() => heads.allTextContents()).toContain(lemma);
       if (word === "کیا")
         await expect.poll(() => heads.allTextContents()).toContain("کیا");
+      if (gloss) await expect(heads.first()).toHaveText(lemma);
       if (gloss)
         await expect(frame.locator(".definition-list").first()).toContainText(
           gloss,
         );
       if (word === "كتاب" || word === "کریں")
         await page.screenshot({
-          path: word === "كتاب" ? "reports/kaf.png" : "reports/verb.png",
+          path: word === "كتاب" ? "reports/v3-kaf.png" : "reports/v3-verb.png",
         });
       results.push({ word, surface, heads: await heads.allTextContents() });
       console.log(results.at(-1));
@@ -217,7 +223,7 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
       await page.waitForTimeout(300);
     }
     fs.writeFileSync(
-      "reports/browser.json",
+      "reports/v3-browser.json",
       JSON.stringify({ results, notes }, null, 2),
     );
     console.log("PASS", results.length, "hovers", notes.length, "mock notes");

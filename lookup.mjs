@@ -11,7 +11,7 @@ const modes = ["xxx"];
 if (getAllLanguageTextProcessors().some((x) => x.iso === "ur"))
   modes.push("ur");
 test("Import dictionary archives and query full spans", async () => {
-  for (const dictionary of ["WTY", "Reader", "Reader2", "Reader3"]) {
+  for (const dictionary of ["WTY", "Reader", "Reader2", "Reader3","Reader4"]) {
     const { translator } = await createTranslatorContext(
       "@temp/" + dictionary,
       dictionary,
@@ -29,15 +29,19 @@ test("Import dictionary archives and query full spans", async () => {
     const native = modules.get("ur");
     expect(native).toBeDefined();
     const modesToRun =
-      ["Reader2","Reader3"].includes(dictionary)
+      ["Reader2","Reader3","Reader4"].includes(dictionary)
         ? [...modes, "norm", "dev-norm", "dev-ur","dev-modern"]
         : modes;
+    if (dictionary === "Reader4") modesToRun.push("additions");
     for (const mode of modesToRun) {
       const diagnostic = mode.startsWith("dev-");
       const language = mode === "xxx" ? "xxx" : "ur";
       if (mode.endsWith("norm")) modules.delete("ur");
       else modules.set("ur", native);
-      const targets = diagnostic
+      const targets = mode === "additions"
+        ? JSON.parse(fs.readFileSync(dir + "reader4-inventory.json")).map(
+          ([surface,pos,value]) => ({surface,lemma:pos==="non-lemma"?value[0]:surface})
+        ) : diagnostic
         ? JSON.parse(fs.readFileSync(dir + (mode==="dev-modern"?"modern-dev.json":"dev.json")))
         : cases;
       const results = [];

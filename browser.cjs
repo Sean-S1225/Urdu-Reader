@@ -2,7 +2,8 @@ const { chromium } = require("../yomitan/node_modules/playwright");
 const { expect } = require("../yomitan/node_modules/@playwright/test");
 const path = require("node:path"),
   fs = require("node:fs");
-const ext = path.resolve(process.argv[2] || "../yomitan/ext");
+const v4 = process.argv.includes("--v4");
+const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || "../yomitan/ext");
 (async () => {
   const ctx = await chromium.launchPersistentContext("", {
     channel: "chromium",
@@ -51,7 +52,7 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
         : route.request().url() === "https://reading.test/"
           ? route.fulfill({
               contentType: "text/html; charset=utf-8",
-              body: fs.readFileSync("try.html", "utf8"),
+              body: fs.readFileSync(v4 ? "artifacts/try4.html" : "try.html", "utf8"),
             })
           : route.abort(),
     );
@@ -83,7 +84,7 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
     await settings.waitForTimeout(1200);
     await settings
       .locator("#dictionary-import-file-input")
-      .setInputFiles("artifacts/Urdu-Reader-3.zip");
+      .setInputFiles(v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip");
     await expect(settings.locator("#dictionary-install-count")).toHaveText(
       "1",
       { timeout: 60000 },
@@ -169,6 +170,14 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
       ["بچوں", "بچہ", null, "child"],
       ["اچھی", "اچھا", null, "good"],
     ];
+    if (v4) checks.push(
+      ["ایمبولنس", "ایمبولنس", null, "ambulance"],
+      ["تبدیلیوں", "تبدیلی", null, "change"],
+      ["نمائندوں", "نمائندہ", null, "representative"],
+      ["تفتیش", "تفتیش", null, "investigation"],
+      ["گیگابائٹ", "گیگابائٹ", null, "gigabyte"],
+      ["مصنوعی", "مصنوعی ذہانت", null, "artificial intelligence"],
+    );
     const results = [];
     for (const [word, lemma, sentence, gloss] of checks) {
       const loc = page
@@ -179,7 +188,7 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
       await page.keyboard.down("Shift");
       await page.mouse.move(box.x + box.width * 0.52, box.y + box.height / 2);
       const surface =
-        word === "پڑھتی" ? "پڑھتی ہے" : word === "گئی" ? "گئی ہیں" : word;
+        word === "مصنوعی" ? "مصنوعی ذہانت" : word === "پڑھتی" ? "پڑھتی ہے" : word === "گئی" ? "گئی ہیں" : word;
       await expect
         .poll(() => page.evaluate(() => getSelection().toString()))
         .toBe(surface);
@@ -198,7 +207,7 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
         );
       if (word === "كتاب" || word === "کریں")
         await page.screenshot({
-          path: word === "كتاب" ? "reports/v3-kaf.png" : "reports/v3-verb.png",
+          path: v4 ? "reports/v4-" + word + ".png" : word === "كتاب" ? "reports/v3-kaf.png" : "reports/v3-verb.png",
         });
       results.push({ word, surface, heads: await heads.allTextContents() });
       console.log(results.at(-1));
@@ -223,7 +232,7 @@ const ext = path.resolve(process.argv[2] || "../yomitan/ext");
       await page.waitForTimeout(300);
     }
     fs.writeFileSync(
-      "reports/v3-browser.json",
+      v4 ? "reports/v4-browser.json" : "reports/v3-browser.json",
       JSON.stringify({ results, notes }, null, 2),
     );
     console.log("PASS", results.length, "hovers", notes.length, "mock notes");

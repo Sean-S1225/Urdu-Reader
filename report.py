@@ -44,6 +44,9 @@ modes = [
     "Reader3-xxx",
     "Reader3-norm",
     "Reader3-ur",
+    "Reader4-xxx",
+    "Reader4-norm",
+    "Reader4-ur",
 ]
 data = {m: read(m) for m in modes}
 import re
@@ -117,6 +120,8 @@ def score():
             path = "artifacts/Urdu-Reader-2.zip"
         if mode.startswith("Reader3"):
             path = "artifacts/Urdu-Reader-3.zip"
+        if mode.startswith("Reader4"):
+            path = "artifacts/Urdu-Reader-4.zip"
         index = {}
         keys = set()
         for row in rows(path):
@@ -151,7 +156,7 @@ article{background:white;margin:24px 0;padding:22px;border-radius:12px} [lang=ur
 mark{background:#ffe5a4}summary,button{cursor:pointer}button{background:#135c5d;color:white;border:0;padding:10px;border-radius:6px}
 small{color:#506774}.good{color:#006d55}.bad{color:#a2371d}section{overflow:auto}details{border-top:1px solid #ddd;padding:7px}bdi{unicode-bidi:isolate}
 </style><h1>Urdu lookup study</h1>
-<p>109 positive targets · 6 negative controls · 4 dictionaries · 2 profiles plus normalization controls. Each dictionary was enabled alone. The xxx profile is Any / Unknown. The ur profile adds normalization and single-step morphology. The -norm control disables native transforms, keeping normalization and all dictionary links. Reader2 adds source-listed plurals. Reader3 includes reviewed vocabulary and new scores. Several additions address these specific cases. The original held-out news targets are now regression cases because they informed development. Select an entry to inspect the returned glosses.</p>
+<p>109 positive targets · 6 negative controls · 5 dictionaries · 2 profiles plus normalization controls. Each dictionary was enabled alone. The xxx profile is Any / Unknown. The ur profile adds normalization and single-step morphology. The -norm control disables native transforms, keeping normalization and all dictionary links. Reader2 adds source-listed plurals. Reader3 includes reviewed vocabulary and new scores. Reader4 adds selected CLDR labels, editorial entries and explicit forms. Several additions address these specific cases. The original held-out news targets are now regression cases because they informed development. Select an entry to inspect the returned glosses.</p>
 <p>Key and normalized key are raw bank membership before and after optional normalization. Hit requires a full span. Useful requires the expected lemma, POS and an English sense cue in the same headword group. First and top three count useful groups at those ranks. Times are median / p95 milliseconds from one run with simulated IndexedDB. Keys queried include shorter prefixes and form targets.</p>"""
     ]
     for split in ["all", "development", "held-out"]:
@@ -212,7 +217,7 @@ small{color:#506774}.good{color:#006d55}.bad{color:#a2371d}section{overflow:auto
         """<p>Development includes deliberately difficult inflections. The original held-out targets come from 12 adjacent news sentences, selected by hand. Neither sample estimates population coverage. Context and glosses checked by assistant, native review pending. The negative test uses six artificial strings. A lower rank indicates a wrong first choice even if another entry succeeds.</p>
 <p>Local study only. UD Urdu-UDTB, IIIT-H, Bhat et al., <a href="https://github.com/UniversalDependencies/UD_Urdu-UDTB">test split</a>, CC BY-NC-SA 4.0, targets and English cues added. Glosses adapted from <a href="https://en.wiktionary.org/">Wiktionary contributors</a> via Kaikki and WTY, CC BY-SA 4.0. See SOURCES.toml.</p>
 <button onclick="document.querySelectorAll('article').forEach(a=>a.hidden=false)">All cases</button>
-<button onclick="document.querySelectorAll('article').forEach(a=>a.hidden=a.dataset.miss!='1')">Reader3 Urdu misses and ranking errors</button>
+<button onclick="document.querySelectorAll('article').forEach(a=>a.hidden=a.dataset.miss!='1')">Reader4 Urdu misses and ranking errors</button>
 <button onclick="document.querySelectorAll('article').forEach(a=>a.hidden=a.dataset.news!='1')">News only</button>"""
     )
     for i, c in enumerate(cases):
@@ -220,7 +225,7 @@ small{color:#506774}.good{color:#006d55}.bad{color:#a2371d}section{overflow:auto
         a = c["start"]
         b = c["end"]
         miss = int(
-            data["Reader3-ur"][i]["category"] not in ("first", "correct rejection")
+            data["Reader4-ur"][i]["category"] not in ("first", "correct rejection")
         )
         out.append(
             f"""<article data-miss="{miss}" data-news="{int(c['split']=='held-out')}"><small>{i+1} · {esc(c['source'])} · [{a}, {b})</small>

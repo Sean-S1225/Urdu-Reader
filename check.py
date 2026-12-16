@@ -83,3 +83,48 @@ for mode, size in [("dev-ur", 495), ("dev-modern", 2119)]:
     assert all(not r["before"] or r["after"] for r in results)
     assert all(r["before"] != 1 or r["after"] == 1 for r in results)
 print("Reader 3 ranking and development retention passed.")
+
+from compare import read, rank
+from zipfile import ZipFile
+
+with ZipFile("artifacts/Urdu-Reader-3.zip") as old, ZipFile(
+    "artifacts/Urdu-Reader-4.zip"
+) as new:
+    for name in old.namelist():
+        if name != "index.json":
+            assert old.read(name) == new.read(name)
+    assert (
+        Path("raw/cldr/LICENSE").read_text()
+        in json.loads(new.read("index.json"))["attribution"]
+    )
+
+additions = read("reader4-inventory")
+assert len(additions) == len({row[0] for row in additions}) == 465
+for (surface, pos, value, src), result in zip(
+    additions, read("Reader4-additions"), strict=True
+):
+    expected = value[0] if pos == "non-lemma" else surface
+    assert result["hits"] and result["hits"][0]["word"] == expected, surface
+    if pos != "non-lemma":
+        assert any(
+            pos in tags and value in gloss for tags, gloss in result["hits"][0]["defs"]
+        ), surface
+for old_hit, new_hit in zip(data["Reader3-ur"], data["Reader4-ur"], strict=True):
+    assert old_hit["rank"] == new_hit["rank"]
+for group, mode in [("dev", "dev-ur"), ("modern-dev", "dev-modern")]:
+    pairs = [
+        (rank(c, a), rank(c, b))
+        for c, a, b in zip(
+            read(group), read("Reader3-" + mode), read("Reader4-" + mode), strict=True
+        )
+    ]
+    assert all(not a or (b and (a != 1 or b == 1)) for a, b in pairs)
+    print(
+        group,
+        len(pairs),
+        "Reader 4 matches",
+        sum(bool(b) for a, b in pairs),
+        "first",
+        sum(b == 1 for a, b in pairs),
+    )
+print("Reader 4 additions, attribution and retention passed.")

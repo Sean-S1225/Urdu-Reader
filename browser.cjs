@@ -3,7 +3,17 @@ const { expect } = require("../yomitan/node_modules/@playwright/test");
 const path = require("node:path"),
   fs = require("node:fs");
 const v4 = process.argv.includes("--v4");
-const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || "../yomitan/ext");
+const version5 = process.argv.find((x) => x.startsWith("--v5="))?.split("=")[1];
+const packs =
+  version5 === "all"
+    ? ["Reader", "Terminology", "Editorial"]
+    : version5
+      ? [version5]
+      : [];
+const ext = path.resolve(
+  process.argv.slice(2).find((arg) => !arg.startsWith("--")) ||
+    "../yomitan/ext",
+);
 (async () => {
   const ctx = await chromium.launchPersistentContext("", {
     channel: "chromium",
@@ -52,7 +62,14 @@ const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || ".
         : route.request().url() === "https://reading.test/"
           ? route.fulfill({
               contentType: "text/html; charset=utf-8",
-              body: fs.readFileSync(v4 ? "artifacts/try4.html" : "try.html", "utf8"),
+              body: fs.readFileSync(
+                version5
+                  ? "try5.html"
+                  : v4
+                    ? "artifacts/try4.html"
+                    : "try.html",
+                "utf8",
+              ),
             })
           : route.abort(),
     );
@@ -82,24 +99,28 @@ const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || ".
       state: "attached",
     });
     await settings.waitForTimeout(1200);
-    await settings
-      .locator("#dictionary-import-file-input")
-      .setInputFiles(v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip");
-    await expect(settings.locator("#dictionary-install-count")).toHaveText(
-      "1",
-      { timeout: 60000 },
-    );
-    await settings.waitForTimeout(700);
-    if (
-      (await settings.locator("#dictionary-enabled-count").innerText()) === "0"
-    ) {
-      console.log("enabling manually");
+    const archives = version5
+      ? packs.map((pack) => "artifacts/Urdu-" + pack + "-5.zip")
+      : [v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip"];
+    for (const [i, archive] of archives.entries()) {
       await settings
+        .locator("#dictionary-import-file-input")
+        .setInputFiles(archive);
+      await expect(settings.locator("#dictionary-install-count")).toHaveText(
+        String(i + 1),
+        { timeout: 90000 },
+      );
+      await settings.waitForTimeout(700);
+      for (const toggle of await settings
         .locator(".dictionary-enabled")
-        .first()
-        .evaluate((el) => el.click());
+        .all()) {
+        if (!(await toggle.isChecked()))
+          await toggle.evaluate((el) => el.click());
+      }
+      await expect(settings.locator("#dictionary-enabled-count")).toHaveText(
+        String(i + 1),
+      );
     }
-    await expect(settings.locator("#dictionary-enabled-count")).toHaveText("1");
     await settings.reload();
     await expect(lang).toHaveValue("ur");
     await expect(
@@ -170,14 +191,41 @@ const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || ".
       ["بچوں", "بچہ", null, "child"],
       ["اچھی", "اچھا", null, "good"],
     ];
-    if (v4) checks.push(
-      ["ایمبولنس", "ایمبولنس", null, "ambulance"],
-      ["تبدیلیوں", "تبدیلی", null, "change"],
-      ["نمائندوں", "نمائندہ", null, "representative"],
-      ["تفتیش", "تفتیش", null, "investigation"],
-      ["گیگابائٹ", "گیگابائٹ", null, "gigabyte"],
-      ["مصنوعی", "مصنوعی ذہانت", null, "artificial intelligence"],
-    );
+    if (version5) {
+      checks.splice(11, 3);
+      if (!packs.includes("Reader")) checks.length = 0;
+      else
+        checks.push(
+          ["ودیالیہ", "ودیالیہ", "اس ودیالیہ میں بہت سے بچے ہیں۔", "school"],
+          ["ودیالے", "ودیالے", null, "school"],
+          ["گیند", "گیند باز", "یہ گیند باز بہت اچھا ہے۔", "bowler"],
+          ["شکشا", "شکشا", null, "education"],
+          ["آم", "آم"],
+          ["عام", "عام", null, "common"],
+          ["بڑا", "بڑا"],
+        );
+      if (packs.includes("Terminology"))
+        checks.push(
+          ["ایمبولنس", "ایمبولنس", null, "ambulance"],
+          ["گیگابائٹ", "گیگابائٹ", null, "gigabyte"],
+        );
+      if (packs.includes("Editorial"))
+        checks.push(
+          ["پولیس", "پولیس", null, "police force"],
+          ["میچ", "میچ", null, "sports match"],
+          ["تبدیلیوں", "تبدیلی", null, "change"],
+          ["مصنوعی", "مصنوعی ذہانت", null, "artificial intelligence"],
+        );
+    }
+    if (v4)
+      checks.push(
+        ["ایمبولنس", "ایمبولنس", null, "ambulance"],
+        ["تبدیلیوں", "تبدیلی", null, "change"],
+        ["نمائندوں", "نمائندہ", null, "representative"],
+        ["تفتیش", "تفتیش", null, "investigation"],
+        ["گیگابائٹ", "گیگابائٹ", null, "gigabyte"],
+        ["مصنوعی", "مصنوعی ذہانت", null, "artificial intelligence"],
+      );
     const results = [];
     for (const [word, lemma, sentence, gloss] of checks) {
       const loc = page
@@ -188,7 +236,15 @@ const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || ".
       await page.keyboard.down("Shift");
       await page.mouse.move(box.x + box.width * 0.52, box.y + box.height / 2);
       const surface =
-        word === "مصنوعی" ? "مصنوعی ذہانت" : word === "پڑھتی" ? "پڑھتی ہے" : word === "گئی" ? "گئی ہیں" : word;
+        word === "گیند"
+          ? "گیند باز"
+          : word === "مصنوعی"
+            ? "مصنوعی ذہانت"
+            : word === "پڑھتی"
+              ? "پڑھتی ہے"
+              : word === "گئی"
+                ? "گئی ہیں"
+                : word;
       await expect
         .poll(() => page.evaluate(() => getSelection().toString()))
         .toBe(surface);
@@ -205,9 +261,35 @@ const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || ".
         await expect(frame.locator(".definition-list").first()).toContainText(
           gloss,
         );
-      if (word === "كتاب" || word === "کریں")
+      if (version5) {
+        const definitions = frame.locator(".definition-list");
+        const text = (await definitions.allTextContents()).join(" ");
+        if (!packs.includes("Editorial"))
+          expect(text).not.toContain("AI-assisted");
+        if (word === "بڑا")
+          expect(text.includes("elder, older")).toBe(
+            packs.includes("Editorial"),
+          );
+        if (word === "آم") {
+          expect(text).toContain("mango");
+          expect(text).not.toContain("ordinary");
+        }
+        if (word === "ودیالیہ") {
+          expect(text).toContain("विद्यालय");
+          expect(text).toContain("Wiktionary · Hindi");
+        }
+        if (word === "پولیس") expect(text).toContain("AI-assisted");
+        if (word === "ایمبولنس") expect(text).toContain("CLDR");
+      }
+      if (word === "كتاب" || word === "کریں" || word === "گیند")
         await page.screenshot({
-          path: v4 ? "reports/v4-" + word + ".png" : word === "كتاب" ? "reports/v3-kaf.png" : "reports/v3-verb.png",
+          path: version5
+            ? "reports/reader5/" + version5 + "-" + word + ".png"
+            : v4
+              ? "reports/v4-" + word + ".png"
+              : word === "كتاب"
+                ? "reports/v3-kaf.png"
+                : "reports/v3-verb.png",
         });
       results.push({ word, surface, heads: await heads.allTextContents() });
       console.log(results.at(-1));
@@ -232,7 +314,11 @@ const ext = path.resolve(process.argv.slice(2).find(arg => arg !== "--v4") || ".
       await page.waitForTimeout(300);
     }
     fs.writeFileSync(
-      v4 ? "reports/v4-browser.json" : "reports/v3-browser.json",
+      version5
+        ? "reports/reader5/browser-" + version5 + ".json"
+        : v4
+          ? "reports/v4-browser.json"
+          : "reports/v3-browser.json",
       JSON.stringify({ results, notes }, null, 2),
     );
     console.log("PASS", results.length, "hovers", notes.length, "mock notes");

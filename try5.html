@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Urdu Reader · browser checks</title>
+<style>
+body{max-width:760px;margin:3em auto;padding:0 1em;color:#153343;font:17px/1.55 system-ui}
+h1{margin-bottom:0}h2{font-size:19px;margin:1.4em 0 .5em;border-top:1px solid #cadadd;padding-top:.8em}
+div{font:31px/2.35 "Noto Nastaliq Urdu","Geeza Pro",serif}
+b{background:#e1f3ed;border-radius:5px}summary{cursor:pointer;color:#13645b}
+small{color:#476679}
+</style>
+<h1>Urdu Reader 5</h1>Disable Reader 4 and earlier editions. Start with <strong>Urdu Reader EN 5</strong> alone.<br>
+Hold Shift and hover over a highlighted word. Try the middle as well as the right edge.
+If the page is local, enable extension access to file URLs in the test profile.
+<h2>1 · Check the dictionary</h2>
+<small>These are Urdu Wiktionary entries. Check that Urdu Reader is enabled.</small>
+<div lang="ur" dir="rtl">یہ <b>کتاب</b> میری ہے۔<br>وہ <b>کتابوں</b> کا مطالعہ کرتا ہے۔</div>
+<details><summary>Expected result</summary>Both should return کتاب (book). The second is a dictionary inflection.</details>
+<h2>2 · Check the Urdu profile</h2>
+<small>The first line uses Arabic kaf U+0643. The second has an exact dictionary link and tests word boundaries.</small>
+<div lang="ur" dir="rtl">یہ <b>كتاب</b> میری ہے۔<br>وہ <b>کِتَابوں</b> پر لکھتا ہے۔<br>یہ <b>کـتاب</b> میری ہے۔</div>
+<details><summary>Expected result</summary>All three should return کتاب in Urdu mode. If only the first section works, select Urdu and apply the recommended word settings. If only the middle line works here, normalization may be inactive.</details>
+<h2>3 · Check grammar and sentence boundaries</h2>
+<div lang="ur" dir="rtl">آپ کہاں ہیں؟ براہ کرم یہ کام <b>کریں</b>۔ پھر مجھے بتائیں۔<br>تم نے یہ <b>کیا</b>؟<br>وہ روز اخبار <b>پڑھتی</b> ہے۔<br>امی بازار <b>گئی</b> ہیں۔</div>
+<details><summary>Expected results</summary>کریں → کرنا requires native grammar and the Reader dictionary. The sentence should start with براہ and end at the first full stop. کیا offers both what and do. The last two can select the full conjugated phrase including its auxiliary.</details>
+<h2>4 · Check formal plurals</h2>
+<div lang="ur" dir="rtl">کئی <b>ممالک</b> میں <b>انتخابات</b> ہوئے۔</div>
+<details><summary>Expected results</summary>Look for ملک (country) and انتخاب (election).</details>
+<h2>5 · Documented Hindi mappings</h2>
+<small>Reader alone should show the Devanagari headword and a Hindi Wiktionary link. Start at the first word for the cricket example.</small>
+<div lang="ur" dir="rtl">اس <b>ودیالیہ</b> میں بہت سے بچے ہیں۔<br>وہ <b>ودیالے</b> گیا۔<br>یہ <b>گیند</b> باز بہت اچھا ہے۔<br><b>شکشا</b> سب کے لیے ضروری ہے۔</div>
+<details><summary>Expected results</summary>Both spellings lead to विद्यालय (school). گیند باز should select both words and show गेंदबाज़ (bowler). شکشا should show शिक्षा (education).</details>
+<h2>6 · Check distinct meanings</h2>
+<div lang="ur" dir="rtl">یہ <b>آم</b> میٹھا ہے۔<br>یہ ایک <b>عام</b> مسئلہ ہے۔<br>ان <b>بچوں</b> کو پانی دو۔<br>یہ <b>اچھی</b> خبر ہے۔</div>
+<details><summary>Expected results</summary>آم includes mango, عام means common. بچوں should show child and اچھی should show good.</details>
+<h2>7 · Optional terminology</h2>
+<small>Enable Urdu Terminology EN 5 for Unicode CLDR labels.</small>
+<div lang="ur" dir="rtl">فوراً <b>ایمبولنس</b> بلائیں۔<br>ایک <b>گیگابائٹ</b> کافی ہے۔</div>
+<h2>8 · Optional AI-assisted definitions</h2>
+<small>Only enable Urdu Editorial EN 5 if you want AI-assisted definitions. With Reader alone, بڑا has its source senses. Enabling Editorial adds the sibling sense.</small>
+<div lang="ur" dir="rtl">وہ میرا <b>بڑا</b> بھائی ہے۔<br>کل ایک <b>میچ</b> ہوا۔<br><b>پولیس</b> وہاں پہنچی۔<br>ان <b>تبدیلیوں</b> پر غور کریں۔<br>ہم <b>مصنوعی</b> ذہانت پر بات کرتے ہیں۔</div>
+</html>

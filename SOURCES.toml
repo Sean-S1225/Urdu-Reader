@@ -306,3 +306,19 @@ license_url="https://creativecommons.org/publicdomain/mark/1.0/"
 status="research"
 commercial="unreviewed"
 unresolved="Review scan terms and OCR quality before reuse. Independent of DSAL."
+
+[english_tables]
+name="English Wiktionary English articles via Kaikki, Hindi and Urdu translation tables"
+url="https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl"
+upstream_sha256="ce2b80e5ad1132f14cedd2f531a606e1f0c6aeab422d50515e88db13a16a59a7"
+version="a3633a5ca8f2827a3a05d396d8d3704c68681bbcfe396e0f478a7058201677c3"
+author="English Wiktionary contributors via Kaikki / Wiktextract"
+license="CC BY-SA 4.0 for text"
+license_url="https://creativecommons.org/licenses/by-sa/4.0/"
+provenance="Version hashes the filtered JSONL made by extract_english.py. Upstream hash covers the complete stream."
+commercial=true
+redistribution=true
+modification=true
+share_alike=true
+status="local"
+unresolved="Review individual exceptions, attribution and linked translation subpages before public release"

@@ -7,15 +7,20 @@ import { createDictionaryArchiveData } from "../dev/dictionary-archive-util.js";
 import { DictionaryImporter } from "../ext/js/dictionary/dictionary-importer.js";
 import { DictionaryImporterMediaLoader } from "../ext/js/dictionary/dictionary-importer-media-loader.js";
 
-const dir = "@reports/extended/";
 const temp = "@temp/";
+const tableCheck = !fs.existsSync(temp + "ur1");
+const dir = tableCheck ? "@reports/english/" : "@reports/extended/";
 const queries = JSON.parse(fs.readFileSync(dir + "queries.json"));
 const verify = fs.existsSync(temp + "ur");
 test("Full-span protection and cross-script coverage", async () => {
   const protectedKeys = {};
   for (const [language, keys] of Object.entries(queries)) {
     const base = language + "0";
-    const packs = language === "ur" ? ["ur0", "ur1", "ur2"] : ["hi0"];
+    const packs = tableCheck
+      ? [base]
+      : language === "ur"
+        ? ["ur0", "ur1", "ur2"]
+        : ["hi0"];
     if (verify) packs.push(language);
     const { translator } = await createTranslatorContext(temp + base, base);
     {

@@ -2,11 +2,13 @@ const { chromium } = require("../yomitan/node_modules/playwright");
 const { expect } = require("../yomitan/node_modules/@playwright/test");
 const path = require("node:path"),
   fs = require("node:fs");
+const english = process.argv.includes("--en");
+const tables = english || process.argv.includes("--supplement");
 const companions = process.argv.includes("--companions");
 const extended = process.argv.includes("--extended");
 const hindi = process.argv.includes("--hi");
-const model = hindi ? "Hindi" : "Urdu";
-const language = hindi ? "hi" : "ur";
+const model = english ? "English" : hindi ? "Hindi" : "Urdu";
+const language = english ? "en" : hindi ? "hi" : "ur";
 const v4 = process.argv.includes("--v4");
 const version5 = process.argv.find((x) => x.startsWith("--v5="))?.split("=")[1];
 const packs =
@@ -68,17 +70,19 @@ const ext = path.resolve(
           ? route.fulfill({
               contentType: "text/html; charset=utf-8",
               body: fs.readFileSync(
-                companions
-                  ? "companions.html"
-                  : extended
-                    ? "extended.html"
-                    : hindi
-                      ? "hindi.html"
-                      : version5
-                        ? "try5.html"
-                        : v4
-                          ? "artifacts/try4.html"
-                          : "try.html",
+                tables
+                  ? "english.html"
+                  : companions
+                    ? "companions.html"
+                    : extended
+                      ? "extended.html"
+                      : hindi
+                        ? "hindi.html"
+                        : version5
+                          ? "try5.html"
+                          : v4
+                            ? "artifacts/try4.html"
+                            : "try.html",
                 "utf8",
               ),
             })
@@ -126,6 +130,26 @@ const ext = path.resolve(
         "artifacts/community/" + model + "-Concepts-1.zip",
       );
       if (hindi) archives.push("artifacts/companions/Hindi-Reverse-1.zip");
+    }
+    if (tables) {
+      archives.splice(
+        0,
+        archives.length,
+        ...(english
+          ? [
+              "artifacts/english/English-Urdu-Tables-1.zip",
+              "artifacts/english/English-Hindi-Tables-1.zip",
+              "artifacts/english/English-Hindi-FreeDict-1.zip",
+              "artifacts/community/English-Urdu-Concepts-1.zip",
+              "artifacts/community/English-Hindi-Concepts-1.zip",
+            ]
+          : [
+              hindi
+                ? "artifacts/Hindi-Reader-1.zip"
+                : "artifacts/Urdu-Reader-5.zip",
+              "artifacts/english/" + model + "-Table-Supplement-1.zip",
+            ]),
+      );
     }
     for (const [i, archive] of archives.entries()) {
       await settings
@@ -339,6 +363,42 @@ const ext = path.resolve(
               ["آم", "آم", null, "mango", "IndoWordNet 3462"],
             ]),
       );
+    if (tables)
+      checks.splice(
+        0,
+        checks.length,
+        ...(english
+          ? [
+              [
+                "mango",
+                "mango",
+                "I ate a mango.",
+                "آم",
+                "English translation table",
+              ],
+              ["book", "book", null, "किताब"],
+              ["water", "water", null, "पानी"],
+            ]
+          : hindi
+            ? [
+                [
+                  "डिक्शनरी",
+                  "डिक्शनरी",
+                  null,
+                  "dictionary",
+                  "English translation table",
+                ],
+              ]
+            : [
+                [
+                  "ڈکشنری",
+                  "ڈکشنری",
+                  null,
+                  "dictionary",
+                  "English translation table",
+                ],
+              ]),
+      );
     for (const [word, lemma, sentence, gloss, provenance] of checks) {
       const loc = page
         .locator("b")
@@ -375,6 +435,16 @@ const ext = path.resolve(
         await expect(frame.locator(".definition-list").first()).toContainText(
           gloss,
         );
+      if (tables) {
+        const defs = frame.locator(".definition-list").first();
+        await expect(defs).toContainText("English translation table");
+        if (word === "mango") {
+          for (const str of ["आम", "FreeDict", "IndoWordNet"])
+            await expect(defs).toContainText(str);
+          await expect(defs).not.toContainText("عام");
+        }
+        await page.screenshot({ path: "reports/english/" + word + ".png" });
+      }
       if (version5) {
         const definitions = frame.locator(".definition-list");
         const text = (await definitions.allTextContents()).join(" ");
@@ -463,21 +533,23 @@ const ext = path.resolve(
       await page.waitForTimeout(300);
     }
     fs.writeFileSync(
-      companions
-        ? "reports/companions/" + language + ".json"
-        : extended
-          ? "reports/extended/" + language + ".json"
-          : hindi
-            ? "reports/hindi/browser.json"
-            : version5
-              ? (ext.endsWith("chrome-hindi-test")
-                  ? "reports/hindi/browser-"
-                  : "reports/reader5/browser-") +
-                version5 +
-                ".json"
-              : v4
-                ? "reports/v4-browser.json"
-                : "reports/v3-browser.json",
+      tables
+        ? "reports/english/" + language + ".json"
+        : companions
+          ? "reports/companions/" + language + ".json"
+          : extended
+            ? "reports/extended/" + language + ".json"
+            : hindi
+              ? "reports/hindi/browser.json"
+              : version5
+                ? (ext.endsWith("chrome-hindi-test")
+                    ? "reports/hindi/browser-"
+                    : "reports/reader5/browser-") +
+                  version5 +
+                  ".json"
+                : v4
+                  ? "reports/v4-browser.json"
+                  : "reports/v3-browser.json",
       JSON.stringify({ results, notes }, null, 2),
     );
     console.log("PASS", results.length, "hovers", notes.length, "mock notes");

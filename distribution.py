@@ -1,8 +1,14 @@
 """Local build policy. Eligibility for testing is never release approval."""
 from build import sources
 
-WEB = {"kaikki": {"source text"}, "hindi": {"source text"}, "cldr": {"parallel label"}}
+WEB = {
+    "english_tables": {"source table"},
+    "kaikki": {"source text"},
+    "hindi": {"source text"},
+    "cldr": {"parallel label"},
+}
 PACKS = {
+    "EnglishTables": {"english_tables"},
     "Reader": {"kaikki", "hindi"},
     "Hindi": {"hindi"},
     "Terminology": {"cldr"},
@@ -11,6 +17,7 @@ PACKS = {
     "ExamplesUrdu": {"kaikki"},
     "ExamplesHindi": {"hindi"},
     "ReverseHindi": {"freedict_eng_hin"},
+    "ForwardHindi": {"freedict_eng_hin"},
     "ConceptsUrdu": {"iwn_links", "pwn"},
     "ConceptsHindi": {"iwn_links", "pwn"},
 }

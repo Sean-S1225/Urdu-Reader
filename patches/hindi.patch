@@ -1,0 +1,389 @@
+diff --git a/ext/data/recommended-settings.json b/ext/data/recommended-settings.json
+index 9d081fe..b46c0cf 100644
+--- a/ext/data/recommended-settings.json
++++ b/ext/data/recommended-settings.json
+@@ -390,6 +390,33 @@
+         }
+     ],
+     "hi": [
++        {
++            "modification": {
++                "action": "set",
++                "path": "scanning.scanResolution",
++                "value": "word"
++            },
++            "description": "Scan text one word at a time (as opposed to one character)."
++        },
++        {
++            "modification": {
++                "action": "set",
++                "path": "translation.searchResolution",
++                "value": "word"
++            },
++            "description": "Lookup whole words in the dictionary."
++        },
++        {
++            "modification": {
++                "action": "push",
++                "path": "sentenceParsing.terminationCharacters",
++                "items": [
++                    {"enabled": true, "character1": "।", "character2": null, "includeCharacterAtStart": false, "includeCharacterAtEnd": true},
++                    {"enabled": true, "character1": "॥", "character2": null, "includeCharacterAtStart": false, "includeCharacterAtEnd": true}
++                ]
++            },
++            "description": "Add Hindi danda and double danda to sentence boundaries. Skip if already configured."
++        },
+         {
+             "modification": {
+                 "action": "set",
+diff --git a/ext/js/dom/dom-text-scanner.js b/ext/js/dom/dom-text-scanner.js
+index 59c94a0..4d5c6eb 100644
+--- a/ext/js/dom/dom-text-scanner.js
++++ b/ext/js/dom/dom-text-scanner.js
+@@ -23,12 +23,12 @@ import {readCodePointsBackward, readCodePointsForward} from '../data/string-util
+  */
+ export class DOMTextScanner {
+     /**
+-     * Arabic vowel marks, combining hamza and join controls remain inside words.
++     * Arabic marks, Devanagari marks and join controls remain inside words.
+      * \p{L} matches any kind of letter from any language
+      * \p{N} matches any kind of numeric character in any script
+      * @type {RegExp}
+      */
+-    static WORD_DELIMITER_REGEX = /[^\w\p{L}\p{N}\u064b-\u0655\u0670\u200c\u200d]/u;
++    static WORD_DELIMITER_REGEX = /[^\w\p{L}\p{N}\u064b-\u0655\u0670\u0900-\u0903\u093a-\u093c\u093e-\u094f\u0951-\u0957\u0962\u0963\u200c\u200d]/u;
+ 
+     /**
+      * Creates a new instance of a DOMTextScanner.
+diff --git a/ext/js/language/hi/hindi-text-preprocessors.js b/ext/js/language/hi/hindi-text-preprocessors.js
+new file mode 100644
+index 0000000..05ed3ef
+--- /dev/null
++++ b/ext/js/language/hi/hindi-text-preprocessors.js
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++/**
++ * Keep the source for offsets and exact matches. NFC decomposes characters
++ * such as U+0958 into a consonant and nukta. Never strip the nukta.
++ * @type {import('language').TextProcessor}
++ */
++export const normalizeHindi = {
++    name: 'Normalize Hindi spelling',
++    description: 'क़लम → क़लम',
++    process: (text) => {
++        const normalized = text.replace(/[\u0900-\u097f\u200c\u200d]+/gu, (run) => run.replace(/्[\u200c\u200d](?=[क-हक़-य़])/gu, '्').normalize('NFC'));
++        return normalized === text ? [text] : [text, normalized];
++    },
++};
+diff --git a/ext/js/language/hi/hindi-transforms.js b/ext/js/language/hi/hindi-transforms.js
+new file mode 100644
+index 0000000..cd5ea3b
+--- /dev/null
++++ b/ext/js/language/hi/hindi-transforms.js
+@@ -0,0 +1,109 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++import {suffixInflection, wholeWordInflection} from '../language-transforms.js';
++
++const conditions = {
++    v: {name: 'Verb', isDictionaryForm: true},
++    n: {name: 'Noun', isDictionaryForm: true},
++    na: {name: 'Alternating ā noun', isDictionaryForm: true},
++    nf: {name: 'Feminine consonant noun', isDictionaryForm: true},
++    nv: {name: 'Noun with एँ plural', isDictionaryForm: true},
++    va: {name: 'Verb with ā stem', isDictionaryForm: true},
++    adj: {name: 'Adjective', isDictionaryForm: true},
++};
++
++/** @typedef {keyof typeof conditions} Condition */
++
++/**
++ * Use only single words with a stem starting with a Devanagari letter. Empty input
++ * conditions prevent another rule from firing after a POS has been assigned.
++ * @param {string} ending
++ * @param {string} replacement
++ * @param {Condition[]} partsOfSpeech
++ * @returns {import('language-transformer').Rule<Condition>}
++ */
++function endingRule(ending, replacement, partsOfSpeech) {
++    return {
++        ...suffixInflection(ending, replacement, [], partsOfSpeech),
++        type: 'other',
++        isInflected: new RegExp('^[अ-हक़-य़][ऀ-ःअ-ह़ा-ौ्क़-य़]{1,39}' + ending + '$'),
++    };
++}
++
++/** @type {import('language-transformer').LanguageTransformDescriptor<Condition>} */
++export const hindiTransforms = {
++    language: 'hi',
++    conditions,
++    transforms: {
++        habitual: {
++            name: 'habitual participle',
++            rules: ['ता', 'ती', 'ते', 'तीं'].map((s) => endingRule(s, 'ना', ['v'])),
++        },
++        infinitive: {
++            name: 'oblique infinitive',
++            rules: [endingRule('ने', 'ना', ['v'])],
++        },
++        conjunctive: {
++            name: 'conjunctive participle',
++            rules: [endingRule('कर', 'ना', ['v'])],
++        },
++        imperative: {
++            name: 'imperative or subjunctive',
++            rules: ['ो', 'ें', 'िए', 'िये'].map((s) => endingRule(s, 'ना', ['v'])),
++        },
++        plural: {
++            name: 'direct plural',
++            rules: [endingRule('ें', '', ['nf']), endingRule('ियाँ', 'ी', ['n']), endingRule('ियां', 'ी', ['n']), endingRule('एं', '', ['nv']), endingRule('एँ', '', ['nv'])],
++        },
++        oblique: {
++            name: 'oblique plural',
++            rules: [endingRule('ों', '', ['n']), endingRule('ों', 'ा', ['na']), endingRule('ियों', 'ी', ['n'])],
++        },
++        masculine: {
++            name: 'masculine oblique or plural',
++            rules: [endingRule('े', 'ा', ['na', 'adj'])],
++        },
++        feminine: {
++            name: 'feminine adjective',
++            rules: [endingRule('ी', 'ा', ['adj'])],
++        },
++        vowelStem: {
++            name: 'ā-stem perfective or subjunctive',
++            rules: ['ए', 'ई', 'एँ', 'एं'].map((s) => endingRule(s, 'ना', ['va'])),
++        },
++        polite: {
++            name: 'polite imperative',
++            rules: [
++                wholeWordInflection('आइए', 'आना', [], ['v']),
++                wholeWordInflection('कीजिए', 'करना', [], ['v']),
++                wholeWordInflection('दीजिए', 'देना', [], ['v']),
++                wholeWordInflection('लीजिए', 'लेना', [], ['v']),
++            ],
++        },
++        perfective: {
++            name: 'irregular perfective',
++            rules: [
++                ...['किया', 'की', 'किए', 'किये', 'कीं'].map((s) => wholeWordInflection(s, 'करना', [], ['v'])),
++                ...['गया', 'गई', 'गए', 'गये', 'गयी'].map((s) => wholeWordInflection(s, 'जाना', [], ['v'])),
++                ...['हुआ', 'हुई', 'हुए'].map((s) => wholeWordInflection(s, 'होना', [], ['v'])),
++                wholeWordInflection('लिया', 'लेना', [], ['v']),
++                wholeWordInflection('दिया', 'देना', [], ['v']),
++            ],
++        },
++    },
++};
+diff --git a/ext/js/language/language-descriptors.js b/ext/js/language/language-descriptors.js
+index bb209e6..432d859 100644
+--- a/ext/js/language/language-descriptors.js
++++ b/ext/js/language/language-descriptors.js
+@@ -40,6 +40,8 @@ import {frenchTransforms} from './fr/french-transforms.js';
+ import {irishTransforms} from './ga/irish-transforms.js';
+ import {convertLatinToGreek} from './grc/ancient-greek-processors.js';
+ import {ancientGreekTransforms} from './grc/ancient-greek-transforms.js';
++import {normalizeHindi} from './hi/hindi-text-preprocessors.js';
++import {hindiTransforms} from './hi/hindi-transforms.js';
+ import {removeApostrophedWords} from './it/italian-processors.js';
+ import {
+     alphabeticToHiragana,
+@@ -306,6 +308,8 @@ const languageDescriptors = [
+         iso639_3: 'hin',
+         name: 'Hindi',
+         exampleText: 'पढ़ने के लिए',
++        textPreprocessors: {normalizeHindi},
++        languageTransforms: hindiTransforms,
+     },
+     {
+         iso: 'hu',
+diff --git a/ext/js/language/translator.js b/ext/js/language/translator.js
+index d50ec88..6be3be9 100644
+--- a/ext/js/language/translator.js
++++ b/ext/js/language/translator.js
+@@ -644,7 +644,7 @@ export class Translator {
+      */
+     _getNextSubstring(searchResolution, currentString) {
+         const nextSubstringLength = searchResolution === 'word' ?
+-            currentString.search(/[^\p{Letter}\u064b-\u0655\u0670\u200c\u200d][\p{Letter}\p{Number}\u064b-\u0655\u0670\u200c\u200d]*$/u) :
++            currentString.search(/[^\p{Letter}\u064b-\u0655\u0670\u0900-\u0903\u093a-\u093c\u093e-\u094f\u0951-\u0957\u0962\u0963\u200c\u200d][\p{Letter}\p{Number}\u064b-\u0655\u0670\u0900-\u0903\u093a-\u093c\u093e-\u094f\u0951-\u0957\u0962\u0963\u200c\u200d]*$/u) :
+             currentString.length - 1;
+         return currentString.substring(0, nextSubstringLength);
+     }
+diff --git a/test/dom-text-scanner.test.js b/test/dom-text-scanner.test.js
+index d88b5f0..3b6ff31 100644
+--- a/test/dom-text-scanner.test.js
++++ b/test/dom-text-scanner.test.js
+@@ -201,3 +201,12 @@ test('Arabic-script word scanning keeps marks and joiners but stops at punctuati
+         expect(DOMTextScanner.isWordDelimiter(character)).toBe(true);
+     }
+ });
++
++test('Devanagari scanning keeps vowel marks, nukta and virama inside words', () => {
++    for (const character of 'लड़कियाँकिताबेंशक्ति') {
++        expect(DOMTextScanner.isWordDelimiter(character)).toBe(false);
++    }
++    for (const character of ' ।॥,?') {
++        expect(DOMTextScanner.isWordDelimiter(character)).toBe(true);
++    }
++});
+diff --git a/test/language/hindi-processors.test.js b/test/language/hindi-processors.test.js
+new file mode 100644
+index 0000000..03021a1
+--- /dev/null
++++ b/test/language/hindi-processors.test.js
+@@ -0,0 +1,32 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++import {expect, test} from 'vitest';
++import {normalizeHindi} from '../../ext/js/language/hi/hindi-text-preprocessors.js';
++
++test.each([
++    ['लड़का', 'लड़का'],
++    ['क़लम', 'क़लम'],
++    ['शक्\u200dति', 'शक्ति'],
++    ['शक्\u200cति', 'शक्ति'],
++])('keeps the original spelling of %s', (raw, expected) => {
++    expect(normalizeHindi.process(raw)).toStrictEqual([raw, expected]);
++    expect(normalizeHindi.process(expected)).toStrictEqual([expected]);
++});
++test.each(['कल क़ल', 'हँस हंस', 'आम', 'घर।', 'a\u0301', 'ک\u200cتاب'])('keeps distinctions in %s', (s) => {
++    expect(normalizeHindi.process(s)).toStrictEqual([s]);
++});
+diff --git a/test/language/hindi-transforms.test.js b/test/language/hindi-transforms.test.js
+new file mode 100644
+index 0000000..721e8be
+--- /dev/null
++++ b/test/language/hindi-transforms.test.js
+@@ -0,0 +1,68 @@
++/*
++ * Copyright (C) 2024-2026  Yomitan Authors
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++import {describe, expect, test} from 'vitest';
++import {LanguageTransformer} from '../../ext/js/language/language-transformer.js';
++import {hindiTransforms} from '../../ext/js/language/hi/hindi-transforms.js';
++
++const transformer = new LanguageTransformer();
++transformer.addDescriptor(hindiTransforms);
++
++describe('Hindi dictionary forms', () => {
++    test.each([
++        ['पढ़ती', 'पढ़ना', 'v'],
++        ['करते', 'करना', 'v'],
++        ['लिखने', 'लिखना', 'v'],
++        ['लिखकर', 'लिखना', 'v'],
++        ['की', 'करना', 'v'],
++        ['गए', 'जाना', 'v'],
++        ['लिखिए', 'लिखना', 'v'],
++        ['किताबें', 'किताब', 'nf'],
++        ['लड़कों', 'लड़का', 'na'],
++        ['लड़कियाँ', 'लड़की', 'n'],
++        ['लड़कियों', 'लड़की', 'n'],
++        ['लड़कियां', 'लड़की', 'n'],
++        ['योजनाएं', 'योजना', 'nv'],
++        ['लगाई', 'लगाना', 'va'],
++        ['बताए', 'बताना', 'va'],
++        ['आइए', 'आना', 'v'],
++        ['अच्छी', 'अच्छा', 'adj'],
++    ])('%s offers %s with compatible grammar', (source, lemma, pos) => {
++        const results = transformer.transform(source);
++        expect(results[0].text).toBe(source);
++        const candidate = results.find(({text}) => text === lemma);
++        expect(candidate).toBeDefined();
++        if (!candidate) { return; }
++        for (const grammar of [pos, 'unrecognized', pos === 'v' ? 'n' : 'v']) {
++            const flags = transformer.getConditionFlagsFromPartsOfSpeech([grammar]);
++            expect(LanguageTransformer.conditionsMatch(candidate.conditions, flags)).toBe(grammar === pos);
++        }
++        expect(LanguageTransformer.conditionsMatch(candidate.conditions, 0)).toBe(false);
++        expect(results.length).toBeLessThanOrEqual(5);
++        expect(results.every(({trace}) => trace.length <= 1)).toBe(true);
++    });
++
++    test('the oblique ending cannot assume an invariant ā noun', () => {
++        const candidate = transformer.transform('छात्रों').find(({text}) => text === 'छात्रा');
++        if (!candidate) { throw new Error('Missing alternating candidate'); }
++        expect(LanguageTransformer.conditionsMatch(candidate.conditions, transformer.getConditionFlagsFromPartsOfSpeech(['n']))).toBe(false);
++    });
++    test.each(['Englishती', 'ती', '१२ों', '।ता', 'हम करते', 'किताब।', 'क'.repeat(10000) + 'ों'])(
++        'reject unsupported input %#',
++        (text) => { expect(transformer.transform(text)).toHaveLength(1); },
++    );
++});
+diff --git a/types/ext/language-descriptors.d.ts b/types/ext/language-descriptors.d.ts
+index b32a52f..829d81f 100644
+--- a/types/ext/language-descriptors.d.ts
++++ b/types/ext/language-descriptors.d.ts
+@@ -168,7 +168,11 @@ type AllTextProcessors = {
+         pre: CapitalizationPreprocessors;
+     };
+     he: Record<string, never>;
+-    hi: Record<string, never>;
++    hi: {
++        pre: {
++            normalizeHindi: TextProcessor;
++        };
++    };
+     hu: {
+         pre: CapitalizationPreprocessors;
+     };

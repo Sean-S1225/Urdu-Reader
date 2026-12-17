@@ -79,6 +79,41 @@ const fs = require("node:fs");
       await search("ख़याल", "What do you think?");
       await p.locator("#sent").click();
       await expect(out).toContainText("examples for");
+      await search("आम", "Water is a common chemical substance.");
+      const water = out
+        .locator(".sentence")
+        .filter({ hasText: "Water is a common chemical substance." })
+        .first();
+      const price = out
+        .locator(".sentence")
+        .filter({ hasText: "What is the price of mangoes?" })
+        .first();
+      for (const card of [water, price]) {
+        await expect(card.locator("p mark")).toHaveText("आम");
+        await expect(card.locator("em mark")).toHaveText("ām");
+      }
+      await expect(out.locator(".sentence").first()).toContainText(
+        "common man",
+      );
+      await p.screenshot({ path: "reports/companions/sentences.png" });
+      await search('"आम का दाम"', "What is the price of mangoes?");
+      await expect(price.locator("p mark")).toHaveText("आम का दाम");
+      await expect(water).toHaveCount(0);
+      await search("خیال", "imagination");
+      await expect(
+        out
+          .locator(".sentence")
+          .filter({ hasText: "This is all in your imagination!" })
+          .first()
+          .locator("p mark"),
+      ).toContainText("الوں");
+      await p.locator("#match-mode").selectOption("exact");
+      await expect(
+        out
+          .locator(".sentence")
+          .filter({ hasText: "This is all in your imagination!" }),
+      ).toHaveCount(0);
+      await p.locator("#match-mode").selectOption("forms");
       if (profile === "Lafz") await search("چلو کچھ نہ کچھ", "Akmal_Butt");
       await search("<img onerror=alert(1)>", "0 examples");
       expect(await p.locator("img").count()).toBe(0);

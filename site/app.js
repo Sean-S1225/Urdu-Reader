@@ -119,8 +119,6 @@ function index() {
           e,
           sense,
           x,
-          search: norm([e.w, x[0], x[1], x[2]].join(" ")),
-          rom: latin(e.r + " " + x[2]),
         });
   }
 }
@@ -406,66 +404,7 @@ function dictionary() {
 function more(n) {
   return n > limit ? '<button class="more" id="more">Show more ↓</button>' : "";
 }
-function sentences() {
-  let n = norm(query),
-    r = latin(query),
-    res = [];
-  if (settings.examples)
-    for (const x of samples)
-      if (eligible(x.e) && (x.search.includes(n) || (r && x.rom.includes(r))))
-        res.push(x);
-  if (settings.parallel)
-    for (const p of db.parallel)
-      if (
-        (!lang.value || p[0] === lang.value) &&
-        norm(p[2] + " " + p[5]).includes(n)
-      )
-        res.push({ p });
-  return (
-    '<section class="card"><h2>' +
-    res.length.toLocaleString() +
-    " examples" +
-    (n ? " for " + esc(query) : "") +
-    '</h2><p class="note">Search a word, phrase or English translation. ' +
-    (db.profile === "local" ? "Direct Tatoeba pairs are optional. " : "") +
-    "<button data-settings>Choose sources →</button></p>" +
-    res
-      .slice(0, limit)
-      .map(({ e, sense, x, p }) =>
-        p
-          ? '<div class="sample"><p lang="' +
-            p[0] +
-            '" dir="auto">' +
-            readable(p[2]) +
-            "</p>" +
-            translation(p[5]) +
-            '<div class="meta">Tatoeba · text match only ' +
-            url(
-              "https://tatoeba.org/en/sentences/show/" + p[1],
-              p[3] + " #" + p[1],
-            ) +
-            " " +
-            url(
-              "https://tatoeba.org/en/sentences/show/" + p[4],
-              p[6] + " #" + p[4],
-            ) +
-            " · CC BY 2.0 FR</div></div>"
-          : '<div class="row"><button data-word="' +
-            esc(e.w) +
-            '">' +
-            tag(e.w, e.l) +
-            "</button><small>" +
-            esc(sense.g) +
-            "</small></div>" +
-            credit(e, sense) +
-            sample(e, x),
-      )
-      .join("") +
-    more(res.length) +
-    "</section>"
-  );
-}
-
+/*SENTENCES*/
 function render() {
   sg.hidden = true;
   for (const id of ["word", "sent", "saved"])
@@ -621,6 +560,13 @@ async function start() {
     suggest();
   };
   lang.onchange = () => go(mode === "sent" ? "sent" : "word", q.value.trim());
+  out.onchange = (ev) => {
+    if (ev.target.id === "match-mode") {
+      matchMode = ev.target.value;
+      limit = 25;
+      render();
+    }
+  };
   q.oninput = suggest;
   q.onkeydown = (ev) => {
     if (ev.key === "Escape") {

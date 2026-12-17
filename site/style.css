@@ -520,3 +520,31 @@ pre {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.search-opts {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.search-opts select {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-width: 100%;
+  padding: 8px;
+}
+.sentence .meta {
+  padding: 3px 0 6px;
+  gap: 5px;
+}
+.sentence .meta bdi {
+  font-size: 16px;
+}
+.sentence .sample {
+  margin-top: 5px;
+}
+.sentence mark {
+  background: #ffe7c5;
+  border-radius: 3px;
+}

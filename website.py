@@ -133,7 +133,12 @@ def build(profile):
         Path("site/index.html")
         .read_text()
         .replace("/*CSS*/", Path("site/style.css").read_text())
-        .replace("/*JS*/", Path("site/app.js").read_text())
+        .replace(
+            "/*JS*/",
+            Path("site/app.js")
+            .read_text()
+            .replace("/*SENTENCES*/", Path("site/sentences.js").read_text()),
+        )
         .replace(
             "DATA_HERE",
             base64.b64encode(gzip.compress(data, compresslevel=4, mtime=0)).decode(),

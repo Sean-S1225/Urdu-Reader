@@ -266,3 +266,21 @@ license_url="https://wordnet.princeton.edu/license-and-commercial-use"
 commercial=true
 status="local"
 unresolved="Preserve the full notice on all copies."
+
+[tatoeba]
+name="Tatoeba direct sentence pairs"
+url="https://downloads.tatoeba.org/exports/per_language/"
+version="2026-12 local snapshot, SHA256 per file"
+license="CC BY 2.0 FR default for text"
+license_url="https://tatoeba.org/en/terms_of_use"
+commercial=true
+status="local"
+author="Per sentence contributor and ID"
+unresolved="Local concordance only. Review exceptions and attribution before release. No audio."
+[tatoeba.files]
+"eng-hin_links.tsv.bz2"="bf13dba489fc80da6af571168e4a96ef1c73a39240ab3797a62a005d67919826"
+"eng-urd_links.tsv.bz2"="08a9482e6bb93c1ddea249fa54189c2ee8a1df8b0b20b7ab59bc96552c9d9b0a"
+"eng_sentences_detailed.tsv.bz2"="e6e5569bfd078aed816ad7670333e4241b59373014a39783a347d232e7b4d7f3"
+"hin-urd_links.tsv.bz2"="12ae983c567347c3b423125cd1f3775dda4e14b36a351c15c0dcaced58b982be"
+"hin_sentences_detailed.tsv.bz2"="1955677b266a38f957c58bb53a0e459cc2049a82a9889add0d67c4ea874e0229"
+"urd_sentences_detailed.tsv.bz2"="871ad465167baa731cf9b541f1041958d48df60d5811edd3da2b46ae173548e1"

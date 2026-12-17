@@ -2,6 +2,7 @@ const { chromium } = require("../yomitan/node_modules/playwright");
 const { expect } = require("../yomitan/node_modules/@playwright/test");
 const path = require("node:path"),
   fs = require("node:fs");
+const companions = process.argv.includes("--companions");
 const extended = process.argv.includes("--extended");
 const hindi = process.argv.includes("--hi");
 const model = hindi ? "Hindi" : "Urdu";
@@ -67,15 +68,17 @@ const ext = path.resolve(
           ? route.fulfill({
               contentType: "text/html; charset=utf-8",
               body: fs.readFileSync(
-                extended
-                  ? "extended.html"
-                  : hindi
-                    ? "hindi.html"
-                    : version5
-                      ? "try5.html"
-                      : v4
-                        ? "artifacts/try4.html"
-                        : "try.html",
+                companions
+                  ? "companions.html"
+                  : extended
+                    ? "extended.html"
+                    : hindi
+                      ? "hindi.html"
+                      : version5
+                        ? "try5.html"
+                        : v4
+                          ? "artifacts/try4.html"
+                          : "try.html",
                 "utf8",
               ),
             })
@@ -114,6 +117,16 @@ const ext = path.resolve(
         : [v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip"];
     if (extended)
       archives.push("artifacts/Hindustani-Extended-" + model + "-1.zip");
+    if (companions) {
+      archives.splice(
+        0,
+        archives.length,
+        hindi ? "artifacts/Hindi-Reader-1.zip" : "artifacts/Urdu-Reader-5.zip",
+        "artifacts/companions/" + model + "-Examples-1.zip",
+        "artifacts/community/" + model + "-Concepts-1.zip",
+      );
+      if (hindi) archives.push("artifacts/companions/Hindi-Reverse-1.zip");
+    }
     for (const [i, archive] of archives.entries()) {
       await settings
         .locator("#dictionary-import-file-input")
@@ -299,6 +312,33 @@ const ext = path.resolve(
               ["آم", "آم"],
             ]),
       );
+    if (companions)
+      checks.splice(
+        0,
+        checks.length,
+        ...(hindi
+          ? [
+              [
+                "किताब",
+                "किताब",
+                "यह मेरी किताब है।",
+                "I am writing a book.",
+                "Usage ·",
+              ],
+              ["आम", "आम", null, "mango", "IndoWordNet 3462"],
+              ["अंकसूची", "अंकसूची", null, "scoresheet", "FreeDict EN"],
+            ]
+          : [
+              [
+                "خیال",
+                "خیال",
+                "یہ میرا خیال ہے۔",
+                "What do you think?",
+                "Usage ·",
+              ],
+              ["آم", "آم", null, "mango", "IndoWordNet 3462"],
+            ]),
+      );
     for (const [word, lemma, sentence, gloss, provenance] of checks) {
       const loc = page
         .locator("b")
@@ -354,6 +394,13 @@ const ext = path.resolve(
         }
         if (word === "پولیس") expect(text).toContain("AI-assisted");
         if (word === "ایمبولنس") expect(text).toContain("CLDR");
+      }
+      if (companions) {
+        const defs = frame.locator(".definition-list").first();
+        await expect(defs).toContainText(provenance);
+        if (word === "آم") await expect(defs).not.toContainText("ordinary");
+        if (word === "आम") await expect(defs).toContainText("ordinary");
+        await page.screenshot({ path: "reports/companions/" + word + ".png" });
       }
       if (extended) {
         const defs = frame.locator(".definition-list").first();
@@ -416,19 +463,21 @@ const ext = path.resolve(
       await page.waitForTimeout(300);
     }
     fs.writeFileSync(
-      extended
-        ? "reports/extended/" + language + ".json"
-        : hindi
-          ? "reports/hindi/browser.json"
-          : version5
-            ? (ext.endsWith("chrome-hindi-test")
-                ? "reports/hindi/browser-"
-                : "reports/reader5/browser-") +
-              version5 +
-              ".json"
-            : v4
-              ? "reports/v4-browser.json"
-              : "reports/v3-browser.json",
+      companions
+        ? "reports/companions/" + language + ".json"
+        : extended
+          ? "reports/extended/" + language + ".json"
+          : hindi
+            ? "reports/hindi/browser.json"
+            : version5
+              ? (ext.endsWith("chrome-hindi-test")
+                  ? "reports/hindi/browser-"
+                  : "reports/reader5/browser-") +
+                version5 +
+                ".json"
+              : v4
+                ? "reports/v4-browser.json"
+                : "reports/v3-browser.json",
       JSON.stringify({ results, notes }, null, 2),
     );
     console.log("PASS", results.length, "hovers", notes.length, "mock notes");

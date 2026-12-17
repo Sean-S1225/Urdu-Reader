@@ -2,6 +2,9 @@ const { chromium } = require("../yomitan/node_modules/playwright");
 const { expect } = require("../yomitan/node_modules/@playwright/test");
 const path = require("node:path"),
   fs = require("node:fs");
+const hindi = process.argv.includes("--hi");
+const model = hindi ? "Hindi" : "Urdu";
+const language = hindi ? "hi" : "ur";
 const v4 = process.argv.includes("--v4");
 const version5 = process.argv.find((x) => x.startsWith("--v5="))?.split("=")[1];
 const packs =
@@ -39,7 +42,7 @@ const ext = path.resolve(
     const answers = {
       version: 6,
       deckNames: ["Sandbox"],
-      modelNames: ["Urdu"],
+      modelNames: [model],
       modelFieldNames: Object.keys(fields),
       canAddNotes: params?.notes?.map(() => true),
       canAddNotesWithErrorDetail: params?.notes?.map(() => ({
@@ -63,11 +66,13 @@ const ext = path.resolve(
           ? route.fulfill({
               contentType: "text/html; charset=utf-8",
               body: fs.readFileSync(
-                version5
-                  ? "try5.html"
-                  : v4
-                    ? "artifacts/try4.html"
-                    : "try.html",
+                hindi
+                  ? "hindi.html"
+                  : version5
+                    ? "try5.html"
+                    : v4
+                      ? "artifacts/try4.html"
+                      : "try.html",
                 "utf8",
               ),
             })
@@ -85,7 +90,7 @@ const ext = path.resolve(
     for (const other of ctx.pages())
       if (other !== settings) await other.close();
     const lang = settings.locator("#language-select");
-    await lang.selectOption("ur");
+    await lang.selectOption(language);
     await settings.locator("#recommended-settings-apply-button").click();
     await settings.waitForTimeout(500);
     console.log(
@@ -99,9 +104,11 @@ const ext = path.resolve(
       state: "attached",
     });
     await settings.waitForTimeout(1200);
-    const archives = version5
-      ? packs.map((pack) => "artifacts/Urdu-" + pack + "-5.zip")
-      : [v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip"];
+    const archives = hindi
+      ? ["artifacts/Hindi-Reader-1.zip"]
+      : version5
+        ? packs.map((pack) => "artifacts/Urdu-" + pack + "-5.zip")
+        : [v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip"];
     for (const [i, archive] of archives.entries()) {
       await settings
         .locator("#dictionary-import-file-input")
@@ -122,7 +129,7 @@ const ext = path.resolve(
       );
     }
     await settings.reload();
-    await expect(lang).toHaveValue("ur");
+    await expect(lang).toHaveValue(language);
     await expect(
       settings.locator('[data-setting="scanning.scanResolution"]'),
     ).toHaveValue("word");
@@ -152,7 +159,7 @@ const ext = path.resolve(
     );
     await settings.locator('[data-modal-action="show,anki-cards"]').click();
     await settings.locator("select.anki-card-deck").selectOption("Sandbox");
-    await settings.locator("select.anki-card-model").selectOption("Urdu");
+    await settings.locator("select.anki-card-model").selectOption(model);
     for (const [k, v] of Object.entries(fields)) {
       const el = settings.locator(
         '[data-setting="anki.cardFormats[0].fields.' + k + '.value"]',
@@ -226,6 +233,32 @@ const ext = path.resolve(
         ["گیگابائٹ", "گیگابائٹ", null, "gigabyte"],
         ["مصنوعی", "مصنوعی ذہانت", null, "artificial intelligence"],
       );
+    if (hindi)
+      checks.splice(
+        0,
+        checks.length,
+        ["किताब", "किताब", null, "book"],
+        ["किताबों", "किताब", "इन किताबों को पढ़ो।", "book"],
+        ["लड़कियाँ", "लड़की", null, "girl"],
+        ["लड़कियों", "लड़की", null, "girl"],
+        ["लड़का", "लड़का", null, "boy"],
+        ["लड़का", "लड़का", "वह लड़का घर गया।", "boy"],
+        ["शक्‍ति", "शक्ति", "उसकी शक्‍ति बढ़ी।", "power"],
+        ["अच्छी", "अच्छा", null, "good"],
+        ["पढ़ती", "पढ़ना", null, "to read"],
+        ["करें", "करना", "कृपया यह काम करें।", "to do"],
+        ["किया", "करना", null, "to do"],
+        ["छात्रों", "छात्र", "सभी छात्रों को बुलाओ॥", "student"],
+        ["आम", "आम"],
+        ["विद्यालय", "विद्यालय", null, "school"],
+        ["ख़याल", "ख़याल रखना", "अपना ख़याल रखना।", "take care"],
+      );
+    if (hindi)
+      checks.push(
+        ["योजनाएं", "योजना", null, "plan"],
+        ["लड़कियां", "लड़की", null, "girl"],
+        ["बताए", "बताना", null, "to tell"],
+      );
     const results = [];
     for (const [word, lemma, sentence, gloss] of checks) {
       const loc = page
@@ -236,15 +269,17 @@ const ext = path.resolve(
       await page.keyboard.down("Shift");
       await page.mouse.move(box.x + box.width * 0.52, box.y + box.height / 2);
       const surface =
-        word === "گیند"
-          ? "گیند باز"
-          : word === "مصنوعی"
-            ? "مصنوعی ذہانت"
-            : word === "پڑھتی"
-              ? "پڑھتی ہے"
-              : word === "گئی"
-                ? "گئی ہیں"
-                : word;
+        word === "ख़याल"
+          ? "ख़याल रखना"
+          : word === "گیند"
+            ? "گیند باز"
+            : word === "مصنوعی"
+              ? "مصنوعی ذہانت"
+              : word === "پڑھتی"
+                ? "پڑھتی ہے"
+                : word === "گئی"
+                  ? "گئی ہیں"
+                  : word;
       await expect
         .poll(() => page.evaluate(() => getSelection().toString()))
         .toBe(surface);
@@ -281,10 +316,27 @@ const ext = path.resolve(
         if (word === "پولیس") expect(text).toContain("AI-assisted");
         if (word === "ایمبولنس") expect(text).toContain("CLDR");
       }
+      if (hindi) {
+        const defs = (
+          await frame.locator(".definition-list").allTextContents()
+        ).join(" ");
+        expect(defs).toContain("Wiktionary · Hindi");
+        if (word === "आम")
+          for (const term of ["mango", "common", "آم", "عام"])
+            expect(defs).toContain(term);
+        if (["आम", "ख़याल", "लड़का"].includes(word))
+          await page.screenshot({ path: "reports/hindi/" + word + ".png" });
+      }
       if (word === "كتاب" || word === "کریں" || word === "گیند")
         await page.screenshot({
           path: version5
-            ? "reports/reader5/" + version5 + "-" + word + ".png"
+            ? (ext.endsWith("chrome-hindi-test")
+                ? "reports/hindi/"
+                : "reports/reader5/") +
+              version5 +
+              "-" +
+              word +
+              ".png"
             : v4
               ? "reports/v4-" + word + ".png"
               : word === "كتاب"
@@ -314,11 +366,17 @@ const ext = path.resolve(
       await page.waitForTimeout(300);
     }
     fs.writeFileSync(
-      version5
-        ? "reports/reader5/browser-" + version5 + ".json"
-        : v4
-          ? "reports/v4-browser.json"
-          : "reports/v3-browser.json",
+      hindi
+        ? "reports/hindi/browser.json"
+        : version5
+          ? (ext.endsWith("chrome-hindi-test")
+              ? "reports/hindi/browser-"
+              : "reports/reader5/browser-") +
+            version5 +
+            ".json"
+          : v4
+            ? "reports/v4-browser.json"
+            : "reports/v3-browser.json",
       JSON.stringify({ results, notes }, null, 2),
     );
     console.log("PASS", results.length, "hovers", notes.length, "mock notes");

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Hindi Reader 1 · Browser checks</title>
+<style>
+body{max-width:760px;margin:3em auto;padding:0 1em;color:#153343;font:17px/1.55 system-ui}
+h1{margin-bottom:0}h2{font-size:19px;margin:1.4em 0 .5em;border-top:1px solid #cadadd;padding-top:.8em}
+div{font:30px/2 "Noto Sans Devanagari","Kohinoor Devanagari",sans-serif}
+b{background:#e1f3ed;border-radius:5px}summary{cursor:pointer;color:#13645b}
+</style>
+<h1>Hindi Reader 1</h1>
+Choose Hindi and apply the recommended settings. Enable Hindi Reader EN 1. Hold Shift over the middle of each highlight. For a local page, allow access to file URLs in your test profile.
+<h2>1 · Word scanning and nouns</h2>
+<div lang="hi">यह मेरी <b>किताब</b> है।<br>इन <b>किताबों</b> को पढ़ो।<br>दो <b>लड़कियाँ</b> आईं।<br>उसने <b>लड़कियों</b> से बात की।</div>
+<details><summary>Expected results</summary>किताब (book) and लड़की (girl). The vowel marks and final nasal mark belong inside the selection.</details>
+<h2>2 · Spelling and original text</h2>
+<div lang="hi">वह <b>लड़का</b> कौन है?<br>वह <b>लड़का</b> घर गया।<br>उसकी <b>शक्‍ति</b> बढ़ी।</div>
+<details><summary>Expected results</summary>Both boy spellings lead to लड़का. The second uses U+095C. शक्ति (power) contains a zero-width joiner here. The original spelling should survive in the sentence and cloze.</details>
+<h2>3 · Grammar and sentence breaks</h2>
+<div lang="hi">यह <b>अच्छी</b> खबर है।<br>वह रोज़ <b>पढ़ती</b> है।<br>रुको। कृपया यह काम <b>करें</b>। फिर बताइए।<br>उसने काम <b>किया</b>।<br>पहला भाग॥ सभी <b>छात्रों</b> को बुलाओ॥ अगला भाग।</div>
+<details><summary>Expected results</summary>अच्छा, पढ़ना, करना and छात्र. The sentence for करें starts with कृपया. The double danda after बुलाओ should end that sentence.</details>
+<h2>4 · Variant endings</h2>
+<div lang="hi">ये <b>योजनाएं</b> सफल रहीं।<br>दो <b>लड़कियां</b> आईं।<br>उसने दो कारण <b>बताए</b>।</div>
+<details><summary>Expected results</summary>योजना (plan), लड़की (girl), बताना (to tell). These forms exercise the native Hindi rules.</details>
+<h2>5 · Source distinctions and phrases</h2>
+<div lang="hi">उसने <b>आम</b> खाया।<br>यह मेरा <b>विद्यालय</b> है।<br>अपना <b>ख़याल</b> रखना।</div>
+<details><summary>Expected results</summary>आम has both mango (آم) and common (عام) readings. विद्यालय shows two documented Urdu spellings. The last selection should cover ख़याल रखना (take care).</details>
+</html>

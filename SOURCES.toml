@@ -180,3 +180,35 @@ unresolved="Labels describe specific concepts. Avoid interpreting keyword lists 
 "common/annotations/ur.xml"="b5c6a82fbe4e97e6950fcd2fdfff60f9bf483f434e2afaa65d5ee71da7bcb6ec"
 "common/main/en.xml"="cdb3d09f4d5cd206616a57cc8a8cb54c458c6678758c59b8b817125fe2dfb147"
 "common/main/ur.xml"="9a048d83301a0c3c4acf7b0685a7ba0893918d2a6ccc40630f44391f80d2401e"
+
+[hi_hdtb]
+name="UD Hindi-HDTB development split"
+author="Hindi/Urdu Treebank Project, IIIT-H, Bhat et al."
+url="https://raw.githubusercontent.com/UniversalDependencies/UD_Hindi-HDTB/r2.16/hi_hdtb-ud-dev.conllu"
+version="639f0ace31dbbea778e068cb89c0beaa37d1bfc4ae645dd2cb701747253ab951"
+license="CC BY-NC-SA 4.0"
+license_url="https://github.com/UniversalDependencies/UD_Hindi-HDTB/blob/r2.16/LICENSE.txt"
+status="noncommercial"
+provenance="Local diagnostics only. Exclude all sentences, counts and derived test data from archives."
+commercial=false
+redistribution="noncommercial only"
+modification="noncommercial only"
+attribution="Cite the upstream Hindi-HDTB README and treebank authors"
+share_alike=true
+unresolved="Treebank lemmas and POS are provisional evaluation targets."
+
+[freedict_eng_hin]
+name="FreeDict English-Hindi 1.6"
+url="https://download.freedict.org/dictionaries/eng-hin/1.6/freedict-eng-hin-1.6.src.tar.xz"
+version="c85fada60d60a9f2e3515783ae3dd431f71c8dc43159f206e5dc1103c098005f"
+author="Anusaaraka and FreeDict contributors, see TEI header and AUTHORS"
+license="GPL-2.0-or-later per TEI header"
+license_url="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
+provenance="English source entries and Hindi translations, not independent Hindi definitions"
+commercial=true
+redistribution="GPL conditions"
+modification="GPL conditions"
+attribution="Preserve source, license and notices"
+share_alike="GPL copyleft"
+status="local"
+unresolved="Investigate a separate reverse index. No redistribution in Hindi Reader."

@@ -34,6 +34,17 @@ const { pathToFileURL } = require("node:url");
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBeTruthy();
+    await page.goto(pathToFileURL("reports/hindi/index.html").href);
+    await expect(first).toContainText("आम");
+    await page.locator("#q").fill("विद्यालय");
+    await expect(first).toContainText("school");
+    await expect(first).toContainText("ودیالیہ");
+    await page.locator("#q").fill("کتاب");
+    await expect(
+      page.locator("article").filter({ hasText: "किताब" }).first(),
+    ).toContainText("book");
+    await page.locator("#q").fill("लड़का");
+    await expect(first).toContainText("boy");
     expect(errors).toEqual([]);
     console.log("Offline index passed search, opt-in and mobile width checks");
   } finally {

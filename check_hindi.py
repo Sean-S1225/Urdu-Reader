@@ -1,6 +1,5 @@
 """Validate the generated archive against the pinned source and provenance index."""
 import hashlib, json, zipfile
-from collections import defaultdict
 from hindi import normalize, REPORT, ZIP, TERM
 from reader5 import mappings
 from build import source

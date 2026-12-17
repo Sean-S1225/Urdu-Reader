@@ -548,3 +548,64 @@ pre {
   background: #ffe7c5;
   border-radius: 3px;
 }
+.directions {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+.directions button {
+  border-bottom: 3px solid transparent;
+  padding-bottom: 12px;
+}
+.directions [aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--accent);
+}
+.table h3 {
+  margin: 15px 0 20px;
+}
+.languages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 12px 36px;
+}
+.equiv,
+.backlink,
+.reverse {
+  border-top: 1px solid #ebe9e3;
+  margin-top: 6px;
+  padding: 8px 0;
+}
+.equiv {
+  width: 100%;
+  gap: 18px;
+  text-align: left;
+  flex-wrap: wrap;
+}
+.equiv small {
+  display: block;
+  font-weight: 400;
+}
+.equiv i {
+  font: italic 18px var(--serif);
+}
+.reverse {
+  display: flex;
+  gap: 25px;
+  align-items: center;
+}
+.reverse button {
+  min-width: 20%;
+}
+.reverse > div,
+.reverse button,
+.equiv {
+  overflow-wrap: anywhere;
+}
+.backlink button {
+  color: var(--accent);
+}
+.grid + .card {
+  margin-top: 22px;
+}

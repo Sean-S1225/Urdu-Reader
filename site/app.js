@@ -30,7 +30,7 @@ const L = { ur: "Urdu", hi: "Hindi" },
 const norm = (t) =>
   t
     .normalize("NFC")
-    .replace(/[ـً-ْ\u200b-\u200f\ufeff]/gu, "")
+    .replace(/[ـً-ْٰ٘\u200b-\u200f\ufeff]/gu, "")
     .replaceAll("ك", "ک")
     .replaceAll("ي", "ی")
     .replaceAll("ه", "ہ")
@@ -79,6 +79,7 @@ let entries,
   selection = -1,
   saved = [],
   settings = {
+    tables: true,
     Extended: false,
     Editorial: false,
     Terminology: true,
@@ -372,7 +373,8 @@ function aside(e) {
     "</aside>"
   );
 }
-function dictionary() {
+/*ENGLISH*/
+function readerResults() {
   let a = find(query);
   if (!a.length) {
     let near = unique(find(query, true)).slice(0, 10);
@@ -402,7 +404,7 @@ function dictionary() {
   );
 }
 function more(n) {
-  return n > limit ? '<button class="more" id="more">Show more ↓</button>' : "";
+  return n > limit ? '<button class="more">Show more ↓</button>' : "";
 }
 /*SENTENCES*/
 function render() {
@@ -412,7 +414,7 @@ function render() {
   q.placeholder =
     mode === "sent"
       ? "Search sentences and translations…"
-      : "Search Urdu, Hindi or Romanized text…";
+      : "Search English, Urdu, Hindi or Romanized text…";
   document.title = (query ? query + " · " : "") + "Lafz";
   out.innerHTML =
     mode === "sent"
@@ -439,6 +441,7 @@ function route() {
   }
   if (!query && mode === "word") query = lang.value === "hi" ? "ख़याल" : "خیال";
   q.value = query;
+  direction = "auto";
   limit = 25;
   render();
   scrollTo(0, 0);
@@ -458,6 +461,7 @@ function remember() {
 }
 function panel() {
   const choices = {
+    tables: "English Wiktionary translation tables",
     Terminology: "Unicode terminology",
     Extended: "Hindustani Extended · includes generated spellings",
     examples: "Wiktionary usage examples",
@@ -468,7 +472,7 @@ function panel() {
       parallel: "Tatoeba · direct sentence pairs",
     });
   $("inside").innerHTML =
-    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. The other collections are optional.</p>" +
+    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. English tables list translations by sense. Reverse search also finds English words in existing definitions.</p>" +
     Object.entries(choices)
       .map(
         ([k, label]) =>
@@ -516,7 +520,8 @@ function suggest() {
   selection = -1;
   sg.innerHTML =
     q.value.trim() && mode !== "sent"
-      ? unique(find(q.value, true)).slice(0, 7).map(result).join("")
+      ? englishSuggestions(q.value) +
+        unique(find(q.value, true)).slice(0, 5).map(result).join("")
       : "";
   sg.hidden = !sg.innerHTML;
 }
@@ -530,6 +535,7 @@ async function start() {
   ).json();
   entries = db.entries;
   index();
+  englishIndex();
   try {
     const prior = JSON.parse(localStorage.getItem("lafz-" + db.profile));
     if (prior) {
@@ -588,6 +594,15 @@ async function start() {
     const b = ev.target.closest("button");
     if (!ev.target.closest(".field")) sg.hidden = true;
     if (!b) return;
+    if (b.dataset.direction) {
+      direction = b.dataset.direction;
+      limit = 25;
+      render();
+    }
+    if (b.dataset.english) {
+      sg.hidden = true;
+      go("word", b.dataset.english);
+    }
     if (b.dataset.word) {
       sg.hidden = true;
       lang.value = "";
@@ -601,7 +616,7 @@ async function start() {
       remember();
       render();
     }
-    if (b.id === "more") {
+    if (b.classList.contains("more")) {
       limit += 25;
       render();
     }

@@ -3,6 +3,7 @@ import base64, gzip, json, re
 from collections import defaultdict
 from pathlib import Path
 from build import sources
+from english import translations
 from distribution import verify
 from companions import REPORT, STANDARD, OUT, LANG
 
@@ -118,6 +119,7 @@ def payload(profile):
         "parallel",
     )
     return dict(
+        tables=list(translations(profile)),
         entries=list(entries.values()),
         profile=profile,
         parallel=parallel,
@@ -137,6 +139,7 @@ def build(profile):
             "/*JS*/",
             Path("site/app.js")
             .read_text()
+            .replace("/*ENGLISH*/", Path("site/english.js").read_text())
             .replace("/*SENTENCES*/", Path("site/sentences.js").read_text()),
         )
         .replace(

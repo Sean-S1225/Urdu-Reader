@@ -60,6 +60,34 @@ const fs = require("node:fs");
         (await out.locator("article").allTextContents()).join(" "),
       ).not.toContain("ordinary");
       await search("आम", "common man");
+      await search("mango", "English lookup");
+      const table = out.locator(".table");
+      await expect(table.first()).toContainText("آم");
+      await expect(table.first()).toContainText("आम");
+      expect((await table.allTextContents()).join(" ")).not.toContain("عام");
+      await search("water", "inorganic compound");
+      await p.setViewportSize({ width: 390, height: 850 });
+      expect(await p.evaluate(() => document.body.scrollWidth)).toBe(390);
+      await p.setViewportSize({ width: 1360, height: 990 });
+      await expect(out.locator('[data-word="پانی"]').first()).toBeVisible();
+      await expect(out.locator('[data-word="पानी"]').first()).toBeVisible();
+      await p.screenshot({ path: "reports/english/water.png" });
+      await p.locator("#language").selectOption("hi");
+      await expect(out.locator('[data-word="پانی"]')).toHaveCount(0);
+      await p.locator("#language").selectOption("");
+      await search("man", "adult male human");
+      await out.locator('[data-direction="roman"]').click();
+      await expect(out).toContainText("मन");
+      await out.locator('[data-direction="english"]').click();
+      await expect(out).toContainText("adult male human");
+      await search("ڈکشنری", "dictionary");
+      await search("डिक्शनरी", "dictionary");
+      await p.locator("#sources").click();
+      await p.locator('[data-set="tables"]').uncheck();
+      await p.locator("#close").click();
+      await search("water", "Matching definitions");
+      await expect(table).toHaveCount(0);
+      await expect(out).toContainText("पानी");
       await search("پولیس", "No exact match");
       await p.locator("#sources").click();
       if (profile === "Lafz") {
@@ -121,6 +149,21 @@ const fs = require("node:fs");
       console.log(profile, "PASS");
       await p.close();
     }
+    const explorer = await browser.newPage({ offline: true });
+    await explorer.goto(pathToFileURL("artifacts/English-coverage.html").href);
+    await expect(explorer.locator("#count")).toHaveText("5,023 spellings");
+    await explorer.locator("#single").check();
+    await explorer.locator("#names").check();
+    await expect(explorer.locator("#count")).toHaveText("1,898 spellings");
+    await explorer.locator("#lang").selectOption("hi");
+    await expect(explorer.locator("#count")).toHaveText("5,369 spellings");
+    await explorer.locator("#query").fill("डिक्शनरी");
+    await expect(explorer.locator("#list")).toContainText("dictionary");
+    await explorer.locator(".record a[lang]").first().click();
+    await expect(explorer.locator("#out")).toContainText("dictionary", {
+      timeout: 20000,
+    });
+    console.log("Coverage explorer PASS");
   } finally {
     await browser.close();
   }

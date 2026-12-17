@@ -1,19 +1,21 @@
-# Urdu Reader 5 and Hindi Reader 1 for Yomitan
+# Urdu Reader 6 and Hindi Reader 1 for Yomitan
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
+
+**[Reader 6, source comparisons and Platts](docs/reader6.md)** · [Reader 6 browser checks](try6.html)
 
 **[English lookup, coverage and installation](docs/english.md)** · [English browser checks](english.html)
 
 **[Lafz offline website and optional dictionaries](docs/lafz.md)** · [Companion test page](companions.html)
 
-Open `artifacts/Lafz.html` after building to search English, Urdu, Hindi and Romanized readings, browse examples and save words. The Sources panel controls generated spellings, AI-assisted definitions and sentence collections. Editorial definitions are off by default. Separate ZIPs provide usage examples, a FreeDict reverse index and noncommercial IndoWordNet concept previews. Nothing is deployed.
+Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, browse examples and save words. The Sources panel controls generated spellings, AI-assisted definitions and sentence collections. Editorial definitions are off by default. Separate ZIPs provide usage examples, a FreeDict reverse index and noncommercial IndoWordNet concept previews. Nothing is deployed.
 
 |Archive under `artifacts/`|Distinct headwords|What it contains|
 |---|---:|---|
 |**Hindi-Reader-1.zip**|21,550|Devanagari entries from English Wiktionary, with sense-specific Urdu spellings where documented.|
-|**Urdu-Reader-5.zip**|12,102|Source text from English Wiktionary. Includes 7,924 Urdu headwords and 4,178 additional Urdu spellings explicitly supplied by Hindi articles.|
+|**Urdu-Reader-6.zip**|12,153|English Wiktionary glosses, explicit Urdu mappings and selected translations with English sense captions.|
 |**Urdu-Terminology-5.zip**|231|Optional English and Urdu labels matched by Unicode CLDR 47 concept ID.|
-|**Urdu-Editorial-5.zip**|291|Optional AI-assisted definitions, including 248 original glosses and 48 adaptations. Speaker review pending.|
+|**Urdu-Editorial-6.zip**|200|Optional AI-assisted definitions, including 182 original glosses and 20 adaptations. Speaker review pending.|
 |**Hindustani-Extended-Urdu-1.zip**|3,960|Optional generated Urdu search spellings for Hindi entries.|
 |**Hindustani-Extended-Hindi-1.zip**|760|Optional Hindi search spellings for Urdu entries, 561 explicit and 199 generated.|
 
@@ -21,21 +23,21 @@ Open `artifacts/Lafz.html` after building to search English, Urdu, Hindi and Rom
 
 [Hindi installation and source review](docs/hindi.md) · [Hindi test page](hindi.html)
 
-**For an Urdu setup without project AI-authored definitions**, install Reader and optionally Terminology. Leave Editorial and all previous Reader editions disabled. Earlier editions mix sources. The new dictionaries can be enabled independently. They overlap on some words, so the three Urdu packs before Extended together cover 12,550 distinct headwords.
+**For an Urdu setup without project AI-authored definitions**, install Reader and optionally Terminology. Leave Editorial and all previous Reader editions disabled. Disable Editorial 5 when upgrading. The new dictionaries can be enabled independently. They overlap on some words, so the three Urdu packs before Extended together cover 12,549 distinct headwords plus an explicit spelling link for وزیر اعلیٰ.
 
-[Browser checks](try5.html) · [Provenance and evaluation](docs/reader5.md) · [Source manifest](SOURCES.toml) · [Dictionary audit](docs/audit.md) · [Reader 4 baseline](https://github.com/Sean-S1225/Urdu-Reader/tree/8f0c5a8)
+[Browser checks](try6.html) · [Provenance and evaluation](docs/reader5.md) · [Source manifest](SOURCES.toml) · [Dictionary audit](docs/audit.md) · [Reader 4 baseline](https://github.com/Sean-S1225/Urdu-Reader/tree/8f0c5a8)
 
 ## Install and check Urdu
 
 1. Use a separate Chrome profile with one Yomitan extension. In chrome://extensions enable Developer mode and choose **Load unpacked**. Select the already extracted **artifacts/chrome-hindi-test** folder containing manifest.json. This is the exact packaged build tested here. Alternatively unzip the development build `../yomitan/builds/yomitan-chrome-dev.zip` into a new folder and load it. If already using the sibling yomitan/ext source directory, reload that extension instead.
 2. In Yomitan settings select **Urdu (ur)** and apply the recommended settings. They select **Word** for both scan and search resolution and append ۔ and ؟ to sentence terminators. Skip the punctuation item if previously added. For an existing Urdu test profile, switch away and back to see the prompt. Refresh your reading tab.
 3. Import each chosen ZIP directly under Dictionaries. Confirm the enabled count. Give Reader the highest priority, followed by Terminology and then Editorial. Keep POS filtering and dictionary deinflections on.
-4. Refresh your tab. Open [try5.html](try5.html) with extension access to file URLs and hold Shift over a highlighted word. Try the middle of كتاب to verify spelling normalization and the first word of گیند باز to check phrase selection. Both packs containing Wiktionary text provide source links for that text.
-5. After building, open `reports/reader5/index.html` in a browser to inspect individual meanings. The index is local and starts with Editorial hidden. Its filters do not change Yomitan settings.
+4. Refresh your tab. Open [try6.html](try6.html) with extension access to file URLs and hold Shift over a highlighted word. Try the middle of كتاب to verify spelling normalization and the first word of گیند باز to check phrase selection. Both packs containing Wiktionary text provide source links for that text.
+5. After building, inspect `reports/reader6/audit.tsv` for the old AI wording, review decision and source evidence. The earlier index under reader5 describes the baseline.
 
 ## Build just the dictionaries
 
-With Python 3.11, curl, unzip, Node and dependencies installed in the sibling Yomitan checkout below, run `python3 hindi.py` for Hindi or `python3 reader5.py` for Urdu. Each builds its dictionaries directly from pinned snapshots, validates the archives, and writes the offline index and JSONL records. No older ZIP, corpus or AI service is needed. A changed upstream snapshot causes a hash error and needs an explicit source review. Keep the pinned local files under `raw/`.
+With Python 3.11, curl, unzip, Node and dependencies installed in the sibling Yomitan checkout below, run `python3 hindi.py` for Hindi or run `python3 reader5.py`, `python3 extract_english.py`, `python3 reader6.py` and `python3 check6.py` in order for Urdu. Reader 6 uses the Reader 5 baseline metadata and requires the pinned English translation subset. No AI service is needed. A changed upstream snapshot causes a hash error and needs an explicit source review. Keep the pinned local files under `raw/`.
 
 ## Reproduce
 
@@ -61,6 +63,9 @@ export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/urdu-playwright
 node_modules/.bin/playwright install chromium --no-shell
 cd "$reader"
 python3 reader5.py
+python3 extract_english.py
+python3 reader6.py
+python3 check6.py
 python3 hindi.py
 python3 check_hindi.py
 python3 evaluate_hindi.py
@@ -74,6 +79,8 @@ python3 check5.py
 node index-test.cjs
 unzip ../yomitan/builds/yomitan-chrome-dev.zip -d artifacts/chrome-hindi-test
 node browser.cjs artifacts/chrome-hindi-test --hi
+node browser.cjs artifacts/chrome-hindi-test --v6=Reader
+node browser.cjs artifacts/chrome-hindi-test --v6=all
 for pack in Reader Terminology Editorial all
 do
   node browser.cjs artifacts/chrome-hindi-test --v5="$pack"

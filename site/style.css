@@ -548,20 +548,6 @@ pre {
   background: #ffe7c5;
   border-radius: 3px;
 }
-.directions {
-  display: flex;
-  gap: 18px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 22px;
-}
-.directions button {
-  border-bottom: 3px solid transparent;
-  padding-bottom: 12px;
-}
-.directions [aria-pressed="true"] {
-  border-color: currentColor;
-  color: var(--accent);
-}
 .table h3 {
   margin: 15px 0 20px;
 }

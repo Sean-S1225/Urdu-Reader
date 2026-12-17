@@ -54,14 +54,13 @@ function sentences() {
   const quoted = /^["“].+["”]$/u.test(query);
   const kind = quoted ? "exact" : matchMode;
   const n = norm(quoted ? query.slice(1, -1) : query);
-  const roman = !nativeScript.test(n) && kind !== "exact" ? latin(n) : "";
+  const native = nativeScript.test(n);
   const inflected = new Set(),
     readings = new Set();
-  if (n && kind === "forms") {
+  if (native && n && kind === "forms") {
     for (const e of find(n)) {
-      if (e.n !== n && (!roman || e.roman !== roman)) continue;
+      if (e.n !== n) continue;
       if (e.roman) readings.add(e.roman);
-      if (roman) inflected.add(e.n);
       for (const [surface] of e.f) inflected.add(norm(surface));
     }
   }
@@ -69,10 +68,10 @@ function sentences() {
   function consider(e, sense, x, p) {
     const [text, en, r] = x;
     const partial = kind === "partial";
-    let hits = spans(text, n, norm, partial);
+    const hits = native ? spans(text, n, norm, partial) : [];
     const enHits = nativeScript.test(n) ? [] : spans(en, n, norm, partial);
-    let romHits = spans(r, roman || n, roman ? latin : norm, partial);
-    const direct = hits.length || enHits.length || romHits.length;
+    const romHits = [];
+    const direct = hits.length || enHits.length;
     if (n && !direct && !inflected.size) return;
     if (!hits.length && inflected.size) {
       for (const m of text.matchAll(/[\p{L}\p{M}\u200c\u200d]+/gu)) {
@@ -81,13 +80,13 @@ function sentences() {
       }
     }
     if (n && !direct && !hits.length) return;
-    if (!roman && hits.length && r && !romHits.length) {
+    if (hits.length && r) {
       for (const m of r.matchAll(/[\p{L}\p{M}]+/gu)) {
         if (readings.has(latin(m[0])))
           romHits.push([m.index, m.index + m[0].length]);
       }
     }
-    const own = e && (e.n === n || (roman && roman === e.roman));
+    const own = e && e.n === n;
     const rank = !n
       ? 0
       : own

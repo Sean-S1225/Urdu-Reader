@@ -2,8 +2,44 @@
 const tables = new Map(),
   byTarget = new Map(),
   glossIndex = new Map();
-let direction = "auto";
+const examplesByWord = new Map(),
+  exactGloss = new Map(),
+  formTargets = new Map();
+function usage(w) {
+  return examplesByWord.get(norm(w)) || 0;
+}
+function glossKey(l, w, pos, en) {
+  return JSON.stringify([l, norm(w), pos, norm(en)]);
+}
+function matchingSources([en, pos, , l, w]) {
+  return [...(exactGloss.get(glossKey(l, w, pos, en)) || [])];
+}
+function uncommon(text) {
+  return Number(
+    /\b(rare|archaic|dated|obsolete|historical|dialectal|literary|uncommon|regional)\b/i.test(
+      text,
+    ),
+  );
+}
+function rankWords(a, b) {
+  return (
+    uncommon(a[7]) - uncommon(b[7]) ||
+    Number(!!matchingSources(b).length) - Number(!!matchingSources(a).length) ||
+    usage(b[4]) - usage(a[4])
+  );
+}
 function englishIndex() {
+  for (const [form, word, analysis] of db.tableForms)
+    add(formTargets, norm(form), { word, analysis });
+  const seen = new Set();
+  for (const {
+    x: [sentence],
+  } of samples) {
+    if (seen.has(sentence)) continue;
+    seen.add(sentence);
+    for (const word of new Set(norm(sentence).match(/[\p{L}\p{M}]+/gu) || []))
+      examplesByWord.set(word, usage(word) + 1);
+  }
   for (const t of db.tables) {
     add(tables, norm(t[0]), t);
     add(byTarget, norm(t[4]), t);
@@ -12,6 +48,13 @@ function englishIndex() {
     for (const s of e.s) {
       const gloss = norm(s.g),
         item = { e, s, gloss };
+      if (["Reader", "Hindi"].includes(e.k))
+        for (const part of gloss.replace(/[.!?]$/, "").split(/[,;]\s*/))
+          add(
+            exactGloss,
+            glossKey(e.l, e.w, e.p, part.replace(/^(a|an|the|to) /, "")),
+            url(s.u, "Wiktionary · " + L[s.t]),
+          );
       for (const token of new Set(gloss.match(/[a-z]+/g) || []))
         add(glossIndex, token, item);
     }
@@ -39,7 +82,12 @@ function fromEnglish(t) {
     "<span>" +
     (roman ? "<i>" + esc(roman) + "</i>" : "") +
     (tags ? "<small>" + esc(tags) + "</small>" : "") +
-    "</span></button>"
+    "</span></button>" +
+    (matchingSources(t).length
+      ? '<div class="meta">Same gloss · ' +
+        matchingSources(t).join(" · ") +
+        "</div>"
+      : "")
   );
 }
 function groupTables(items) {
@@ -58,7 +106,7 @@ function groupTables(items) {
       '</h3><div class="languages">' +
       Object.keys(L)
         .map((l) => {
-          const words = group.filter((t) => t[3] === l);
+          const words = group.filter((t) => t[3] === l).sort(rankWords);
           if (!words.length) return "";
           return (
             '<div><div class="kicker">' +
@@ -75,6 +123,29 @@ function groupTables(items) {
 }
 function sourceMatches() {
   const matches = tableRows(byTarget, norm(query));
+  const forms =
+    settings.tables && !matches.length
+      ? [...(formTargets.get(norm(query)) || [])].filter(
+          ({ word }) => tableRows(byTarget, norm(word)).length,
+        )
+      : [];
+  if (forms.length)
+    return (
+      '<section class="card">' +
+      forms
+        .map(
+          ({ word, analysis }) =>
+            '<button data-word="' +
+            esc(word) +
+            '">' +
+            tag(word, "ur") +
+            " · " +
+            esc(analysis) +
+            " →</button>",
+        )
+        .join("") +
+      "</section>"
+    );
   if (!matches.length) return "";
   return (
     '<section class="card">' +
@@ -139,11 +210,19 @@ function reverseHits(n) {
     scored.push({ e, s, score });
   }
   return scored.sort(
-    (a, b) => a.score - b.score || a.s.g.length - b.s.g.length,
+    (a, b) =>
+      a.score - b.score ||
+      uncommon(a.s.q.join(" ")) - uncommon(b.s.q.join(" ")) ||
+      usage(b.e.w) - usage(a.e.w) ||
+      a.s.g.length - b.s.g.length,
   );
 }
 function renderEnglish(tablesForWord, hits) {
-  const direct = groupTables(tablesForWord);
+  const direct = groupTables(
+    tablesForWord
+      .slice()
+      .sort((a, b) => Number(a[1] === "name") - Number(b[1] === "name")),
+  );
   const sections = [
     ["Matching definitions", hits.filter((x) => x.score < 3)],
     ["Related definitions", hits.filter((x) => x.score >= 3)],
@@ -161,12 +240,16 @@ function renderEnglish(tablesForWord, hits) {
     : "";
   for (const [label, list] of sections) {
     if (!list.length) continue;
+    const related = label === "Related definitions" && content.length > 0;
     content +=
-      '<section class="card"><h3>' +
+      (related
+        ? '<details class="card"><summary>'
+        : '<section class="card"><h3>') +
       label +
       " · " +
       list.length +
-      '</h3><p class="note">English text found in Reader glosses. Check the full meaning.</p>' +
+      (related ? "</summary>" : "</h3>") +
+      '<p class="note">English text found in Reader glosses. Check the full meaning.</p>' +
       list
         .slice(0, limit)
         .map(
@@ -184,7 +267,7 @@ function renderEnglish(tablesForWord, hits) {
             "</div></div>",
         )
         .join("") +
-      "</section>";
+      (related ? "</details>" : "</section>");
   }
   if (!content)
     content =
@@ -204,42 +287,9 @@ function dictionary() {
   const n = norm(query),
     native = nativeScript.test(n);
   const targets = native ? sourceMatches() : "";
-  const words = find(query);
   if (native)
-    return (words.length || !targets ? readerResults() : "") + targets;
-  const rows = tableRows(tables, n),
-    hits = reverseHits(n);
-  const hasEnglish = rows.length || hits.length;
-  if (!hasEnglish && direction === "auto") return readerResults();
-  const selected =
-    direction === "auto"
-      ? rows.length || !words.length
-        ? "english"
-        : "roman"
-      : direction;
-  const switches =
-    '<div class="directions" aria-label="Search interpretation">' +
-    [
-      ["english", "English"],
-      ["roman", "Romanized"],
-    ]
-      .filter(([id]) => id !== "roman" || words.length || selected === "roman")
-      .map(
-        ([id, label]) =>
-          '<button data-direction="' +
-          id +
-          '" aria-pressed="' +
-          (selected === id) +
-          '">' +
-          label +
-          "</button>",
-      )
-      .join("") +
-    "</div>";
-  return (
-    switches +
-    (selected === "english" ? renderEnglish(rows, hits) : readerResults())
-  );
+    return (find(query).length || !targets ? readerResults() : "") + targets;
+  return renderEnglish(tableRows(tables, n), reverseHits(n));
 }
 function englishSuggestions(text) {
   if (!settings.tables || nativeScript.test(text)) return "";

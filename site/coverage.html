@@ -15,11 +15,11 @@ h1{font:34px var(--serif);margin:16px 0}
 <header><div class="wrap bar"><a class="brand" href="Lafz.html">Lafz</a><span class="kicker">Coverage explorer</span></div></header>
 <main class="wrap">
 <h1>New spellings from English Wiktionary</h1>
-<p>These are the additions in the two Yomitan supplements. Choose a spelling to open Lafz, or an English term to check its article. The part of speech belongs to the English word.</p>
+<p>These spellings come from the original Milestone 11 supplements. Some now appear in Reader 6. Filters refer to the English source rows. A shared spelling can have unrelated senses. Choose a spelling to open Lafz, or an English term to check its article. The part of speech belongs to the English word.</p>
 <form id="filter"><div class="field"><input id="query" type="search" placeholder="Filter spellings, readings or English text" aria-label="Filter words" dir="auto"></div>
 <select id="lang" aria-label="Language"><option value="ur">Urdu</option><option value="hi">Hindi</option></select></form>
 <div class="card">
-<div class="filters"><label><input type="checkbox" id="single">Single words only</label><label><input type="checkbox" id="names">Hide proper names</label></div>
+<div class="filters"><label><input type="checkbox" id="single">Single words only</label><label><input type="checkbox" id="names">Hide proper names</label><label><input type="checkbox" id="usage">Hide marked variants and uncommon usage</label><label><input type="checkbox" id="multiple">Multiple English headwords</label></div>
 <h2 id="count" aria-live="polite"></h2>
 <div id="list"></div><button id="more">Show more ↓</button>
 </div>
@@ -38,7 +38,8 @@ function render(){
  const fragment=document.createDocumentFragment();
  for(const [word,items] of Object.entries(words[lang])){
  if($('single').checked&&/[ -]/.test(word))continue;
- const rows=items.filter(r=>(!$('names').checked||r[1]!=='name')&&(!n||word.includes(n)||r.join(' ').toLowerCase().normalize('NFC').includes(n)))
+ const rows=items.filter(r=>(!$('usage').checked||!/\b(archaic|rare|dated|obsolete|historical|dialectal|variant|alternative|regional|uncommon|misspelling)\b/i.test(r[5]))&&(!$('names').checked||r[1]!=='name')&&(!n||word.includes(n)||r.join(' ').toLowerCase().normalize('NFC').includes(n)))
+ if($('multiple').checked&&new Set(rows.map(r=>r[0])).size<2)continue;
  if(!rows.length||++total>limit)continue;
  const div=create('div','');div.className='record';
  const a=create('a',word,'Lafz.html#word/'+encodeURIComponent(word));a.lang=lang;a.dir='auto';

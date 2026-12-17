@@ -8,8 +8,8 @@ For the latest English translation tables, corrected sentence highlighting and a
 
 Open `artifacts/Lafz.html` directly in a recent browser. It works offline without a server or account. The first entry is خیال. Its example about imagination highlights the inflected form خیالوں. Click a recognized word in an example to look it up. The sidebar links other spellings, inflections and expressions. A spelling link can lead to multiple meanings.
 
-- Search for `kitaab`, `كتاب`, `کتابوں`, `किताबों` and `aam`. Romanized searches use recorded readings and a set of common spelling substitutions. Multiple matches remain separate. The site uses exported form tables, without Yomitan's runtime grammar rules.
-- In **Sentences**, search the original text, English translation or a Wiktionary reading. A Wiktionary example stays on its source sense. Some examples are short phrases.
+- Search for `book`, `كتاب`, `کتابوں`, `किताबों` and `आम`. Latin input now searches English only. Multiple matches remain separate. The site uses exported form tables, without Yomitan's runtime grammar rules.
+- In **Sentences**, search the original text or English translation. A Wiktionary example stays on its source sense. Some examples are short phrases.
 - In **Sources**, turn on additional collections individually. Extended labels generated search spellings. Editorial labels each AI-assisted original or adaptation, including in search suggestions. It is off by default. No new AI-written meanings or examples were added. Source credits identify the supplied texts and do not certify who wrote every upstream contribution.
 - Enable Tatoeba for direct translation pairs with credits for both contributors. These appear only in sentence search. A string match does not identify a sense. Audio is excluded.
 - To practise reading, hide example Romanization and reveal English translations individually. Bookmarks and settings use local browser storage when available. Moving the file or changing browsers can separate saved lists.
@@ -75,6 +75,8 @@ python3 examples.py
 python3 parallel.py
 python3 extract_english.py  # only if the pinned English subset is absent
 python3 english.py
+python3 reader6.py
+python3 check6.py
 python3 website.py
 python3 english_coverage.py
 python3 check_companions.py

@@ -30,16 +30,18 @@ def payload(profile):
                 [e[k] for k in ("text", "translation", "roman", "offsets", "labels")]
             )
     entries = {}
+    table_targets = {}
+    table_forms = set()
     counterparts = defaultdict(set)
     paths = [
-        "reader5/Reader",
+        "reader6/Reader",
         "hindi/Hindi",
         "reader5/Terminology",
         "extended/ExtendedHindi",
         "extended/ExtendedUrdu",
     ]
     if profile == "local":
-        paths.append("reader5/Editorial")
+        paths.append("reader6/Editorial")
     for path in paths:
         for r in records(Path("reports/" + path + ".jsonl")):
             if r["pack"] != path.split("/")[-1]:
@@ -54,6 +56,11 @@ def payload(profile):
                 verify(r, profile)
             if r["kind"] == "form":
                 for target in r["target_ids"]:
+                    if target in table_targets:
+                        if table_targets[target] != r["lemma"]:
+                            raise ValueError(target)
+                        table_forms.add((r["surface"], r["lemma"], r["analysis"]))
+                        continue
                     entry = entries[target]
                     if r["lemma"] != entry["w"]:
                         raise ValueError(target)
@@ -61,6 +68,10 @@ def payload(profile):
                 continue
             if r["kind"] != "sense":
                 raise ValueError(r["kind"])
+            # The English index already carries the complete caption and citation.
+            if r["source"] == "english_tables":
+                table_targets[r["entry_id"]] = r["word"]
+                continue
             lang, word, article = r["language"], r["word"], r["article"]
             pack = r["pack"]
             heading = r["heading"].split(" · ")
@@ -119,6 +130,7 @@ def payload(profile):
         "parallel",
     )
     return dict(
+        tableForms=sorted(table_forms),
         tables=list(translations(profile)),
         entries=list(entries.values()),
         profile=profile,

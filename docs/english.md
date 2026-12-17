@@ -6,11 +6,13 @@ Open the regenerated `artifacts/Lafz.html` or `artifacts/Lafz-web-preview.html` 
 
 - Try **water**. The first section shows what English Wiktionary lists for each English part of speech and sense caption. Click a translation to look it up. A word without its own Reader entry still shows the English articles that list it.
 - **Matching definitions** and **Related definitions** search the English wording of existing entries. Exact glosses rank first, followed by comma or semicolon separated equivalents, qualified equivalents, shorter phrases and longer descriptions. The full gloss and source remain visible. A mention in a description does not establish a translation.
-- Try **man** and switch between English and Romanized interpretations. Select Urdu or Hindi for a single target language. The search uses exact English headwords and whole words in glosses. It does not generate translations or infer missing senses. The Sources switch can hide English tables while keeping reverse gloss search.
-- In Sentences, try **आम**, then **"आम का दाम"**. Choose Words and forms, Exact word or phrase, or Partial text. Quotation marks force the exact mode. Search highlights come from the displayed strings. The original entry credit appears below each example. Dictionary pages still use source emphasis. Romanization matching uses recorded readings and spelling folding, without word-by-word translation alignment.
+- Try **main**. Latin input searches English only in [Milestone 12](reader6.md). Select Urdu or Hindi for a single target language. The search uses exact English headwords and whole words in glosses. It does not generate translations or infer missing senses. The Sources switch can hide English tables while keeping reverse gloss search.
+- In Sentences, try **आम**, then **"आम का दाम"**. Choose Words and forms, Exact word or phrase, or Partial text. Quotation marks force the exact mode. Search highlights come from the displayed strings. The original entry credit appears below each example. Dictionary pages still use source emphasis. Romanization remains available for display.
 - Search **خیال** to see inflected examples. Examples of the source headword rank ahead of incidental matches. Partial matches are opt-in. Phrase matching normalizes whitespace and script variants. The form expansion covers recorded single-token inflections.
 
 Open `artifacts/English-coverage.html` to inspect the additions by language, filter to single words, hide English name records, and follow links to Lafz and the original English entries. Keep this file next to Lafz.html.
+
+For Reader 6 use Urdu-Table-Supplement-2.zip. The counts and original archives below describe Milestone 11.
 
 ## Measuring additional coverage
 
@@ -63,6 +65,8 @@ Follow [the existing setup](lafz.md) first, including the original companion ZIP
 python3 extract_english.py
 python3 english.py
 python3 english_extras.py
+python3 reader6.py
+python3 check6.py
 python3 website.py
 python3 english_coverage.py
 python3 check_english.py

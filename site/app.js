@@ -109,8 +109,6 @@ function index() {
     e.n = norm(e.w);
     e.roman = latin(e.r);
     add(keys, e.n, e);
-    add(keys, e.roman, e);
-    add(keys, norm(e.r), e);
     for (const [surface] of e.f) add(keys, norm(surface), e);
     if (e.w.includes(" "))
       for (const part of e.n.split(" ")) add(related, part, e);
@@ -125,8 +123,7 @@ function index() {
 }
 function find(t, prefix = false) {
   const n = norm(t),
-    r = latin(t),
-    hits = new Set([...(keys.get(n) || []), ...(keys.get(r) || [])]);
+    hits = keys.get(n) || [];
   let a = [...hits]
     .filter(eligible)
     .sort((a, b) => Number(b.n === n) - Number(a.n === n));
@@ -134,11 +131,7 @@ function find(t, prefix = false) {
     const seen = new Set(a.map((e) => e.w));
     for (const e of entries) {
       if (a.length > 32) break;
-      if (
-        eligible(e) &&
-        !seen.has(e.w) &&
-        (e.n.startsWith(n) || (r && e.roman.startsWith(r)))
-      ) {
+      if (eligible(e) && !seen.has(e.w) && e.n.startsWith(n)) {
         a.push(e);
         seen.add(e.w);
       }
@@ -414,7 +407,7 @@ function render() {
   q.placeholder =
     mode === "sent"
       ? "Search sentences and translations…"
-      : "Search English, Urdu, Hindi or Romanized text…";
+      : "Search English, Urdu or Hindi…";
   document.title = (query ? query + " · " : "") + "Lafz";
   out.innerHTML =
     mode === "sent"
@@ -441,7 +434,6 @@ function route() {
   }
   if (!query && mode === "word") query = lang.value === "hi" ? "ख़याल" : "خیال";
   q.value = query;
-  direction = "auto";
   limit = 25;
   render();
   scrollTo(0, 0);
@@ -472,7 +464,7 @@ function panel() {
       parallel: "Tatoeba · direct sentence pairs",
     });
   $("inside").innerHTML =
-    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. English tables list translations by sense. Reverse search also finds English words in existing definitions.</p>" +
+    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses and counts in dictionary examples help break ties. These counts do not measure general usage.</p>" +
     Object.entries(choices)
       .map(
         ([k, label]) =>
@@ -520,8 +512,9 @@ function suggest() {
   selection = -1;
   sg.innerHTML =
     q.value.trim() && mode !== "sent"
-      ? englishSuggestions(q.value) +
-        unique(find(q.value, true)).slice(0, 5).map(result).join("")
+      ? !nativeScript.test(q.value)
+        ? englishSuggestions(q.value)
+        : unique(find(q.value, true)).slice(0, 5).map(result).join("")
       : "";
   sg.hidden = !sg.innerHTML;
 }
@@ -594,11 +587,6 @@ async function start() {
     const b = ev.target.closest("button");
     if (!ev.target.closest(".field")) sg.hidden = true;
     if (!b) return;
-    if (b.dataset.direction) {
-      direction = b.dataset.direction;
-      limit = 25;
-      render();
-    }
     if (b.dataset.english) {
       sg.hidden = true;
       go("word", b.dataset.english);

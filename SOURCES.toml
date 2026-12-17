@@ -322,3 +322,14 @@ modification=true
 share_alike=true
 status="local"
 unresolved="Review individual exceptions, attribution and linked translation subpages before public release"
+
+[platts_scan_1]
+name="Platts 1884 facsimile, part 1"
+url="https://archive.org/download/platts-a-dictionary-of-urdu-classical-hindi-and-english-1884/Platts%2C%20A%20Dictionary%20of%20Urd%C5%AB%2C%20Classical%20Hind%C4%AB%2C%20and%20English%20%281884%29%20-%20Part%201.pdf"
+version="43603828067a75d47d709e0a48e9520f8fc8fda6d745cad51e67f70bef11714f"
+author="John T. Platts, Google scan via Internet Archive"
+license="Public Domain Mark in archive metadata"
+license_url="https://creativecommons.org/publicdomain/mark/1.0/"
+status="research"
+commercial="unreviewed"
+unresolved="Local transcription pilot only. Check scan terms and obtain independent proofreading before reuse."

@@ -48,12 +48,12 @@ const fs = require("node:fs");
       await p.locator("#sources").click();
       await p.locator('[data-set="translations"]').check();
       await p.locator("#close").click();
-      await search("kitAAb", "کتاب");
-      await expect(out).toContainText("किताब");
+      await search("kitAAb", "No English matches");
       await search("كتاب", "Urdu Reader");
       await search("کتابوں", "plural");
       await search("किताबों", "I am writing a book.");
-      await search("aam", "Matching words");
+      await search("aam", "English lookup");
+      await expect(out.locator("article")).toHaveCount(0);
       await search("آم", "Urdu Reader");
       await expect(out.locator("article").first()).toContainText("mango");
       expect(
@@ -66,6 +66,7 @@ const fs = require("node:fs");
       await expect(table.first()).toContainText("आम");
       expect((await table.allTextContents()).join(" ")).not.toContain("عام");
       await search("water", "inorganic compound");
+      await expect(out).toContainText("Same gloss");
       await p.setViewportSize({ width: 390, height: 850 });
       expect(await p.evaluate(() => document.body.scrollWidth)).toBe(390);
       await p.setViewportSize({ width: 1360, height: 990 });
@@ -76,10 +77,23 @@ const fs = require("node:fs");
       await expect(out.locator('[data-word="پانی"]')).toHaveCount(0);
       await p.locator("#language").selectOption("");
       await search("man", "adult male human");
-      await out.locator('[data-direction="roman"]').click();
-      await expect(out).toContainText("मन");
-      await out.locator('[data-direction="english"]').click();
-      await expect(out).toContainText("adult male human");
+      await q.fill("main");
+      await expect(p.locator("#suggest [data-word]")).toHaveCount(0);
+      await q.press("Enter");
+      await expect(out).toContainText("मुख्य");
+      await expect(out).toContainText("مکھیہ");
+      await expect(
+        out.locator('[data-word="میں"],[data-word="मैं"],[data-direction]'),
+      ).toHaveCount(0);
+      await p.locator("#language").selectOption("ur");
+      await expect(out).toContainText("main, principal");
+      await expect(out.locator("details .reverse").first()).toBeHidden();
+      await out.locator("details summary").first().click();
+      await expect(out.locator("details .reverse").first()).toBeVisible();
+      await expect(out.locator('[data-word="मुख्य"]')).toHaveCount(0);
+      await p.locator("#language").selectOption("");
+      await search("پولیس", "law enforcement agency");
+      await expect(out).not.toContainText("AI-assisted");
       await search("ڈکشنری", "dictionary");
       await search("डिक्शनरी", "dictionary");
       await p.locator("#sources").click();
@@ -89,6 +103,7 @@ const fs = require("node:fs");
       await expect(table).toHaveCount(0);
       await expect(out).toContainText("पानी");
       await search("پولیس", "No exact match");
+      await search("کرپشن", "No exact match");
       await p.locator("#sources").click();
       if (profile === "Lafz") {
         await p.locator('[data-set="Editorial"]').check();
@@ -107,6 +122,10 @@ const fs = require("node:fs");
       await search("ख़याल", "What do you think?");
       await p.locator("#sent").click();
       await expect(out).toContainText("examples for");
+      await search("main", "examples for");
+      await expect(
+        out.locator(".sentence em mark, .sentence p mark"),
+      ).toHaveCount(0);
       await search("आम", "Water is a common chemical substance.");
       const water = out
         .locator(".sentence")
@@ -157,6 +176,11 @@ const fs = require("node:fs");
     await expect(explorer.locator("#count")).toHaveText("1,898 spellings");
     await explorer.locator("#lang").selectOption("hi");
     await expect(explorer.locator("#count")).toHaveText("5,369 spellings");
+    await explorer.locator("#multiple").check();
+    await explorer.locator("#usage").check();
+    await expect(explorer.locator("#count")).not.toHaveText("5,369 spellings");
+    await explorer.locator("#multiple").uncheck();
+    await explorer.locator("#usage").uncheck();
     await explorer.locator("#query").fill("डिक्शनरी");
     await expect(explorer.locator("#list")).toContainText("dictionary");
     await explorer.locator(".record a[lang]").first().click();
@@ -164,6 +188,32 @@ const fs = require("node:fs");
       timeout: 20000,
     });
     console.log("Coverage explorer PASS");
+    if (process.argv.includes("--review")) {
+      await explorer.goto(
+        pathToFileURL("artifacts/community/Compare.html").href,
+      );
+      await expect(explorer.locator("output")).toHaveText("12,793 pairs");
+      await explorer.locator("select").selectOption("ur");
+      await expect(explorer.locator("output")).toHaveText("3,408 pairs");
+      await explorer.locator("input[type=search]").fill("پانی");
+      await expect(explorer.locator("main")).toContainText("water");
+      await explorer.goto(pathToFileURL("artifacts/Platts.html").href);
+      await expect(explorer.locator("article")).toHaveCount(19);
+      expect(
+        await explorer
+          .locator("img")
+          .evaluateAll((imgs) => imgs.every((i) => i.naturalWidth > 700)),
+      ).toBe(true);
+      await explorer.locator("input").fill("آپ");
+      await expect(explorer.locator("output")).toHaveText("2 records");
+      await expect(explorer.locator("article:visible").first()).toContainText(
+        "Water",
+      );
+      await expect(explorer.locator("article:visible").last()).toContainText(
+        "Self",
+      );
+      console.log("Source comparison and Platts PASS");
+    }
   } finally {
     await browser.close();
   }

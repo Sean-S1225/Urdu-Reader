@@ -149,14 +149,14 @@ version="f4a417e93e7d494712a974e0ce167d071d01a75898917e194f4ca58ec7817e6c"
 author="English Wiktionary contributors and Kaikki"
 license="CC BY-SA 4.0 for text"
 license_url="https://creativecommons.org/licenses/by-sa/4.0/"
-provenance="Hindi articles with Urdu-tagged forms, Reader 3 selections and gloss edits in lexicon/senses.tsv"
+provenance="Hindi articles with Urdu-tagged forms, Reader 5 requires a matching explicit Urdu parameter on the Hindi headword. Earlier edits in lexicon/senses.tsv are only in Editorial."
 commercial=true
 redistribution=true
 modification=true
 attribution="Entry histories, Kaikki, link license and indicate changes"
 share_alike=true
 status="local"
-unresolved="Urdu spellings can be generated. Require separate Urdu sense review. Do not distribute training frequencies."
+unresolved="Template and extracted form are signals from the same article. Independent speaker review pending. Do not distribute training frequencies."
 
 [cldr]
 name="Unicode Common Locale Data Repository"

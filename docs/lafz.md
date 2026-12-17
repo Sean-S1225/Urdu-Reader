@@ -2,6 +2,8 @@
 
 Milestones 8–10 · local previews · December 17, 2026
 
+For the latest English translation tables, corrected sentence highlighting and additional build steps see [Milestone 11](english.md). The counts below describe the original Milestone 10 collections.
+
 ## Try the site
 
 Open `artifacts/Lafz.html` directly in a recent browser. It works offline without a server or account. The first entry is خیال. Its example about imagination highlights the inflected form خیالوں. Click a recognized word in an example to look it up. The sidebar links other spellings, inflections and expressions. A spelling link can lead to multiple meanings.
@@ -71,7 +73,10 @@ Build Reader 5, Hindi Reader 1 and both Extended dictionaries first. Use the exi
 python3 companions.py
 python3 examples.py
 python3 parallel.py
+python3 extract_english.py  # only if the pinned English subset is absent
+python3 english.py
 python3 website.py
+python3 english_coverage.py
 python3 check_companions.py
 python3 evaluate_companions.py
 node browser.cjs artifacts/chrome-hindi-test --companions

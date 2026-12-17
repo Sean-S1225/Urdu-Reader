@@ -30,6 +30,31 @@ def normalize(s):
     return unicodedata.normalize("NFC", stripped).translate(str.maketrans("كيه", "کیہ"))
 
 
+def table_forms(word, pos, forms, v2=True):
+    """Yield table spellings and grammatical labels, including source-listed plurals."""
+    for f in forms:
+        info = f.get("tags", [])
+        surface = normalize(f["form"])
+        formal_plural = (
+            v2
+            and pos == "noun"
+            and "plural" in info
+            and "canonical" not in info
+            and not f.get("source")
+        )
+        if not formal_plural and (
+            not info or f.get("source") not in ("declension", "conjugation")
+        ):
+            continue
+        if not re.fullmatch("[ء-غف-يٹ-ۓ]+(?: [ء-غف-يٹ-ۓ]+)*", surface):
+            continue
+        if pos == "verb" and surface in "میں تو وہ ہم تم آپ یہ".split():
+            continue
+        for spelling in sorted({surface, f["form"]}):
+            if spelling != word:
+                yield spelling, " ".join(info)
+
+
 def build():
     v2 = "--v1" not in sys.argv
     v3 = v2 and "--v2" not in sys.argv
@@ -125,27 +150,8 @@ def build():
         )
         if normalize(word) != word:
             links[normalize(word), word, pos].add("spelling")
-        for f in forms:
-            info = f.get("tags", [])
-            surface = normalize(f["form"])
-            formal_plural = (
-                v2
-                and pos == "noun"
-                and "plural" in info
-                and "canonical" not in info
-                and not f.get("source")
-            )
-            if not formal_plural and (
-                not info or f.get("source") not in ("declension", "conjugation")
-            ):
-                continue
-            if not re.fullmatch("[ء-غف-يٹ-ۓ]+(?: [ء-غف-يٹ-ۓ]+)*", surface):
-                continue
-            if pos == "verb" and surface in "میں تو وہ ہم تم آپ یہ".split():
-                continue
-            for spelling in {surface, f["form"]}:
-                if spelling != word:
-                    links[spelling, word, pos].add(" ".join(info))
+        for spelling, label in table_forms(word, pos, forms, v2):
+            links[spelling, word, pos].add(label)
     if v3:
         existing = {(r[0], r[2]) for r in records}
         for word, pos, glosses in modern.additions(

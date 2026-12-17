@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Urdu Reader 5 · Source index</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f4ee;color:#173f3d;font:16px/1.55 system-ui;margin:0}
+main{max-width:870px;margin:auto;padding:38px 20px}
+header{border-top:4px solid #12675e;padding-top:16px}
+small,summary{font-size:14px;color:#475e5d}
+h1{font:normal clamp(32px,6vw,52px)/1.12 Georgia;margin:12px 0}
+h2{font:normal 31px/1.75 "Noto Nastaliq Urdu","Geeza Pro",serif;margin:0}
+fieldset{border:0;margin:14px 0;padding:0}
+label{display:inline-block;margin:4px 18px 4px 0}
+input[type=search]{width:100%;padding:12px;border:1px solid #6d8581;border-radius:7px;font:20px/1.8 system-ui}
+input{accent-color:#12675e}
+button{background:transparent;color:#12675e;border:1px solid #a2bab4;border-radius:6px;font:inherit;margin:4px 6px 4px 0;padding:4px 11px;cursor:pointer}
+button:hover{background:#d4e5df}
+article{padding:18px 24px;border-radius:10px;border:1px solid #dfe3df;margin:12px 0;background:white}
+summary{cursor:pointer}a{color:#116b61}details{overflow-wrap:anywhere}
+article p{font-size:18px;margin:12px 0}
+aside{float:right;text-align:right;font-size:14px;color:#795126}
+</style>
+<main>
+<header><small>URDU READER &nbsp; / &nbsp; 05</small>
+<h1>Where did this meaning come from?</h1>
+<p>Search headwords, source spellings and English glosses. Inflections are in the separate form records. This offline index shows the build data. Changing a filter here leaves Yomitan unchanged.</p></header>
+<input type="search" id="q" dir="auto" aria-label="Search the index" value="گیند باز">
+<fieldset><legend>Show definitions from</legend>
+<label><input type="checkbox" value="Reader" checked> Reader</label>
+<label><input type="checkbox" value="Terminology" checked> Terminology</label>
+<label><input type="checkbox" value="Editorial"> Editorial · AI-assisted</label>
+</fieldset>
+<div id="examples"></div>
+<p id="count" role="status"></p><section id="results"></section>
+<button id="more">Show more</button>
+<footer><p><small>English Wiktionary via Kaikki · CC BY-SA 4.0. Click an article to see its revision history. Mappings and grammar are provisional. Editorial includes rewritten and original definitions. Unicode CLDR 47 labels use Unicode License v3.</small></p>
+<details><summary>Unicode notice</summary><pre style="white-space:pre-wrap">__NOTICE__</pre></details></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const rows=JSON.parse(document.getElementById("data").textContent);
+const get=id=>document.getElementById(id);
+const filters=Array.from(document.querySelectorAll("input[type=checkbox]"));
+const fold=s=>s.toLowerCase().normalize("NFC").replace(/[ـً-ْ]/gu,"").replaceAll("ك","ک").replaceAll("ي","ی");
+const element=(parent,tag,text)=>{const child=document.createElement(tag);child.textContent=text;parent.append(child);return child};
+const searches=rows.map(([pack,w,pos,gloss,article])=>[w,article,gloss].map(fold));
+let matches,limit;
+function render(){
+ get("count").textContent=matches.length+" senses · showing "+Math.min(limit,matches.length);
+ get("more").hidden=matches.length<=limit;
+ const box=get("results");box.replaceChildren();
+ for(const i of matches.slice(0,limit)){
+  const [pack,word,pos,gloss,article,src,method,spelling,url,license,id,snapshot,qualifiers,raw,sourcePOS]=rows[i];
+  const card=element(box,"article","");
+  element(card,"aside",pack==="Editorial"?"Editorial · AI-assisted":pack);
+  const heading=element(card,"h2",word);heading.lang="ur";heading.dir="rtl";heading.style.textAlign="left";
+  element(card,"small",[pos,article!==word?article:"",...qualifiers].filter(Boolean).join(" · "));
+  element(card,"p",gloss);
+  const source=src==="kaikki"?"Wiktionary · Urdu":src==="hindi"?"Wiktionary · Hindi":src==="cldr"?"Unicode CLDR 47":src;
+  if(url){const a=element(card,"a",source+" ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer"}
+  else element(card,"small",source);
+  const details=element(card,"details","");
+  element(details,"summary",method+" · "+license);
+  for(const line of [spelling+" · "+raw,"Source category · "+sourcePOS,"Source ID · "+id,"Snapshot · "+snapshot])element(details,"div",line);
+ }
+}
+function search(){
+ const query=fold(get("q").value.trim()),enabled=new Set(filters.filter(e=>e.checked).map(e=>e.value));
+ const exact=[],rest=[];
+ searches.forEach(([w,a,g],i)=>{
+   if(!enabled.has(rows[i][0]))return;
+   if(w===query||a===query)exact.push(i);
+   else if(w.includes(query)||a.includes(query)||g.includes(query))rest.push(i);
+ });
+ matches=exact.concat(rest);limit=24;render();
+}
+for(const word of ["گیند باز","विद्यालय","آم","عام","بڑا","ایمبولنس","پولیس"]){
+ element(get("examples"),"button",word).onclick=()=>{get("q").value=word;search()};
+}
+get("more").onclick=()=>{limit+=24;render()};
+get("q").oninput=search;
+filters.forEach(f=>f.onchange=search);
+search();
+</script>
+</html>

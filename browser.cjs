@@ -2,6 +2,7 @@ const { chromium } = require("../yomitan/node_modules/playwright");
 const { expect } = require("../yomitan/node_modules/@playwright/test");
 const path = require("node:path"),
   fs = require("node:fs");
+const extended = process.argv.includes("--extended");
 const hindi = process.argv.includes("--hi");
 const model = hindi ? "Hindi" : "Urdu";
 const language = hindi ? "hi" : "ur";
@@ -66,13 +67,15 @@ const ext = path.resolve(
           ? route.fulfill({
               contentType: "text/html; charset=utf-8",
               body: fs.readFileSync(
-                hindi
-                  ? "hindi.html"
-                  : version5
-                    ? "try5.html"
-                    : v4
-                      ? "artifacts/try4.html"
-                      : "try.html",
+                extended
+                  ? "extended.html"
+                  : hindi
+                    ? "hindi.html"
+                    : version5
+                      ? "try5.html"
+                      : v4
+                        ? "artifacts/try4.html"
+                        : "try.html",
                 "utf8",
               ),
             })
@@ -109,6 +112,8 @@ const ext = path.resolve(
       : version5
         ? packs.map((pack) => "artifacts/Urdu-" + pack + "-5.zip")
         : [v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip"];
+    if (extended)
+      archives.push("artifacts/Hindustani-Extended-" + model + "-1.zip");
     for (const [i, archive] of archives.entries()) {
       await settings
         .locator("#dictionary-import-file-input")
@@ -260,7 +265,41 @@ const ext = path.resolve(
         ["बताए", "बताना", null, "to tell"],
       );
     const results = [];
-    for (const [word, lemma, sentence, gloss] of checks) {
+    if (extended)
+      checks.splice(
+        0,
+        checks.length,
+        ...(hindi
+          ? [
+              [
+                "तौहीद",
+                "तौहीद",
+                "यह तौहीद है।",
+                "monotheism",
+                "Generated Hindi spelling · توحید",
+              ],
+              [
+                "मेयार",
+                "मेयार",
+                null,
+                "standard",
+                "Explicit Hindi spelling · معیار",
+              ],
+              ["आम", "आम"],
+            ]
+          : [
+              [
+                "چیتاونی",
+                "چیتاونی",
+                "اس نے چیتاونی دی۔",
+                "warning",
+                "Generated Urdu spelling · चेतावनी",
+              ],
+              ["شلبھ", "شلبھ", null, "locust", "Generated Urdu spelling · शलभ"],
+              ["آم", "آم"],
+            ]),
+      );
+    for (const [word, lemma, sentence, gloss, provenance] of checks) {
       const loc = page
         .locator("b")
         .filter({ hasText: new RegExp("^" + word + "$") });
@@ -316,7 +355,17 @@ const ext = path.resolve(
         if (word === "پولیس") expect(text).toContain("AI-assisted");
         if (word === "ایمبولنس") expect(text).toContain("CLDR");
       }
-      if (hindi) {
+      if (extended) {
+        const defs = frame.locator(".definition-list").first();
+        if (provenance) {
+          await expect(defs).toContainText(provenance);
+          await expect(defs).toContainText(
+            "Wiktionary · " + (hindi ? "Urdu" : "Hindi"),
+          );
+          await page.screenshot({ path: "reports/extended/" + word + ".png" });
+        } else await expect(defs).not.toContainText("Generated");
+      }
+      if (hindi && !provenance) {
         const defs = (
           await frame.locator(".definition-list").allTextContents()
         ).join(" ");
@@ -324,7 +373,7 @@ const ext = path.resolve(
         if (word === "आम")
           for (const term of ["mango", "common", "آم", "عام"])
             expect(defs).toContain(term);
-        if (["आम", "ख़याल", "लड़का"].includes(word))
+        if (!extended && ["आम", "ख़याल", "लड़का"].includes(word))
           await page.screenshot({ path: "reports/hindi/" + word + ".png" });
       }
       if (word === "كتاب" || word === "کریں" || word === "گیند")
@@ -359,6 +408,7 @@ const ext = path.resolve(
         expect(note.Surface).toBe(surface);
         expect(note.Word).toBe(lemma);
         expect(note.Meaning).toContain(gloss);
+        if (provenance) expect(note.Meaning).toContain(provenance);
         expect(note.Before + surface + note.After).toBe(sentence);
       }
       await page.keyboard.press("Escape");
@@ -366,17 +416,19 @@ const ext = path.resolve(
       await page.waitForTimeout(300);
     }
     fs.writeFileSync(
-      hindi
-        ? "reports/hindi/browser.json"
-        : version5
-          ? (ext.endsWith("chrome-hindi-test")
-              ? "reports/hindi/browser-"
-              : "reports/reader5/browser-") +
-            version5 +
-            ".json"
-          : v4
-            ? "reports/v4-browser.json"
-            : "reports/v3-browser.json",
+      extended
+        ? "reports/extended/" + language + ".json"
+        : hindi
+          ? "reports/hindi/browser.json"
+          : version5
+            ? (ext.endsWith("chrome-hindi-test")
+                ? "reports/hindi/browser-"
+                : "reports/reader5/browser-") +
+              version5 +
+              ".json"
+            : v4
+              ? "reports/v4-browser.json"
+              : "reports/v3-browser.json",
       JSON.stringify({ results, notes }, null, 2),
     );
     console.log("PASS", results.length, "hovers", notes.length, "mock notes");

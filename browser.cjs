@@ -10,12 +10,15 @@ const hindi = process.argv.includes("--hi");
 const model = english ? "English" : hindi ? "Hindi" : "Urdu";
 const language = english ? "en" : hindi ? "hi" : "ur";
 const v4 = process.argv.includes("--v4");
-const version5 = process.argv.find((x) => x.startsWith("--v5="))?.split("=")[1];
-const packs =
-  version5 === "all"
+const v6 = process.argv.some((x) => x.startsWith("--v6="));
+const edition = process.argv.find((x) => /^--v[56]=/.test(x))?.split("=")[1];
+const community = v6 && edition === "community";
+const packs = community
+  ? ["Reader", "Editorial"]
+  : edition === "all"
     ? ["Reader", "Terminology", "Editorial"]
-    : version5
-      ? [version5]
+    : edition
+      ? [edition]
       : [];
 const ext = path.resolve(
   process.argv.slice(2).find((arg) => !arg.startsWith("--")) ||
@@ -78,8 +81,10 @@ const ext = path.resolve(
                       ? "extended.html"
                       : hindi
                         ? "hindi.html"
-                        : version5
-                          ? "try5.html"
+                        : edition
+                          ? v6
+                            ? "try6.html"
+                            : "try5.html"
                           : v4
                             ? "artifacts/try4.html"
                             : "try.html",
@@ -116,9 +121,22 @@ const ext = path.resolve(
     await settings.waitForTimeout(1200);
     const archives = hindi
       ? ["artifacts/Hindi-Reader-1.zip"]
-      : version5
-        ? packs.map((pack) => "artifacts/Urdu-" + pack + "-5.zip")
+      : edition
+        ? packs.map(
+            (pack) =>
+              "artifacts/Urdu-" +
+              pack +
+              (v6 && pack !== "Terminology" ? "-6.zip" : "-5.zip"),
+          )
         : [v4 ? "artifacts/Urdu-Reader-4.zip" : "artifacts/Urdu-Reader-3.zip"];
+    if (community)
+      archives.splice(
+        1,
+        1,
+        "artifacts/community/Urdu-Selected-Concepts-1.zip",
+        "artifacts/community/Urdu-Editorial-Community-6.zip",
+        "artifacts/english/Urdu-Table-Supplement-2.zip",
+      );
     if (extended)
       archives.push("artifacts/Hindustani-Extended-" + model + "-1.zip");
     if (companions) {
@@ -240,7 +258,7 @@ const ext = path.resolve(
       ["بچوں", "بچہ", null, "child"],
       ["اچھی", "اچھا", null, "good"],
     ];
-    if (version5) {
+    if (edition) {
       checks.splice(11, 3);
       if (!packs.includes("Reader")) checks.length = 0;
       else
@@ -258,7 +276,20 @@ const ext = path.resolve(
           ["ایمبولنس", "ایمبولنس", null, "ambulance"],
           ["گیگابائٹ", "گیگابائٹ", null, "gigabyte"],
         );
-      if (packs.includes("Editorial"))
+      if (v6 && packs.includes("Reader"))
+        checks.push(
+          ["پولیس", "پولیس", null, "law enforcement agency"],
+          ["میچ", "میچ", null, "sporting event"],
+          ["مصنوعی", "مصنوعی ذہانت", null, "artificial intelligence"],
+        );
+      if (v6 && packs.includes("Editorial"))
+        checks.push(["تبدیلیوں", "تبدیلی", null, "change"]);
+      if (community)
+        checks.push(
+          ["کوچ", "کوچ", null, "training an athlete"],
+          ["ڈکشنری", "ڈکشنری", null, "dictionary"],
+        );
+      if (!v6 && packs.includes("Editorial"))
         checks.push(
           ["پولیس", "پولیس", null, "police force"],
           ["میچ", "میچ", null, "sports match"],
@@ -445,7 +476,7 @@ const ext = path.resolve(
         }
         await page.screenshot({ path: "reports/english/" + word + ".png" });
       }
-      if (version5) {
+      if (edition) {
         const definitions = frame.locator(".definition-list");
         const text = (await definitions.allTextContents()).join(" ");
         if (!packs.includes("Editorial"))
@@ -462,7 +493,15 @@ const ext = path.resolve(
           expect(text).toContain("विद्यालय");
           expect(text).toContain("Wiktionary · Hindi");
         }
-        if (word === "پولیس") expect(text).toContain("AI-assisted");
+        if (community && ["کوچ", "تبدیلیوں"].includes(word)) {
+          expect(text).toContain("IndoWordNet");
+          expect(text).not.toContain("AI-assisted");
+        }
+        if (word === "پولیس") {
+          expect(text.includes("AI-assisted")).toBe(!v6);
+          if (v6)
+            expect(text).toContain("Wiktionary · English translation table");
+        }
         if (word === "ایمبولنس") expect(text).toContain("CLDR");
       }
       if (companions) {
@@ -495,11 +534,12 @@ const ext = path.resolve(
       }
       if (word === "كتاب" || word === "کریں" || word === "گیند")
         await page.screenshot({
-          path: version5
+          path: edition
             ? (ext.endsWith("chrome-hindi-test")
                 ? "reports/hindi/"
                 : "reports/reader5/") +
-              version5 +
+              (v6 ? "6-" : "") +
+              edition +
               "-" +
               word +
               ".png"
@@ -541,11 +581,12 @@ const ext = path.resolve(
             ? "reports/extended/" + language + ".json"
             : hindi
               ? "reports/hindi/browser.json"
-              : version5
+              : edition
                 ? (ext.endsWith("chrome-hindi-test")
                     ? "reports/hindi/browser-"
                     : "reports/reader5/browser-") +
-                  version5 +
+                  (v6 ? "6-" : "") +
+                  edition +
                   ".json"
                 : v4
                   ? "reports/v4-browser.json"

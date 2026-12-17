@@ -9,7 +9,7 @@ WEB = {
 }
 PACKS = {
     "EnglishTables": {"english_tables"},
-    "Reader": {"kaikki", "hindi"},
+    "Reader": {"kaikki", "hindi", "english_tables"},
     "Hindi": {"hindi"},
     "Terminology": {"cldr"},
     "ExtendedHindi": {"kaikki"},

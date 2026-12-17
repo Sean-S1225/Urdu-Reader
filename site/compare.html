@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare dictionary sources</title>
+<style>
+body{max-width:1020px;margin:4% auto;padding:0 4%;font:17px/1.5 system-ui;color:#193448;background:#faf8f3}
+article{margin:1em 0;background:white;padding:1.4em;border-radius:14px;border:1px solid #dfded7}
+h1,h2{font-family:Georgia,serif;line-height:1.45;margin:.25em 0}bdi{font-weight:400;margin-right:1em}small,a{color:#176763}
+input,select,button{padding:.65em;max-width:100%;font:inherit;border:1px solid #afbbb9;border-radius:8px;background:white;color:inherit}
+input{width:min(100%,22em)}output{display:block;margin-top:1em}button{cursor:pointer}p{margin:.45em 0}
+</style>
+<small>LOCAL STUDY　 /　 NONCOMMERCIAL</small>
+<h1>Compare dictionary sources</h1>
+<p>Each pair has the same English label and normalized spelling in at least two sources. Compare the senses before relying on a match. Some entries share only a spelling.</p>
+<details><summary>Credits and use</summary>Selected and reformatted records from English Wiktionary contributors via Kaikki / Wiktextract (CC BY-SA 4.0), <a href="https://github.com/cfiltnlp/IWN-En">IWN-En</a> (CC BY-NC-SA 4.0) with Princeton WordNet 3.0, and Anusaaraka / FreeDict (GPL-2.0-or-later). The companion archives include the full notices. No records here are sent to Lafz.</details>
+<p><input type=search aria-label="Filter pairs" placeholder="English, Urdu or Hindi" dir=auto> <select aria-label="Language"><option value="">Both languages</option><option value=ur>Urdu</option><option value=hi>Hindi</option></select> <label><input type=checkbox style="width:auto"> FreeDict matches only</label></p>
+<output></output><main></main><button>More pairs</button>
+<script>
+const data=DATA_HERE;
+const get=t=>document.querySelector(t),node=(t,text)=>{const el=document.createElement(t);el.textContent=text;return el};
+let limit=30;
+function render(){
+const q=get("input").value.trim().toLowerCase(),l=get("select").value;
+let n=0;
+get("main").replaceChildren();
+for(const [lang,w,en,captions,refs] of data){
+ if(l&&lang!==l||q&&!(w+" "+en).toLowerCase().includes(q)||get("[type=checkbox]").checked&&!refs.some(r=>r[0].startsWith("FreeDict")))continue;
+ if(++n>limit)continue;
+ const card=node("article",""),heading=node("h2",""),word=node("bdi",w),a=node("a","Wiktionary · English table ↗");
+ word.lang=lang;word.dir="auto";heading.append(word,en);a.href="https://en.wiktionary.org/wiki/"+encodeURIComponent(en)+"#English";
+ card.append(heading,a);
+ for(const caption of captions)card.append(node("p",caption));
+ for(const [source,definition] of refs){card.append(node("small",source));if(definition)card.append(node("p",definition))}
+ get("main").append(card);
+}
+get("output").textContent=n.toLocaleString("en-US")+" pairs";get("button").hidden=n<=limit;
+}
+document.oninput=()=>{limit=30;render()};get("button").onclick=()=>{limit+=30;render()};render();
+</script></html>

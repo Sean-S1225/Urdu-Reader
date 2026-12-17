@@ -390,7 +390,10 @@ def render(pack, lexicon):
         for s in e.senses:
             if (pack == "Editorial") != s.editorial or s.url != first.url:
                 raise ValueError(s)
-            if pack == "Reader" and s.definition_method != "source text":
+            if pack == "Reader" and s.definition_method not in (
+                "source text",
+                "source table",
+            ):
                 raise ValueError(s)
             label = ", ".join(s.qualifiers)
             text = (f"({label}) " if label else "") + s.gloss
@@ -404,7 +407,9 @@ def render(pack, lexicon):
             label = (
                 ("AI-assisted adaptation · " if pack == "Editorial" else "")
                 + "Wiktionary · "
-                + ("Hindi" if first.source_language == "hi" else "Urdu")
+                + {"hi": "Hindi", "ur": "Urdu", "en": "English translation table"}[
+                    first.source_language
+                ]
                 + " ↗"
             )
             credit = {

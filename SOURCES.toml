@@ -244,3 +244,25 @@ attribution="Credit the CFILT word list and cite its dataset card"
 share_alike=true
 status="local"
 unresolved="No inclusion in dictionaries. Lexicon and English link tables are separate resources."
+
+[iwn_links]
+name="IWN-En English Hindi Urdu direct links"
+url="https://raw.githubusercontent.com/cfiltnlp/IWN-En/e48e64b5757d465b31a8339fb003e2ed6931327b/data/english-hindi-urdu-linked.tsv"
+version="1c077be0b70015259199b9462fa49fb5fe9d1a6a53f380af4094f38daa0a329b"
+author="CFILT, IIT Bombay. Kanojia, Patel and Bhattacharyya (2018)"
+license="CC BY-NC-SA 4.0"
+license_url="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+commercial=false
+status="noncommercial"
+unresolved="Local prototype only. Confirm underlying lexicon terms before redistribution."
+
+[pwn]
+name="Princeton WordNet 3.0 via NLTK"
+url="https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip"
+version="cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59"
+author="Princeton University"
+license="WordNet 3.0"
+license_url="https://wordnet.princeton.edu/license-and-commercial-use"
+commercial=true
+status="local"
+unresolved="Preserve the full notice on all copies."

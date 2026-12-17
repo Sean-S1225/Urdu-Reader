@@ -478,6 +478,11 @@ def export(pack, lexicon):
 
 
 def write_pack(pack, lexicon, rows, stats, meta, destination, version):
+    write_banks(rows, meta, destination, version)
+    return pack_stats(pack, lexicon, rows, stats, destination)
+
+
+def write_banks(rows, meta, destination, version):
     meta["revision"] = identifier(meta, rows) + "." + version
     with zipfile.ZipFile(destination, "w") as z:
 
@@ -496,6 +501,9 @@ def write_pack(pack, lexicon, rows, stats, meta, destination, version):
         for i in range(0, len(rows), 5000):
             write(f"term_bank_{i//5000+1}.json", rows[i : i + 5000])
     subprocess.run(["node", "validate.cjs", destination], check=True)
+
+
+def pack_stats(pack, lexicon, rows, stats, destination):
     heads = {e.word for e in lexicon.entries.values()}
     print(
         pack,

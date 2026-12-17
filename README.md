@@ -2,6 +2,10 @@
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
+**[Lafz offline website and optional dictionaries](docs/lafz.md)** · [Companion test page](companions.html)
+
+Open `artifacts/Lafz.html` after building to search Urdu, Hindi and Romanized readings, browse examples and save words. The Sources panel controls generated spellings, AI-assisted definitions and sentence collections. Editorial definitions are off by default. Separate ZIPs provide usage examples, a FreeDict reverse index and noncommercial IndoWordNet concept previews. Nothing is deployed.
+
 |Archive under `artifacts/`|Distinct headwords|What it contains|
 |---|---:|---|
 |**Hindi-Reader-1.zip**|21,550|Devanagari entries from English Wiktionary, with sense-specific Urdu spellings where documented.|

@@ -284,3 +284,25 @@ unresolved="Local concordance only. Review exceptions and attribution before rel
 "hin-urd_links.tsv.bz2"="12ae983c567347c3b423125cd1f3775dda4e14b36a351c15c0dcaced58b982be"
 "hin_sentences_detailed.tsv.bz2"="1955677b266a38f957c58bb53a0e459cc2049a82a9889add0d67c4ea874e0229"
 "urd_sentences_detailed.tsv.bz2"="871ad465167baa731cf9b541f1041958d48df60d5811edd3da2b46ae173548e1"
+
+[platts_ocr_1]
+name="Platts 1884 scan OCR part 1"
+url="https://archive.org/download/platts-a-dictionary-of-urdu-classical-hindi-and-english-1884/Platts%2C%20A%20Dictionary%20of%20Urd%C5%AB%2C%20Classical%20Hind%C4%AB%2C%20and%20English%20%281884%29%20-%20Part%201_djvu.txt"
+version="444266044a6878383a8d24ba14633febe291b5d687240513dc28ec7521d6771e"
+author="John T. Platts, Google scan via Internet Archive"
+license="Public Domain Mark in archive metadata"
+license_url="https://creativecommons.org/publicdomain/mark/1.0/"
+status="research"
+commercial="unreviewed"
+unresolved="Review scan terms and OCR quality before reuse. Independent of DSAL."
+
+[platts_ocr_2]
+name="Platts 1884 scan OCR part 2"
+url="https://archive.org/download/platts-a-dictionary-of-urdu-classical-hindi-and-english-1884/Platts%2C%20A%20Dictionary%20of%20Urd%C5%AB%2C%20Classical%20Hind%C4%AB%2C%20and%20English%20%281884%29%20-%20Part%202_djvu.txt"
+version="6f85be45523eca147e584a2358f91272568ef02716e447563283f1b166289f10"
+author="John T. Platts, Google scan via Internet Archive"
+license="Public Domain Mark in archive metadata"
+license_url="https://creativecommons.org/publicdomain/mark/1.0/"
+status="research"
+commercial="unreviewed"
+unresolved="Review scan terms and OCR quality before reuse. Independent of DSAL."

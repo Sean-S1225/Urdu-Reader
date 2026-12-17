@@ -432,13 +432,18 @@ def render(pack, lexicon):
     return rows
 
 
-def export(pack, lexicon):
-    rows = render(pack, lexicon)
+def inventory(pack, lexicon, report):
     stats = Counter()
-    with (REPORT / (pack + ".jsonl")).open("w") as f:
+    with (report / (pack + ".jsonl")).open("w") as f:
         for item in lexicon.inventory(pack):
             stats[item["kind"]] += 1
             print(json.dumps(item, ensure_ascii=False), file=f)
+    return stats
+
+
+def export(pack, lexicon):
+    rows = render(pack, lexicon)
+    stats = inventory(pack, lexicon, REPORT)
     meta = dict(
         title=NAMES[pack],
         format=3,
@@ -469,8 +474,12 @@ def export(pack, lexicon):
             meta[
                 "attribution"
             ] += " Hindi glosses rewritten with AI assistance. Includes original AI-assisted Urdu Reader definitions. Local testing only."
-    meta["revision"] = identifier(meta, rows) + ".5"
-    with zipfile.ZipFile(archive(pack), "w") as z:
+    return write_pack(pack, lexicon, rows, stats, meta, archive(pack), "5")
+
+
+def write_pack(pack, lexicon, rows, stats, meta, destination, version):
+    meta["revision"] = identifier(meta, rows) + "." + version
+    with zipfile.ZipFile(destination, "w") as z:
 
         def write(name, obj):
             z.writestr(
@@ -486,7 +495,7 @@ def export(pack, lexicon):
         )
         for i in range(0, len(rows), 5000):
             write(f"term_bank_{i//5000+1}.json", rows[i : i + 5000])
-    subprocess.run(["node", "validate.cjs", archive(pack)], check=True)
+    subprocess.run(["node", "validate.cjs", destination], check=True)
     heads = {e.word for e in lexicon.entries.values()}
     print(
         pack,
@@ -501,7 +510,7 @@ def export(pack, lexicon):
         headwords=len(heads),
         senses=stats["sense"],
         keys=len(set(r[0] for r in rows)),
-        sha256=hashlib.sha256(archive(pack).read_bytes()).hexdigest(),
+        sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),
     )
 
 

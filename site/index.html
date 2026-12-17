@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Lafz · Urdu &amp; Hindi Dictionary</title>
+<style>/*CSS*/</style></head>
+<body>
+<header><div class="bar wrap">
+<a class="brand" href="#word/خیال" aria-label="Lafz home"><svg viewBox="-25 -25 50 50" width="41" height="41" fill="none" stroke="currentColor" stroke-width="2"><defs><path id="leaf" d="M0 -23 Q-13 -11 0 0 Q13 -11 0 -23Z"/></defs>
+<use href="#leaf"/><use href="#leaf" transform="rotate(45)"/><use href="#leaf" transform="rotate(90)"/><use href="#leaf" transform="rotate(135)"/><use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(225)"/><use href="#leaf" transform="rotate(270)"/><use href="#leaf" transform="rotate(315)"/><circle r="4" fill="#bb4a28" stroke="none"/></svg>Lafz</a>
+<nav><button id="word">Dictionary</button><button id="sent">Sentences</button></nav>
+<button id="saved"></button><button id="sources"></button></div></header>
+<main class="wrap">
+<form id="search" autocomplete="off">
+<div class="field"><input disabled id="q" aria-label="Search Urdu, Hindi or Romanized text" dir="auto" placeholder="Search Urdu, Hindi or Romanized text…" spellcheck="false"><button type="button" id="clear" aria-label="Clear search">×</button>
+<div id="suggest" hidden></div></div>
+<select id="language" aria-label="Language"><option value="">Both languages</option><option value="ur">Urdu</option><option value="hi">Hindi</option></select>
+<button id="go" aria-label="Search"></button></form>
+<div id="out"><p role="status">Opening the offline dictionary…</p></div>
+<footer>Lafz &nbsp; · &nbsp; Urdu &amp; Hindi Dictionary <button id="credits">Sources &amp; licenses</button></footer>
+</main>
+<dialog id="panel"><button id="close" aria-label="Close">×</button><div id="inside"></div></dialog>
+<script type="application/octet-stream" id="data">DATA_HERE</script>
+<script>/*JS*/</script></body></html>

@@ -1,0 +1,149 @@
+"""Generate self-contained local HTML. No runtime API, accounts or CDN."""
+import base64, gzip, json, re
+from collections import defaultdict
+from pathlib import Path
+from build import sources
+from distribution import verify
+from companions import REPORT, STANDARD, OUT, LANG
+
+
+def records(path):
+    with path.open() as f:
+        yield from map(json.loads, f)
+
+
+def payload(profile):
+    if profile not in ("local", "web"):
+        raise ValueError(profile)
+    examples = defaultdict(list)
+    for lang in LANG:
+        for e in records(REPORT / f"{lang}-examples.jsonl"):
+            verify(e, profile)
+            if (
+                e["language"] != lang
+                or e["pack"] != "Examples" + LANG[lang]
+                or e["kind"] != "example"
+            ):
+                raise ValueError(e["id"])
+            examples[lang, e["article"], e["source_id"], e["gloss"]].append(
+                [e[k] for k in ("text", "translation", "roman", "offsets", "labels")]
+            )
+    entries = {}
+    counterparts = defaultdict(set)
+    paths = [
+        "reader5/Reader",
+        "hindi/Hindi",
+        "reader5/Terminology",
+        "extended/ExtendedHindi",
+        "extended/ExtendedUrdu",
+    ]
+    if profile == "local":
+        paths.append("reader5/Editorial")
+    for path in paths:
+        for r in records(Path("reports/" + path + ".jsonl")):
+            if r["pack"] != path.split("/")[-1]:
+                raise ValueError(path)
+            if r["kind"] == "form" and r["source"].split("#")[0] in (
+                "lexicon/forms.tsv",
+                "lexicon/current-forms.tsv",
+            ):
+                if profile == "web":
+                    continue
+            else:
+                verify(r, profile)
+            if r["kind"] == "form":
+                for target in r["target_ids"]:
+                    entry = entries[target]
+                    if r["lemma"] != entry["w"]:
+                        raise ValueError(target)
+                    entry["f"].append([r["surface"], r["analysis"]])
+                continue
+            if r["kind"] != "sense":
+                raise ValueError(r["kind"])
+            lang, word, article = r["language"], r["word"], r["article"]
+            pack = r["pack"]
+            heading = r["heading"].split(" · ")
+            roman = next(
+                (
+                    x
+                    for x in heading[1:]
+                    if re.search("[a-zāīū]", x)
+                    and x not in ("masculine", "feminine", "feminine, masculine")
+                    and not x.startswith("Urdu ")
+                ),
+                "",
+            )
+            entry = entries.setdefault(
+                r["entry_id"],
+                dict(w=word, l=lang, p=r["pos"], r=roman, k=pack, f=[], s=[], c=[]),
+            )
+            src = r["source_language"]
+            if pack == "Hindi":
+                for field in heading:
+                    if field.startswith("Urdu "):
+                        for u in field[5:].split(", "):
+                            u = STANDARD["ur"](u)
+                            counterparts["hi", r["entry_id"]].add(u)
+                            counterparts["ur", u].add(word)
+            ex = (
+                examples.get((lang, article, r["source_id"], r["gloss"]), [])
+                if pack in ("Reader", "Hindi") and src == lang
+                else []
+            )
+            entry["s"].append(
+                dict(
+                    g=r["gloss"],
+                    q=r["qualifiers"],
+                    a=article,
+                    u=r["url"],
+                    m=r["definition_method"],
+                    b=r["spelling_method"],
+                    t=src,
+                    x=ex,
+                    i=r["source_id"],
+                )
+            )
+    for eid, e in entries.items():
+        e["c"] = sorted(counterparts[e["l"], eid if e["l"] == "hi" else e["w"]])
+    parallel = (
+        json.loads((REPORT / "parallel.json").read_text()) if profile == "local" else []
+    )
+    print(
+        profile,
+        len(entries),
+        "entries",
+        sum(len(s["x"]) for e in entries.values() for s in e["s"]),
+        "linked examples",
+        len(parallel),
+        "parallel",
+    )
+    return dict(
+        entries=list(entries.values()),
+        profile=profile,
+        parallel=parallel,
+        notice=Path("raw/cldr/LICENSE").read_text(),
+    )
+
+
+def build(profile):
+    data = json.dumps(
+        payload(profile), separators=(",", ":"), ensure_ascii=False
+    ).encode()
+    doc = (
+        Path("site/index.html")
+        .read_text()
+        .replace("/*CSS*/", Path("site/style.css").read_text())
+        .replace("/*JS*/", Path("site/app.js").read_text())
+        .replace(
+            "DATA_HERE",
+            base64.b64encode(gzip.compress(data, compresslevel=4, mtime=0)).decode(),
+        )
+    )
+    path = OUT / ("Lafz.html" if profile == "local" else "Lafz-web-preview.html")
+    path.write_text(doc)
+    print(path, len(doc))
+
+
+if __name__ == "__main__":
+    for profile in ("web", "local"):
+        build(profile)

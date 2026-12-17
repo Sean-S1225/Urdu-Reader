@@ -1,0 +1,678 @@
+"use strict";
+const $ = (s) => document.getElementById(s),
+  q = $("q"),
+  out = $("out"),
+  sg = $("suggest"),
+  lang = $("language");
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const icons = {
+  saved: "M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z",
+  sources:
+    "M3 6h4m4 0h10M3 18h10m4 0h4M3 12h10m4 0h4M7 4v4h4V4Zm6 6v4h4v-4Zm0 6v4h4v-4Z",
+  go: "M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
+};
+const icon = (k) =>
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="' +
+  icons[k] +
+  '"/></svg>';
+for (const [id, title] of Object.entries({
+  saved: "Saved",
+  sources: "Sources",
+  go: "Search",
+})) {
+  $(id).innerHTML =
+    icon(id) + (id === "go" ? "" : "<span>" + title + "</span>");
+  $(id).setAttribute("aria-label", title);
+}
+const L = { ur: "Urdu", hi: "Hindi" },
+  other = (l) => (l === "ur" ? "hi" : "ur");
+const norm = (t) =>
+  t
+    .normalize("NFC")
+    .replace(/[ـً-ْ\u200b-\u200f\ufeff]/gu, "")
+    .replaceAll("ك", "ک")
+    .replaceAll("ي", "ی")
+    .replaceAll("ه", "ہ")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+const latin = (t) =>
+  norm(t)
+    .replaceAll("ś", "sh")
+    .replaceAll("ṣ", "sh")
+    .replaceAll("x", "kh")
+    .replaceAll("č", "ch")
+    .replaceAll("ġ", "gh")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/['’ʿ]/g, "")
+    .replace(
+      /aa|ii|uu|ee|oo/g,
+      (v) => ({ aa: "a", ii: "i", uu: "u", ee: "i", oo: "u" })[v],
+    );
+const tag = (w, l) => '<bdi lang="' + l + '">' + esc(w) + "</bdi>";
+const jump = (w, l, desc = "") =>
+  '<button class="row" data-word="' +
+  esc(w) +
+  '">' +
+  tag(w, l) +
+  "<small>" +
+  esc(desc) +
+  " ↗</small></button>";
+const url = (href, label) =>
+  /^https:\/\//.test(href)
+    ? '<a href="' +
+      esc(href) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      esc(label) +
+      " ↗</a>"
+    : esc(label);
+const keys = new Map(),
+  related = new Map(),
+  samples = [];
+let entries,
+  db,
+  mode = "word",
+  query = "",
+  limit = 25,
+  selection = -1,
+  saved = [],
+  settings = {
+    Extended: false,
+    Editorial: false,
+    Terminology: true,
+    examples: true,
+    parallel: false,
+    romanization: true,
+    translations: true,
+  };
+function add(map, key, e) {
+  if (key) {
+    if (!map.has(key)) map.set(key, new Set());
+    map.get(key).add(e);
+  }
+}
+function enabled(e) {
+  return e.k.startsWith("Extended")
+    ? settings.Extended
+    : e.k in settings
+      ? settings[e.k]
+      : true;
+}
+function eligible(e) {
+  return enabled(e) && (!lang.value || lang.value === e.l);
+}
+function index() {
+  for (const e of entries) {
+    e.n = norm(e.w);
+    e.roman = latin(e.r);
+    add(keys, e.n, e);
+    add(keys, e.roman, e);
+    add(keys, norm(e.r), e);
+    for (const [surface] of e.f) add(keys, norm(surface), e);
+    if (e.w.includes(" "))
+      for (const part of e.n.split(" ")) add(related, part, e);
+    for (const sense of e.s)
+      for (const x of sense.x)
+        samples.push({
+          e,
+          sense,
+          x,
+          search: norm([e.w, x[0], x[1], x[2]].join(" ")),
+          rom: latin(e.r + " " + x[2]),
+        });
+  }
+}
+function find(t, prefix = false) {
+  const n = norm(t),
+    r = latin(t),
+    hits = new Set([...(keys.get(n) || []), ...(keys.get(r) || [])]);
+  let a = [...hits]
+    .filter(eligible)
+    .sort((a, b) => Number(b.n === n) - Number(a.n === n));
+  if (prefix && n) {
+    const seen = new Set(a.map((e) => e.w));
+    for (const e of entries) {
+      if (a.length > 32) break;
+      if (
+        eligible(e) &&
+        !seen.has(e.w) &&
+        (e.n.startsWith(n) || (r && e.roman.startsWith(r)))
+      ) {
+        a.push(e);
+        seen.add(e.w);
+      }
+    }
+  }
+  return a;
+}
+function unique(a) {
+  const first = new Map();
+  for (const e of a) if (!first.has(e.w)) first.set(e.w, e);
+  return [...first.values()];
+}
+function result(e) {
+  return (
+    '<button class="result" data-word="' +
+    esc(e.w) +
+    '">' +
+    tag(e.w, e.l) +
+    "<small>" +
+    L[e.l] +
+    (e.r ? " · " + esc(e.r) : "") +
+    " · " +
+    esc(e.s[0].g.slice(0, 72)) +
+    (e.k === "Editorial"
+      ? " · AI-assisted"
+      : e.k.startsWith("Extended")
+        ? " · " + esc(e.s[0].b)
+        : "") +
+    "</small></button>"
+  );
+}
+function readable(text) {
+  return text
+    .split(/([\p{L}\p{M}\u200c\u200d]+)/u)
+    .map((part, i) => {
+      if (
+        i % 2 === 0 ||
+        !/[\u0600-\u06ff\u0900-\u097f]/u.test(part) ||
+        ![...(keys.get(norm(part)) || [])].some(enabled)
+      )
+        return esc(part);
+      return (
+        '<button class="token" data-word="' +
+        esc(part) +
+        '">' +
+        esc(part) +
+        "</button>"
+      );
+    })
+    .join("");
+}
+function translation(t) {
+  return settings.translations
+    ? esc(t)
+    : "<details><summary>Show translation</summary>" + esc(t) + "</details>";
+}
+function sample(e, x) {
+  const [t, en, r, offsets, labels] = x;
+  let text = "",
+    i = 0,
+    chars = Array.from(t);
+  for (const [a, b] of offsets) {
+    text +=
+      readable(chars.slice(i, a).join("")) +
+      "<mark>" +
+      readable(chars.slice(a, b).join("")) +
+      "</mark>";
+    i = b;
+  }
+  return (
+    '<div class="sample"><p lang="' +
+    e.l +
+    '" dir="auto">' +
+    text +
+    readable(chars.slice(i).join("")) +
+    "</p>" +
+    (r && settings.romanization ? "<em>" + esc(r) + "</em>" : "") +
+    (labels.length ? "<small>" + esc(labels.join(", ")) + "</small> " : "") +
+    translation(en) +
+    "</div>"
+  );
+}
+function credit(e, s) {
+  let title =
+    e.k === "Terminology"
+      ? "Unicode CLDR 47 · " + s.i
+      : s.u
+        ? "Wiktionary · " + L[s.t]
+        : "";
+  let type =
+    e.k === "Editorial"
+      ? s.m + " · review pending"
+      : e.k.startsWith("Extended")
+        ? s.b
+        : "";
+  return (
+    '<div class="meta">' +
+    (type ? '<span class="tag">' + esc(type) + "</span>" : "") +
+    (s.t !== e.l ? tag(s.a, s.t) : "") +
+    url(s.u, title) +
+    (e.k === "Editorial" && !s.u ? "<small>" + esc(s.i) + "</small>" : "") +
+    "</div>"
+  );
+}
+function entry(e) {
+  const marked = saved.includes(e.w),
+    match = e.f.find(([f]) => norm(f) === norm(query) && e.n !== norm(query));
+  const title =
+    {
+      Reader: "Urdu Reader",
+      Hindi: "Hindi Reader",
+      Terminology: "Urdu Terminology",
+      Editorial: "Urdu Editorial",
+    }[e.k] || "Hindustani Extended";
+  return (
+    '<article class="card"><div class="kicker">' +
+    title +
+    '</div><div class="head"><h1 dir="auto" lang="' +
+    e.l +
+    '">' +
+    esc(e.w) +
+    '</h1><span class="roman">' +
+    esc(e.r) +
+    '</span><span class="pos">' +
+    esc(e.p) +
+    '</span><button aria-label="' +
+    (marked ? "Remove bookmark" : "Save word") +
+    '" class="mark spacer ' +
+    (marked ? "on" : "") +
+    '" data-mark="' +
+    esc(e.w) +
+    '">' +
+    icon("saved") +
+    "</button></div>" +
+    (match
+      ? '<p class="note">' + tag(match[0], e.l) + " · " + esc(match[1]) + "</p>"
+      : "") +
+    (e.l === "hi" && e.c.length
+      ? '<div class="meta">Urdu ' +
+        e.c
+          .map(
+            (w) =>
+              '<button data-word="' +
+              esc(w) +
+              '">' +
+              tag(w, "ur") +
+              "</button>",
+          )
+          .join("") +
+        "</div>"
+      : "") +
+    e.s
+      .map(
+        (s, i) =>
+          '<section class="sense"><div class="num">' +
+          (i + 1) +
+          '</div><div><p class="meaning">' +
+          (s.q.length ? "<small>" + esc(s.q.join(", ")) + "</small> " : "") +
+          esc(s.g) +
+          "</p>" +
+          credit(e, s) +
+          (settings.examples && s.x.length
+            ? sample(e, s.x[0]) +
+              (s.x.length > 1
+                ? "<details><summary>More examples (" +
+                  (s.x.length - 1) +
+                  ")</summary>" +
+                  s.x
+                    .slice(1)
+                    .map((x) => sample(e, x))
+                    .join("") +
+                  "</details>"
+                : "")
+            : "") +
+          "</div></section>",
+      )
+      .join("") +
+    "</article>"
+  );
+}
+function aside(e) {
+  const card = (t, content) =>
+    content
+      ? '<section class="card"><h3>' + t + "</h3>" + content + "</section>"
+      : "";
+  const forms = new Map();
+  for (const [surface, analysis] of e.f) {
+    const n = norm(surface);
+    if (n === e.n) continue;
+    add(forms, n, analysis);
+  }
+  const list = [...forms].map(([w, t]) => jump(w, e.l, [...t].join(" · ")));
+  const fold = (arr) =>
+    arr.slice(0, 5).join("") +
+    (arr.length > 5
+      ? "<details><summary>Show " +
+        (arr.length - 5) +
+        " more</summary>" +
+        arr.slice(5).join("") +
+        "</details>"
+      : "");
+  const phrases = unique([...(related.get(e.n) || [])].filter(enabled));
+  return (
+    "<aside>" +
+    card(
+      "Other script",
+      e.c.map((w) => jump(w, other(e.l), L[other(e.l)])).join("") +
+        (e.c.length
+          ? "<small>Spelling linked by a Hindi entry on English Wiktionary. Meanings can differ.</small>"
+          : ""),
+    ) +
+    card("Word forms", fold(list)) +
+    card(
+      "Expressions",
+      fold(
+        phrases.map((a) =>
+          jump(
+            a.w,
+            a.l,
+            (a.k === "Editorial" ? "AI-assisted · " : "") +
+              a.s[0].g.slice(0, 48),
+          ),
+        ),
+      ),
+    ) +
+    card(
+      "Explore",
+      '<button class="row" data-sentence="' +
+        esc(e.w) +
+        '">Search sentences <span>→</span></button><button class="row" data-settings>Choose sources <span>→</span></button>',
+    ) +
+    "</aside>"
+  );
+}
+function dictionary() {
+  let a = find(query);
+  if (!a.length) {
+    let near = unique(find(query, true)).slice(0, 10);
+    return (
+      '<div class="card"><h2>No exact match for ' +
+      esc(query) +
+      '</h2><p class="note">Check the spelling, language or enabled sources.</p><button data-settings>Choose sources →</button>' +
+      near.map(result).join("") +
+      "</div>"
+    );
+  }
+  let first = unique(a);
+  let choices =
+    first.length > 1
+      ? '<section class="card"><h2>Matching words</h2>' +
+        first.map(result).join("") +
+        "</section>"
+      : "";
+  return (
+    '<div class="grid"><div class="stack">' +
+    choices +
+    a.slice(0, limit).map(entry).join("") +
+    more(a.length) +
+    "</div>" +
+    aside(a[0]) +
+    "</div>"
+  );
+}
+function more(n) {
+  return n > limit ? '<button class="more" id="more">Show more ↓</button>' : "";
+}
+function sentences() {
+  let n = norm(query),
+    r = latin(query),
+    res = [];
+  if (settings.examples)
+    for (const x of samples)
+      if (eligible(x.e) && (x.search.includes(n) || (r && x.rom.includes(r))))
+        res.push(x);
+  if (settings.parallel)
+    for (const p of db.parallel)
+      if (
+        (!lang.value || p[0] === lang.value) &&
+        norm(p[2] + " " + p[5]).includes(n)
+      )
+        res.push({ p });
+  return (
+    '<section class="card"><h2>' +
+    res.length.toLocaleString() +
+    " examples" +
+    (n ? " for " + esc(query) : "") +
+    '</h2><p class="note">Search a word, phrase or English translation. ' +
+    (db.profile === "local" ? "Direct Tatoeba pairs are optional. " : "") +
+    "<button data-settings>Choose sources →</button></p>" +
+    res
+      .slice(0, limit)
+      .map(({ e, sense, x, p }) =>
+        p
+          ? '<div class="sample"><p lang="' +
+            p[0] +
+            '" dir="auto">' +
+            readable(p[2]) +
+            "</p>" +
+            translation(p[5]) +
+            '<div class="meta">Tatoeba · text match only ' +
+            url(
+              "https://tatoeba.org/en/sentences/show/" + p[1],
+              p[3] + " #" + p[1],
+            ) +
+            " " +
+            url(
+              "https://tatoeba.org/en/sentences/show/" + p[4],
+              p[6] + " #" + p[4],
+            ) +
+            " · CC BY 2.0 FR</div></div>"
+          : '<div class="row"><button data-word="' +
+            esc(e.w) +
+            '">' +
+            tag(e.w, e.l) +
+            "</button><small>" +
+            esc(sense.g) +
+            "</small></div>" +
+            credit(e, sense) +
+            sample(e, x),
+      )
+      .join("") +
+    more(res.length) +
+    "</section>"
+  );
+}
+
+function render() {
+  sg.hidden = true;
+  for (const id of ["word", "sent", "saved"])
+    $(id).classList.toggle("active", mode === id);
+  q.placeholder =
+    mode === "sent"
+      ? "Search sentences and translations…"
+      : "Search Urdu, Hindi or Romanized text…";
+  document.title = (query ? query + " · " : "") + "Lafz";
+  out.innerHTML =
+    mode === "sent"
+      ? sentences()
+      : mode === "saved"
+        ? '<div class="card"><h2>Saved words</h2>' +
+          (saved.length
+            ? saved
+                .map((w) =>
+                  jump(w, /[\u0900-\u097f]/u.test(w) ? "hi" : "ur", "Open"),
+                )
+                .join("")
+            : "Save words with the bookmark beside each entry.") +
+          "</div>"
+        : dictionary();
+}
+function route() {
+  let [view, ...parts] = location.hash.slice(1).split("/");
+  mode = ["word", "saved", "sent"].includes(view) ? view : "word";
+  try {
+    query = decodeURIComponent(parts.join("/"));
+  } catch {
+    query = "";
+  }
+  if (!query && mode === "word") query = lang.value === "hi" ? "ख़याल" : "خیال";
+  q.value = query;
+  limit = 25;
+  render();
+  scrollTo(0, 0);
+}
+function go(view, t = "") {
+  const hash = "#" + view + "/" + encodeURIComponent(t);
+  if (location.hash === hash) route();
+  else location.hash = hash;
+}
+function remember() {
+  try {
+    localStorage.setItem(
+      "lafz-" + db.profile,
+      JSON.stringify({ settings, saved }),
+    );
+  } catch {}
+}
+function panel() {
+  const choices = {
+    Terminology: "Unicode terminology",
+    Extended: "Hindustani Extended · includes generated spellings",
+    examples: "Wiktionary usage examples",
+  };
+  if (db.profile === "local")
+    Object.assign(choices, {
+      Editorial: "Urdu Editorial · AI-assisted definitions",
+      parallel: "Tatoeba · direct sentence pairs",
+    });
+  $("inside").innerHTML =
+    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. The other collections are optional.</p>" +
+    Object.entries(choices)
+      .map(
+        ([k, label]) =>
+          '<label><input type="checkbox" data-set="' +
+          k +
+          '" ' +
+          (settings[k] ? "checked" : "") +
+          ">" +
+          label +
+          "</label>",
+      )
+      .join("") +
+    "<h3>Reading preferences</h3>" +
+    Object.entries({
+      romanization: "Show example Romanization",
+      translations: "Show translations immediately",
+    })
+      .map(
+        ([k, label]) =>
+          '<label><input type="checkbox" data-set="' +
+          k +
+          '" ' +
+          (settings[k] ? "checked" : "") +
+          ">" +
+          label +
+          "</label>",
+      )
+      .join("") +
+    "<p>Definitions and usage examples from English Wiktionary contributors via " +
+    url("https://kaikki.org/", "Kaikki / Wiktextract") +
+    ". See each article’s history for credits. Selected, normalized and reformatted under " +
+    url("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0") +
+    ". Form labels are drawn from dictionary tables and links. Generated spellings are unverified cross-script matches.</p>" +
+    (db.profile === "local"
+      ? "<p>Editorial definitions and gloss adaptations were written with AI assistance and await speaker review. This preview also includes project form links. Tatoeba pairs credit each contributor and link to both sentences. They are text matches without verified sense alignment. " +
+        url("https://creativecommons.org/licenses/by/2.0/fr/", "CC BY 2.0 FR") +
+        "</p>"
+      : "") +
+    "<details><summary>Unicode CLDR 47 notice</summary><pre>" +
+    esc(db.notice) +
+    "</pre></details><p>Offline preview · bookmarks and preferences stay in this browser when storage is available.</p>";
+  $("panel").showModal();
+}
+function suggest() {
+  selection = -1;
+  sg.innerHTML =
+    q.value.trim() && mode !== "sent"
+      ? unique(find(q.value, true)).slice(0, 7).map(result).join("")
+      : "";
+  sg.hidden = !sg.innerHTML;
+}
+async function start() {
+  const bytes = Uint8Array.from(atob($("data").textContent.trim()), (c) =>
+    c.charCodeAt(0),
+  );
+  $("data").remove();
+  db = await new Response(
+    new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
+  ).json();
+  entries = db.entries;
+  index();
+  try {
+    const prior = JSON.parse(localStorage.getItem("lafz-" + db.profile));
+    if (prior) {
+      saved = prior.saved;
+      Object.assign(settings, prior.settings);
+    }
+  } catch {}
+  const compact = matchMedia("(max-width: 780px)");
+  function resize() {
+    lang.options[0].text = compact.matches ? "Both" : "Both languages";
+  }
+  compact.addEventListener("change", resize);
+  resize();
+  q.disabled = false;
+  $("sources").onclick = $("credits").onclick = panel;
+  $("close").onclick = () => $("panel").close();
+  $("word").onclick = () => go("word", mode === "word" ? query : "");
+  $("sent").onclick = () => go("sent", mode === "word" ? query : "");
+  $("saved").onclick = () => go("saved");
+  $("search").onsubmit = (ev) => {
+    ev.preventDefault();
+    if (selection >= 0 && !sg.hidden) sg.children[selection].click();
+    else go(mode === "sent" ? "sent" : "word", q.value.trim());
+  };
+  $("clear").onclick = () => {
+    q.value = "";
+    q.focus();
+    suggest();
+  };
+  lang.onchange = () => go(mode === "sent" ? "sent" : "word", q.value.trim());
+  q.oninput = suggest;
+  q.onkeydown = (ev) => {
+    if (ev.key === "Escape") {
+      sg.hidden = true;
+      selection = -1;
+    }
+    if (!sg.hidden && ["ArrowUp", "ArrowDown"].includes(ev.key)) {
+      ev.preventDefault();
+      selection =
+        (selection + (ev.key === "ArrowDown" ? 1 : -1) + sg.children.length) %
+        sg.children.length;
+      [...sg.children].forEach((b, i) =>
+        b.classList.toggle("focus", i === selection),
+      );
+      sg.children[selection].scrollIntoView({ block: "nearest" });
+    }
+  };
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!ev.target.closest(".field")) sg.hidden = true;
+    if (!b) return;
+    if (b.dataset.word) {
+      sg.hidden = true;
+      lang.value = "";
+      go("word", b.dataset.word);
+    }
+    if (b.dataset.sentence) go("sent", b.dataset.sentence);
+    if ("settings" in b.dataset) panel();
+    if (b.dataset.mark) {
+      const w = b.dataset.mark;
+      saved = saved.includes(w) ? saved.filter((a) => a !== w) : [w, ...saved];
+      remember();
+      render();
+    }
+    if (b.id === "more") {
+      limit += 25;
+      render();
+    }
+  });
+  $("inside").onchange = (ev) => {
+    if (ev.target.dataset.set) {
+      settings[ev.target.dataset.set] = ev.target.checked;
+      remember();
+      render();
+    }
+  };
+  window.onhashchange = route;
+  route();
+}
+start().catch((error) => {
+  out.textContent =
+    "Could not load the dictionary. Open this file in a current browser. " +
+    error.message;
+  console.error(error);
+});

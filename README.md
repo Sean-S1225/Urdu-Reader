@@ -8,10 +8,14 @@ Offline Urdu–English and Hindi–English dictionaries and [native language pat
 |**Urdu-Reader-5.zip**|12,102|Source text from English Wiktionary. Includes 7,924 Urdu headwords and 4,178 additional Urdu spellings explicitly supplied by Hindi articles.|
 |**Urdu-Terminology-5.zip**|231|Optional English and Urdu labels matched by Unicode CLDR 47 concept ID.|
 |**Urdu-Editorial-5.zip**|291|Optional AI-assisted definitions, including 248 original glosses and 48 adaptations. Speaker review pending.|
+|**Hindustani-Extended-Urdu-1.zip**|3,960|Optional generated Urdu search spellings for Hindi entries.|
+|**Hindustani-Extended-Hindi-1.zip**|760|Optional Hindi search spellings for Urdu entries, 561 explicit and 199 generated.|
+
+[Extended setup, limitations and research](docs/extended.md) · [Cross-script checks](extended.html)
 
 [Hindi installation and source review](docs/hindi.md) · [Hindi test page](hindi.html)
 
-**For an Urdu setup without project AI-authored definitions**, install Reader and optionally Terminology. Leave Editorial and all previous Reader editions disabled. Earlier editions mix sources. The new dictionaries can be enabled independently. They overlap on some words, so the three together cover 12,550 distinct headwords.
+**For an Urdu setup without project AI-authored definitions**, install Reader and optionally Terminology. Leave Editorial and all previous Reader editions disabled. Earlier editions mix sources. The new dictionaries can be enabled independently. They overlap on some words, so the three Urdu packs before Extended together cover 12,550 distinct headwords.
 
 [Browser checks](try5.html) · [Provenance and evaluation](docs/reader5.md) · [Source manifest](SOURCES.toml) · [Dictionary audit](docs/audit.md) · [Reader 4 baseline](https://github.com/Sean-S1225/Urdu-Reader/tree/8f0c5a8)
 

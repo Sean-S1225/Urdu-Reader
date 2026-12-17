@@ -212,3 +212,35 @@ attribution="Preserve source, license and notices"
 share_alike="GPL copyleft"
 status="local"
 unresolved="Investigate a separate reverse index. No redistribution in Hindi Reader."
+
+[iwn_hi]
+name="CFILT IndoWordNet Hindi word list"
+url="https://huggingface.co/datasets/cfilt/iwn_wordlists/resolve/main/hindi.json"
+version="611527ce64114a12a2144d09e2bafa27e7aa8271e1e9579e385b41f3d8e79b05"
+author="CFILT, IIT Bombay, Shivam Mhaskar and Diptesh Kanojia"
+license="CC BY-NC-SA 4.0"
+license_url="https://huggingface.co/datasets/cfilt/iwn_wordlists/blob/main/README.md"
+provenance="Independent diagnostic only. Word strings without English sense links."
+commercial=false
+redistribution="noncommercial only with attribution and applicable share-alike terms"
+modification="noncommercial only"
+attribution="Credit the CFILT word list and cite its dataset card"
+share_alike=true
+status="local"
+unresolved="No inclusion in dictionaries. Lexicon and English link tables are separate resources."
+
+[iwn_ur]
+name="CFILT IndoWordNet Urdu word list"
+url="https://huggingface.co/datasets/cfilt/iwn_wordlists/resolve/main/urdu.json"
+version="363e91c18c8a90af4d8c4f6037d212ce14471f1fb624f5c7f1b8fc7dac27beec"
+author="CFILT, IIT Bombay, Shivam Mhaskar and Diptesh Kanojia"
+license="CC BY-NC-SA 4.0"
+license_url="https://huggingface.co/datasets/cfilt/iwn_wordlists/blob/main/README.md"
+provenance="Independent diagnostic only. Word strings without English sense links."
+commercial=false
+redistribution="noncommercial only with attribution and applicable share-alike terms"
+modification="noncommercial only"
+attribution="Credit the CFILT word list and cite its dataset card"
+share_alike=true
+status="local"
+unresolved="No inclusion in dictionaries. Lexicon and English link tables are separate resources."

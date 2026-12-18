@@ -3,7 +3,8 @@ import base64, gzip, json, re
 from collections import defaultdict
 from pathlib import Path
 from build import sources
-from english import translations
+from english import translations, normalize
+from coverage13 import wikirows
 from distribution import verify
 from companions import REPORT, STANDARD, OUT, LANG
 
@@ -129,9 +130,24 @@ def payload(profile):
         len(parallel),
         "parallel",
     )
+    tables = list(translations(profile))
+    wanted = {
+        normalize(e["l"], e["w"])
+        for e in entries.values()
+        if e["k"] in ("Reader", "Hindi", "Terminology")
+    }
+    wanted.update(t[4] for t in tables)
+    # Project only independent encyclopedia counts for eligible keys, never news.
+    frequency = {
+        w: [r, c, d]
+        for l in LANG
+        for w, c, d, r in wikirows(l)
+        if w in wanted and d >= 5 and r <= 100000
+    }
     return dict(
+        frequency=frequency,
         tableForms=sorted(table_forms),
-        tables=list(translations(profile)),
+        tables=tables,
         entries=list(entries.values()),
         profile=profile,
         parallel=parallel,

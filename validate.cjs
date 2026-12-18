@@ -9,9 +9,11 @@ for (const name of unzip("-Z1", zip).trim().split("\n")) {
   const type =
     name === "index.json"
       ? "index"
-      : name.startsWith("term_")
-        ? "term-bank-v3"
-        : "tag-bank-v3";
+      : name.startsWith("term_meta_")
+        ? "term-meta-bank-v3"
+        : name.startsWith("term_")
+          ? "term-bank-v3"
+          : "tag-bank-v3";
   const check = (schemas[type] ??= ajv.compile(
     require("../yomitan/ext/data/schemas/dictionary-" + type + "-schema.json"),
   ));

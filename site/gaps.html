@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Lafz · Vocabulary review</title>
+<style>
+body{background:#faf8f3;color:#173147;max-width:1060px;margin:3em auto;padding:0 4%;font:16px/1.5 system-ui}
+h1,h2{font-family:Georgia,serif}h1{margin:6px 0}small,a{color:#11675d}button,input,select{font:inherit;max-width:100%;padding:.6em;border:1px solid #a9b7b1;background:white;border-radius:7px;color:inherit}
+article{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1em;align-items:center;margin:7px 0;background:white;padding:1em;border-radius:9px}
+article a{font-size:24px;text-decoration:none}article div{overflow-wrap:anywhere}output{display:block;margin-top:1em}button{cursor:pointer}
+@media(max-width:620px){article{grid-template-columns:1fr 1fr}article div:last-child{grid-column:span 2}select,input{margin-top:4px}}
+</style>
+<small>LOCAL STUDY　 /　 NONCOMMERCIAL</small>
+<h1>Where does lookup fall short?</h1>
+<p>Compare news spellings with Reader, its form links and English tables. Open a word in Lafz to check the meaning. A lookup match can still give the wrong sense.</p>
+<details><summary>How to read these counts</summary><p>Normalized surface tokens from <a href="https://universaldependencies.org/treebanks/ur_udtb/">Urdu UDTB</a> and <a href="https://universaldependencies.org/treebanks/hi_hdtb/">Hindi HDTB</a> training data, IIIT Hyderabad and Bhat et al. (CC BY-NC-SA 4.0), with November 2023 <a href="https://huggingface.co/datasets/wikimedia/wikipedia">Wikipedia</a> counts (contributors, CC BY-SA). News labels use the most frequent annotated lemma and part of speech. The first filter requires five Wikipedia articles and excludes known keys, known lemmas and majority proper names. Hints point to inflections, dots or spacing worth checking. Runtime grammar, optional packs and sense accuracy are outside the check.</p></details>
+<p><select id=lang aria-label=Language><option value=ur>Urdu</option><option value=hi>Hindi</option></select>
+<select id=mode aria-label=Evidence><option value=gap>Gaps in both corpora</option><option value=variant>Possible spelling variants</option><option value=form>Possible missing forms</option><option value=news_lemma_only>Known lemma only</option><option value=news_table_only>Table matches only</option><option value=news_names>Likely names</option><option value=all>All news words</option></select>
+<input type=search placeholder="Surface or lemma" dir=auto aria-label="Filter words"></p>
+<output></output><main></main><button>More words</button>
+<script>
+const data=DATA_HERE,$=s=>document.querySelector(s),el=(t,s)=>{const n=document.createElement(t);n.textContent=s;return n};
+let limit=35;
+function render(){
+ const lang=$("#lang").value,mode=$("#mode").value,q=$("input").value.trim();
+ let n=0,total=0; $("main").replaceChildren();
+ for(const [w,lemma,pos,c,wiki,d,rank,status,alt] of data[lang]){
+ const gap=status==="news_gap"&&d>=5;
+ if(mode==="gap"?!gap:mode==="variant"?!(gap&&alt):mode==="form"?!(gap&&w!==lemma):mode!=="all"&&mode!==status)continue;
+ if(q&&!w.includes(q)&&!lemma.includes(q))continue;
+ total+=c;if(++n>limit)continue;
+ const row=el("article",""),a=el("a",w),left=el("div",""),middle=el("div",""),right=el("div","");
+ a.href="../Lafz.html#word/"+encodeURIComponent(w);a.lang=lang;a.dir="auto";left.append(a,el('div',pos+" · "+lemma));
+ middle.append(el("div",c.toLocaleString("en-US")+" news tokens"),el("small",wiki.toLocaleString("en-US")+" in "+d.toLocaleString("en-US")+" articles"));
+ right.append(el("div",status.slice(5).replaceAll("_"," ")));
+ if(alt)right.append(el("small","Check spelling · "+alt));else if(w!==lemma)right.append(el("small","Check inflection"));
+ row.append(left,middle,right);$("main").append(row);
+ }
+ $("output").textContent=n.toLocaleString("en-US")+" spellings · "+total.toLocaleString("en-US")+" news tokens";$("button").hidden=n<=limit;
+}
+document.oninput=()=>{limit=35;render()};$("button").onclick=()=>{limit+=35;render()};render();
+</script></html>

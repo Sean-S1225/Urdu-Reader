@@ -4,7 +4,28 @@ const tables = new Map(),
   glossIndex = new Map();
 const examplesByWord = new Map(),
   exactGloss = new Map(),
-  formTargets = new Map();
+  formTargets = new Map(),
+  alternativeKeys = new Map();
+function frequencyLabel(w, detail = false) {
+  const info = settings.frequency && db.frequency[norm(w)];
+  if (!info) return "";
+  const [rank, count, articles] = info.map((n) => n.toLocaleString("en-US"));
+  return (
+    '<small class="frequency">Wikipedia #' +
+    rank +
+    (detail
+      ? " · " + count + " occurrences in " + articles + " articles"
+      : "") +
+    "</small>"
+  );
+}
+function frequencyOrder(a, b) {
+  if (!settings.frequency) return 0;
+  return (
+    (db.frequency[norm(a)]?.[0] || Infinity) -
+      (db.frequency[norm(b)]?.[0] || Infinity) || 0
+  );
+}
 function usage(w) {
   return examplesByWord.get(norm(w)) || 0;
 }
@@ -25,6 +46,7 @@ function rankWords(a, b) {
   return (
     uncommon(a[7]) - uncommon(b[7]) ||
     Number(!!matchingSources(b).length) - Number(!!matchingSources(a).length) ||
+    frequencyOrder(a[4], b[4]) ||
     usage(b[4]) - usage(a[4])
   );
 }
@@ -43,6 +65,12 @@ function englishIndex() {
   for (const t of db.tables) {
     add(tables, norm(t[0]), t);
     add(byTarget, norm(t[4]), t);
+  }
+  for (const e of entries) {
+    if (e.k === "Hindi" && e.n.includes("़"))
+      add(alternativeKeys, e.n.replaceAll("़", ""), e.w);
+    if (e.k === "Reader" && e.n.includes(" "))
+      add(alternativeKeys, e.n.replaceAll(" ", ""), e.w);
   }
   for (const e of entries)
     for (const s of e.s) {
@@ -82,6 +110,7 @@ function fromEnglish(t) {
     "<span>" +
     (roman ? "<i>" + esc(roman) + "</i>" : "") +
     (tags ? "<small>" + esc(tags) + "</small>" : "") +
+    frequencyLabel(w) +
     "</span></button>" +
     (matchingSources(t).length
       ? '<div class="meta">Same gloss · ' +
@@ -213,8 +242,51 @@ function reverseHits(n) {
     (a, b) =>
       a.score - b.score ||
       uncommon(a.s.q.join(" ")) - uncommon(b.s.q.join(" ")) ||
+      Number(a.e.l !== a.s.t) - Number(b.e.l !== b.s.t) ||
+      Number(a.e.k === "Editorial") - Number(b.e.k === "Editorial") ||
+      frequencyOrder(a.e.w, b.e.w) ||
       usage(b.e.w) - usage(a.e.w) ||
       a.s.g.length - b.s.g.length,
+  );
+}
+function captionLinks(n) {
+  if (!settings.tables || !lang.value) return "";
+  const refs = [...(tables.get(n) || [])];
+  if (!refs.length || refs.some((t) => t[3] === lang.value)) return "";
+  const links = new Set();
+  for (const [, pos, caption] of refs) {
+    for (const word of norm(caption).match(/[a-z]{5,}/g) || []) {
+      if (word === n || links.size >= 4) continue;
+      if (
+        tableRows(tables, word).some((t) => t[1] === pos) ||
+        [...(glossIndex.get(word) || [])].some(
+          ({ e, gloss }) =>
+            eligible(e) &&
+            ["Reader", "Hindi"].includes(e.k) &&
+            e.p === pos &&
+            gloss.split(/[,;]\s*/).includes(word),
+        )
+      )
+        links.add(word);
+    }
+  }
+  if (!links.size) return "";
+  return (
+    '<section class="card"><h3>Explore the English wording</h3><p class="note">No direct table translation for ' +
+    L[lang.value] +
+    ". These words occur in the English sense captions. Each opens a separate search.</p>" +
+    [...links]
+      .map(
+        (w) =>
+          '<button class="row" data-english="' +
+          esc(w) +
+          '">' +
+          esc(w) +
+          " →</button>",
+      )
+      .join("") +
+    tableCredit(refs[0][0]) +
+    "</section>"
   );
 }
 function renderEnglish(tablesForWord, hits) {
@@ -258,6 +330,7 @@ function renderEnglish(tablesForWord, hits) {
             esc(e.w) +
             '">' +
             tag(e.w, e.l) +
+            frequencyLabel(e.w) +
             "</button><div>" +
             esc(s.g) +
             (s.q.length
@@ -277,10 +350,31 @@ function renderEnglish(tablesForWord, hits) {
     title +
     "</div>" +
     content +
+    captionLinks(norm(query)) +
     more(Math.max(direct.length, ...sections.map((s) => s[1].length))) +
     '<button data-sentence="' +
     esc(query) +
     '">Search example translations →</button></div>'
+  );
+}
+function spellingSuggestions(n) {
+  const alternatives = [...(alternativeKeys.get(n) || [])].filter(
+    (w) => find(w).length,
+  );
+  if (!alternatives.length) return "";
+  return (
+    '<section class="card"><h3>Similar spellings</h3><p class="note">These entries differ in dots or spacing. Check the meaning before using them.</p>' +
+    alternatives
+      .map(
+        (w) =>
+          '<button class="equiv" data-word="' +
+          esc(w) +
+          '">' +
+          tag(w, /़/.test(w) ? "hi" : "ur") +
+          "</button>",
+      )
+      .join("") +
+    "</section>"
   );
 }
 function dictionary() {
@@ -288,7 +382,9 @@ function dictionary() {
     native = nativeScript.test(n);
   const targets = native ? sourceMatches() : "";
   if (native)
-    return (find(query).length || !targets ? readerResults() : "") + targets;
+    return find(query).length
+      ? readerResults() + targets
+      : targets || spellingSuggestions(n) || readerResults();
   return renderEnglish(tableRows(tables, n), reverseHits(n));
 }
 function englishSuggestions(text) {

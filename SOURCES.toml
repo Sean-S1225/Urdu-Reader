@@ -333,3 +333,47 @@ license_url="https://creativecommons.org/publicdomain/mark/1.0/"
 status="research"
 commercial="unreviewed"
 unresolved="Local transcription pilot only. Check scan terms and obtain independent proofreading before reuse."
+
+[platts_scan_2]
+name="Platts 1884 facsimile, part 2"
+url="https://archive.org/download/platts-a-dictionary-of-urdu-classical-hindi-and-english-1884/Platts%2C%20A%20Dictionary%20of%20Urd%C5%AB%2C%20Classical%20Hind%C4%AB%2C%20and%20English%20%281884%29%20-%20Part%202.pdf"
+version="652d611869ba5697e456f434c7fe1abcf12b9180442efe497751e49d968dad8d"
+author="John T. Platts, Google scan via Internet Archive"
+license="Public Domain Mark in archive metadata"
+license_url="https://creativecommons.org/publicdomain/mark/1.0/"
+status="research"
+commercial="unreviewed"
+unresolved="Local transcription pilot only. Check scan terms and obtain independent proofreading before reuse."
+
+[wiki_ur_0]
+name="Wikipedia ur, November 2023, shard 0"
+url="https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.ur/train-00000-of-00001.parquet"
+version="f711c56af77a88ea8036282c9c49243d0319fe0ddf08ea4e88800d0482d6f8d0"
+author="Wikipedia contributors"
+license="CC BY-SA, preserve attribution and share alike"
+license_url="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+commercial=true
+status="local"
+unresolved="Aggregate counts only. Review attribution before public distribution."
+
+[wiki_hi_0]
+name="Wikipedia hi, November 2023, shard 0"
+url="https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.hi/train-00000-of-00002.parquet"
+version="48001d229cb28d1e74c1f6bac76a1d0ccfc2ffa05c8fb9c2201a5b56108e7c58"
+author="Wikipedia contributors"
+license="CC BY-SA, preserve attribution and share alike"
+license_url="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+commercial=true
+status="local"
+unresolved="Aggregate counts only. Review attribution before public distribution."
+
+[wiki_hi_1]
+name="Wikipedia hi, November 2023, shard 1"
+url="https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.hi/train-00001-of-00002.parquet"
+version="6ea66949ce2be6be06059370816f778d97f31b263f8b235d805a445dc0584d20"
+author="Wikipedia contributors"
+license="CC BY-SA, preserve attribution and share alike"
+license_url="https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use"
+commercial=true
+status="local"
+unresolved="Aggregate counts only. Review attribution before public distribution."

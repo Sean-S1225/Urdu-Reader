@@ -80,6 +80,7 @@ let entries,
   saved = [],
   settings = {
     tables: true,
+    frequency: true,
     Extended: false,
     Editorial: false,
     Terminology: true,
@@ -249,6 +250,7 @@ function entry(e) {
   return (
     '<article class="card"><div class="kicker">' +
     title +
+    frequencyLabel(e.w, true) +
     '</div><div class="head"><h1 dir="auto" lang="' +
     e.l +
     '">' +
@@ -464,7 +466,7 @@ function panel() {
       parallel: "Tatoeba · direct sentence pairs",
     });
   $("inside").innerHTML =
-    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses and counts in dictionary examples help break ties. These counts do not measure general usage.</p>" +
+    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
     Object.entries(choices)
       .map(
         ([k, label]) =>
@@ -479,6 +481,7 @@ function panel() {
       .join("") +
     "<h3>Reading preferences</h3>" +
     Object.entries({
+      frequency: "Use Wikipedia frequency for ranking and show ranks",
       romanization: "Show example Romanization",
       translations: "Show translations immediately",
     })
@@ -493,6 +496,14 @@ function panel() {
           "</label>",
       )
       .join("") +
+    "<p>Frequency · Urdu and Hindi Wikipedia contributors, November 2023. Normalized token counts from " +
+    url(
+      "https://huggingface.co/datasets/wikimedia/wikipedia",
+      "Wikimedia snapshots",
+    ) +
+    " · " +
+    url("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA") +
+    ".</p>" +
     "<p>Definitions and usage examples from English Wiktionary contributors via " +
     url("https://kaikki.org/", "Kaikki / Wiktextract") +
     ". See each article’s history for credits. Selected, normalized and reformatted under " +

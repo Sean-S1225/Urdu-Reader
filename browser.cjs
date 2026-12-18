@@ -169,6 +169,12 @@ const ext = path.resolve(
             ]),
       );
     }
+    const frequencies = process.argv.includes("--freq");
+    if (frequencies)
+      archives.push(
+        "artifacts/frequency/" + model + "-Wikipedia-Frequency-1.zip",
+        "artifacts/community/" + model + "-News-Frequency-1.zip",
+      );
     for (const [i, archive] of archives.entries()) {
       await settings
         .locator("#dictionary-import-file-input")
@@ -459,6 +465,16 @@ const ext = path.resolve(
       const frame = popup();
       const heads = frame.locator(".headword-term");
       await expect.poll(() => heads.allTextContents()).toContain(lemma);
+      if (frequencies && ["کتاب", "किताब"].includes(word)) {
+        const ranks = frame.locator(".frequency-item");
+        await expect(ranks.first()).toBeAttached();
+        const values = await ranks.allTextContents();
+        console.log("FREQUENCY", values);
+        for (const corpus of ["Wikipedia", "News"])
+          expect(values.some((v) => v.includes(corpus) && /\d/.test(v))).toBe(
+            true,
+          );
+      }
       if (word === "کیا")
         await expect.poll(() => heads.allTextContents()).toContain("کیا");
       if (gloss) await expect(heads.first()).toHaveText(lemma);

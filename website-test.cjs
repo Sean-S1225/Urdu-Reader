@@ -48,6 +48,9 @@ const fs = require("node:fs");
       await p.locator("#sources").click();
       await p.locator('[data-set="translations"]').check();
       await p.locator("#close").click();
+      await search("मुलाकात", "Similar spellings");
+      await out.locator('[data-word="मुलाक़ात"]').click();
+      await expect(out).toContainText("Hindi Reader");
       await search("kitAAb", "No English matches");
       await search("كتاب", "Urdu Reader");
       await search("کتابوں", "plural");
@@ -67,6 +70,16 @@ const fs = require("node:fs");
       expect((await table.allTextContents()).join(" ")).not.toContain("عام");
       await search("water", "inorganic compound");
       await expect(out).toContainText("Same gloss");
+      await expect(out.locator('[data-word="پانی"]').first()).toContainText(
+        "Wikipedia #477",
+      );
+      await p.locator("#sources").click();
+      await p.locator('[data-set="frequency"]').uncheck();
+      await p.locator("#close").click();
+      await expect(out.locator(".frequency")).toHaveCount(0);
+      await p.locator("#sources").click();
+      await p.locator('[data-set="frequency"]').check();
+      await p.locator("#close").click();
       await p.setViewportSize({ width: 390, height: 850 });
       expect(await p.evaluate(() => document.body.scrollWidth)).toBe(390);
       await p.setViewportSize({ width: 1360, height: 990 });
@@ -87,6 +100,7 @@ const fs = require("node:fs");
       ).toHaveCount(0);
       await p.locator("#language").selectOption("ur");
       await expect(out).toContainText("main, principal");
+      await expect(out.locator('[data-english="principal"]')).toBeVisible();
       await expect(out.locator("details .reverse").first()).toBeHidden();
       await out.locator("details summary").first().click();
       await expect(out.locator("details .reverse").first()).toBeVisible();
@@ -212,7 +226,23 @@ const fs = require("node:fs");
       await expect(explorer.locator("article:visible").last()).toContainText(
         "Self",
       );
-      console.log("Source comparison and Platts PASS");
+      await explorer.goto(
+        pathToFileURL("artifacts/community/Platts-500.html").href,
+      );
+      await expect(explorer.locator("output")).toHaveText("500 drafts");
+      await explorer.locator("select").selectOption("plausible");
+      await expect(explorer.locator("output")).toHaveText("6 drafts");
+      await expect(explorer.locator("main")).toContainText("طوفانی");
+      await explorer.locator("article summary").first().click();
+      await explorer.goto(
+        pathToFileURL("artifacts/community/Vocabulary-review.html").href,
+      );
+      await expect(explorer.locator("output")).toContainText("1,745 spellings");
+      await explorer.locator("#lang").selectOption("hi");
+      await expect(explorer.locator("output")).toContainText("2,224 spellings");
+      await explorer.locator("#mode").selectOption("variant");
+      await expect(explorer.locator("main")).toContainText("मुलाक़ात");
+      console.log("Source comparison, vocabulary and Platts PASS");
     }
   } finally {
     await browser.close();

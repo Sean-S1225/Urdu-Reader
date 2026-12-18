@@ -77,6 +77,7 @@ python3 extract_english.py  # only if the pinned English subset is absent
 python3 english.py
 python3 reader6.py
 python3 check6.py
+python3 frequency.py  # see Milestone 13 for Python dependencies and corpus inputs
 python3 website.py
 python3 english_coverage.py
 python3 check_companions.py

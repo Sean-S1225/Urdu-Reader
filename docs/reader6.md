@@ -64,6 +64,7 @@ Follow [the baseline setup](../README.md) and [English setup](english.md) includ
 python3 reader6.py
 python3 check6.py
 python3 english_coverage.py
+python3 frequency.py  # see Milestone 13 for Python dependencies and corpus inputs
 python3 website.py
 python3 check_companions.py
 python3 check_english.py
@@ -75,4 +76,4 @@ node browser.cjs artifacts/chrome-hindi-test --v6=all
 node browser.cjs artifacts/chrome-hindi-test --v6=community
 ```
 
-The optional `node website-test.cjs --review` checks the comparison and the populated local Platts draft. Browser runs use disposable profiles and mock Anki. Nothing is published by these scripts.
+The optional `node website-test.cjs --review` also requires the study files from [Milestone 13](milestone13.md). Browser runs use disposable profiles and mock Anki. Nothing is published by these scripts.

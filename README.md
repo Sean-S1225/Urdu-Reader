@@ -2,6 +2,8 @@
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
+**[Milestone 13 · Frequency dictionaries, coverage review and Platts sample](docs/milestone13.md)**
+
 **[Reader 6, source comparisons and Platts](docs/reader6.md)** · [Reader 6 browser checks](try6.html)
 
 **[English lookup, coverage and installation](docs/english.md)** · [English browser checks](english.html)

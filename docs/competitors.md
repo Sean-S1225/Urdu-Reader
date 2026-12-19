@@ -31,6 +31,12 @@ For Lafz I counted Reader headwords, stored form links and English Wiktionary ta
 * **Check marginal value** — optional Urdu Wiktionary backlinks cover four of the 17 misses (بےخبر, ہاتھ بٹانا, مژگاں, رند). Only ہاتھ بٹانا is one of the five missing phrase probes. Review these individually. A backlink says an English article lists the Urdu expression.
 * **Other directions** — baseline Hindi 28/30. English to Hindi tables 27/30, English to Urdu 20/30. The two new editions add 0, 0 and 7 previously missing keys respectively. For Urdu, the seven are main, common, principal, take care of, look after, in spite of and mobile. A missing table key can already be searchable through a definition.
 
+### What changed after the comparison
+
+Reader 7 adds links for ذمہدار, خوشبوئیں and کیجیے, moving the same Urdu panel from 83 to 86 matches. Hindi Reader 2 adds मुलाकात and moves from 28 to 29. These are targeted fixes to known misses. Keep those probes as regression tests and reserve new passages for independent evaluation. The [source study](sources14.md) also reports token coverage for larger corpora.
+
+Another useful contrast emerged from [Rekhta](https://www.rekhtadictionary.com/meaning-of-vaada-karnaa) and [UrduPoint](https://www.urdupoint.com/dictionary/urdu-to-english/wada-karna-meaning-in-english/103381.html). Both give وعدہ کرنا its own landing page. The old pipeline missed it because the [Urdu Wiktionary source](https://ur.wiktionary.org/w/index.php?oldid=97994) links only the first component. The new Phrase Links pack captures the full expression from the line. It can now be selected directly while reading. Sense ordering remains a weakness, especially for less familiar English uses.
+
 ## Same task, different answers
 
 These are public entry and product-page observations, including indexed excerpts. No sign-in, bulk querying or private API. Pages can change. Absence of evidence on one page says little about a whole service. Feature descriptions from stores and sites were not independently exercised.

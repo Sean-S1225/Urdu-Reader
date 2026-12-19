@@ -1,6 +1,8 @@
-# Urdu Reader 6 and Hindi Reader 1 for Yomitan
+# Urdu Reader 7 and Hindi Reader 2 for Yomitan
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
+
+**[Milestone 14 · Source previews, inflection tables and examples](docs/milestone14.md)** · [Competitor study](docs/competitors.md) · [New dictionary sources](docs/sources14.md) · [Reading checks](try7.html)
 
 **[Milestone 13 · Frequency dictionaries, coverage review and Platts sample](docs/milestone13.md)**
 
@@ -14,10 +16,12 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 
 |Archive under `artifacts/`|Distinct headwords|What it contains|
 |---|---:|---|
-|**Hindi-Reader-1.zip**|21,550|Devanagari entries from English Wiktionary, with sense-specific Urdu spellings where documented.|
-|**Urdu-Reader-6.zip**|12,153|English Wiktionary glosses, explicit Urdu mappings and selected translations with English sense captions.|
+|**Hindi-Reader-2.zip**|21,550|Devanagari entries from English Wiktionary, with sense-specific Urdu spellings where documented.|
+|**Urdu-Reader-7.zip**|12,153|English Wiktionary glosses, explicit Urdu mappings and selected translations with English sense captions.|
 |**Urdu-Terminology-5.zip**|231|Optional English and Urdu labels matched by Unicode CLDR 47 concept ID.|
-|**Urdu-Editorial-6.zip**|200|Optional AI-assisted definitions, including 182 original glosses and 20 adaptations. Speaker review pending.|
+|**Urdu-Editorial-7.zip**|186|Optional AI-assisted definitions, including 168 original glosses and 20 adaptations. Speaker review pending.|
+|community/Urdu-Selected-Links-1.zip|43|Local Urdu Wiktionary pilot, including 14 former Editorial entries.|
+|community/Urdu-Phrase-Links-1.zip|2,436|Optional English verb backlinks for complete Urdu phrases.|
 |**Hindustani-Extended-Urdu-1.zip**|3,960|Optional generated Urdu search spellings for Hindi entries.|
 |**Hindustani-Extended-Hindi-1.zip**|760|Optional Hindi search spellings for Urdu entries, 561 explicit and 199 generated.|
 
@@ -33,13 +37,15 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 
 1. Use a separate Chrome profile with one Yomitan extension. In chrome://extensions enable Developer mode and choose **Load unpacked**. Select the already extracted **artifacts/chrome-hindi-test** folder containing manifest.json. This is the exact packaged build tested here. Alternatively unzip the development build `../yomitan/builds/yomitan-chrome-dev.zip` into a new folder and load it. If already using the sibling yomitan/ext source directory, reload that extension instead.
 2. In Yomitan settings select **Urdu (ur)** and apply the recommended settings. They select **Word** for both scan and search resolution and append ۔ and ؟ to sentence terminators. Skip the punctuation item if previously added. For an existing Urdu test profile, switch away and back to see the prompt. Refresh your reading tab.
-3. Import each chosen ZIP directly under Dictionaries. Confirm the enabled count. Give Reader the highest priority, followed by Terminology and then Editorial. Keep POS filtering and dictionary deinflections on.
-4. Refresh your tab. Open [try6.html](try6.html) with extension access to file URLs and hold Shift over a highlighted word. Try the middle of كتاب to verify spelling normalization and the first word of گیند باز to check phrase selection. Both packs containing Wiktionary text provide source links for that text.
+3. Import each chosen ZIP directly under Dictionaries. Confirm the enabled count. Give Reader the highest priority, followed by Terminology, the optional link packs and then Editorial. Keep POS filtering and dictionary deinflections on.
+4. Refresh your tab. Open [try7.html](try7.html) for the latest tests or [try6.html](try6.html) for the baseline with extension access to file URLs and hold Shift over a highlighted word. Try the middle of كتاب to verify spelling normalization and the first word of گیند باز to check phrase selection. The new link packs cite the corresponding Urdu Wiktionary revisions.
 5. After building, inspect `reports/reader6/audit.tsv` for the old AI wording, review decision and source evidence. The earlier index under reader5 describes the baseline.
 
-## Build just the dictionaries
+## Build the baseline dictionaries
 
 With Python 3.11, curl, unzip, Node and dependencies installed in the sibling Yomitan checkout below, run `python3 hindi.py` for Hindi or run `python3 reader5.py`, `python3 extract_english.py`, `python3 reader6.py` and `python3 check6.py` in order for Urdu. Reader 6 uses the Reader 5 baseline metadata and requires the pinned English translation subset. No AI service is needed. A changed upstream snapshot causes a hash error and needs an explicit source review. Keep the pinned local files under `raw/`.
+
+For the new editions, build both baselines, then follow [the M14 build order](docs/milestone14.md#reproduce).
 
 ## Reproduce
 

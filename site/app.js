@@ -91,6 +91,7 @@ let entries,
     Terminology: true,
     examples: true,
     parallel: false,
+    wiki: false,
     romanization: true,
     translations: true,
   };
@@ -415,6 +416,7 @@ function readerResults(a = find(query), withAside = true) {
 function more(n) {
   return n > limit ? '<button class="more">Show more ↓</button>' : "";
 }
+/*READING*/
 /*SENTENCES*/
 function render() {
   sg.hidden = true;
@@ -439,6 +441,8 @@ function render() {
             : "Save words with the bookmark beside each entry.") +
           "</div>"
         : dictionary();
+  readingLinks();
+  if (mode === "sent") restoreCell();
 }
 function route() {
   let [view, ...parts] = location.hash.slice(1).split("/");
@@ -453,6 +457,7 @@ function route() {
   limit = 25;
   render();
   scrollTo(0, 0);
+  if (mode !== "sent") restoreCell();
 }
 function go(view, t = "") {
   const hash = "#" + view + "/" + encodeURIComponent(t);
@@ -474,9 +479,12 @@ function panel() {
   if (db.profile === "local")
     Object.assign(choices, {
       parallel: "Tatoeba · direct sentence pairs",
+      ...(db.wiki.length
+        ? { wiki: "Wikipedia · original sentences without translations" }
+        : {}),
     });
   $("inside").innerHTML =
-    "<h2>Sources</h2><p>English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
+    '<h2>Sources</h2><div class="jump-prefs"><button data-jump="dictionaries">Dictionaries</button><button data-jump="example-options">Examples</button><button data-jump="preferences">Reading</button><button data-jump="licenses">Credits</button></div>' +
     sourcePanel() +
     Object.entries(choices)
       .map(
@@ -490,7 +498,7 @@ function panel() {
           "</label>",
       )
       .join("") +
-    "<h3>Reading preferences</h3>" +
+    '<h3 id="preferences">Reading preferences</h3>' +
     Object.entries({
       frequency: "Use Wikipedia frequency for ranking and show ranks",
       romanization: "Show example Romanization",
@@ -507,6 +515,8 @@ function panel() {
           "</label>",
       )
       .join("") +
+    '<h3 id="licenses">Sources and licenses</h3>' +
+    "<p>English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
     "<p>Frequency · Urdu and Hindi Wikipedia contributors, November 2023. Normalized token counts from " +
     url(
       "https://huggingface.co/datasets/wikimedia/wikipedia",
@@ -521,7 +531,7 @@ function panel() {
     url("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0") +
     ". Form labels are drawn from dictionary tables and links. Generated spellings are unverified cross-script matches.</p>" +
     (db.profile === "local"
-      ? "<p>Additional Wiktionary extracts are experimental. Selected Links reverses explicit labels in English entries on Urdu Wiktionary. AI assisted with selection and project form links. No meanings were generated for that collection. Each links to its source article or revision. Credits and share-alike terms above apply subject to source exceptions. Platts scans are separate historical research drafts. Editorial definitions and gloss adaptations were written with AI assistance and await speaker review. This preview also includes project form links. Tatoeba pairs credit each contributor and link to both sentences. They are text matches without verified sense alignment. " +
+      ? "<p>Wikipedia excerpts are selected for exact spellings, without translation or sense verification. Each links to the article and its history. Additional Wiktionary extracts are experimental. AI screening withheld some doubtful pairs and flagged others for context. Selected Links reverses explicit labels in English entries on Urdu Wiktionary. AI assisted with selection and project form links. No meanings were generated for that collection. Each links to its source article or revision. Credits and share-alike terms above apply subject to source exceptions. Platts scans are separate historical research drafts. Editorial definitions and gloss adaptations were written with AI assistance and await speaker review. This preview also includes project form links. Tatoeba pairs credit each contributor and link to both sentences. They are text matches without verified sense alignment. " +
         url("https://creativecommons.org/licenses/by/2.0/fr/", "CC BY 2.0 FR") +
         "</p>"
       : "") +
@@ -568,7 +578,8 @@ async function start() {
   q.disabled = false;
   $("sources").onclick = $("credits").onclick = panel;
   $("close").onclick = () => $("panel").close();
-  $("word").onclick = () => go("word", mode === "word" ? query : "");
+  $("word").onclick = () =>
+    go("word", mode === "word" ? query : originCell?.query || "");
   $("sent").onclick = () => go("sent", mode === "word" ? query : "");
   $("saved").onclick = () => go("saved");
   $("search").onsubmit = (ev) => {
@@ -610,6 +621,24 @@ async function start() {
     const b = ev.target.closest("button");
     if (!ev.target.closest(".field")) sg.hidden = true;
     if (!b) return;
+    if ("wiki" in b.dataset) {
+      const at = [...out.querySelectorAll(".paradigm")].indexOf(
+        b.closest(".paradigm"),
+      );
+      settings.wiki = true;
+      remember();
+      render();
+      const section = out.querySelectorAll(".paradigm")[at];
+      if (section) {
+        section.open = true;
+        section.scrollIntoView({ block: "start" });
+      }
+      return;
+    }
+    if (b.dataset.jump) {
+      $(b.dataset.jump).scrollIntoView({ block: "start" });
+      return;
+    }
     if (b.dataset.move) return moveSource(b);
     if (b.dataset.english) {
       sg.hidden = true;
@@ -620,7 +649,7 @@ async function start() {
       lang.value = "";
       go("word", b.dataset.word);
     }
-    if (b.dataset.sentence) go("sent", b.dataset.sentence);
+    if (b.dataset.sentence) followExamples(b);
     if ("settings" in b.dataset) panel();
     if (b.dataset.mark) {
       const w = b.dataset.mark;

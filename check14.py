@@ -26,19 +26,20 @@ def check():
     )
     del public
     db = payload("Lafz.html")
+    m15 = bool(db.get("wiki"))
     actual = {k: len(v) for k, v in db["extra"].items()}
     assert actual == dict(
-        englishUr=53009,
-        englishPhrases=4949,
+        englishUr=52996 if m15 else 53009,
+        englishPhrases=4944 if m15 else 4949,
         englishHi=722,
-        monoUr=922,
+        monoUr=1762 if m15 else 922,
         monoHi=1346,
         sagar=16721,
         ar=68,
         fa=24,
         german=1885,
         french=1495,
-        platts=519,
+        platts=537 if m15 else 519,
     ), actual
     original = {(r[0].lower(), r[4]) for r in db["tables"] if r[3] == "ur"}
     experiment = {
@@ -50,7 +51,7 @@ def check():
         len(experiment),
         len(experiment - original),
         len({w for w, t in experiment} - {w for w, t in original}),
-    ) == (57831, 53929, 17307)
+    ) == ((57813, 53911, 17304) if m15 else (57831, 53929, 17307))
     for row in db["extra"]["platts"]:
         assert base64.b64decode(row[6]).startswith(b"\x89PNG")
     sel = selected()

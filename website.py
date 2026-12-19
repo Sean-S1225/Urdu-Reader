@@ -164,6 +164,9 @@ def payload(profile):
         profile=profile,
         extra=previews() if profile == "local" else {},
         parallel=parallel,
+        wiki=json.loads(Path("reports/m15/wiki.json").read_text())
+        if profile == "local" and Path("reports/m15/wiki.json").exists()
+        else [],
         notice=Path("raw/cldr/LICENSE").read_text(),
     )
 
@@ -180,6 +183,7 @@ def build(profile):
             "/*JS*/",
             Path("site/app.js")
             .read_text()
+            .replace("/*READING*/", Path("site/reading.js").read_text())
             .replace("/*PARADIGMS*/", Path("site/paradigms.js").read_text())
             .replace("/*SOURCES*/", Path("site/sources.js").read_text())
             .replace("/*ENGLISH*/", Path("site/english.js").read_text())

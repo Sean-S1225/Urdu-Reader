@@ -3,6 +3,8 @@ import base64, csv, json, re
 from pathlib import Path
 from editions import ROOT
 from coverage13 import wikirows
+from audit15 import decisions, screened, key as fingerprint
+from platts15 import augment
 
 
 def previews():
@@ -23,6 +25,17 @@ def previews():
         if not p.exists():
             continue
         rows = json.loads(p.read_text())
+        if key in ("englishUr", "englishPhrases"):
+            rules = decisions()
+            rows = screened(rows)
+            for row in rows:
+                rule = rules.get(fingerprint(row))
+                if rule and rule["decision"] == "context":
+                    row.append(rule["note"])
+        if key == "monoUr":
+            extra = Path("reports/m15/monolingual.json")
+            if extra.exists():
+                rows.extend(json.loads(extra.read_text()))
         if key == "sagar":
             frequent = {w for w, _, d, r in wikirows("hi") if d >= 5 and r <= 100000}
             rows = [r for r in rows if r[0] in frequent]
@@ -43,6 +56,7 @@ def previews():
                     base64.b64encode(img.read_bytes()).decode(),
                 ]
             )
+        augment(drafts)
     pilot = Path("artifacts/Platts.html")
     if pilot.exists() and Path("raw/platts-pilot.tsv").exists():
         crops = dict(

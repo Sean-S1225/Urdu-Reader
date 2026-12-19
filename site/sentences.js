@@ -65,7 +65,7 @@ function sentences() {
     }
   }
   const res = [];
-  function consider(e, sense, x, p) {
+  function consider({ e, sense, x, p, wiki }) {
     const [text, en, r] = x;
     const partial = kind === "partial";
     const hits = native ? spans(text, n, norm, partial) : [];
@@ -98,15 +98,27 @@ function sentences() {
           : hits.length
             ? 1
             : 2;
-    res.push({ e, sense, x, p, hits, enHits, romHits, rank });
+    res.push({
+      e,
+      sense,
+      x,
+      p,
+      wiki,
+      hits,
+      enHits,
+      romHits,
+      rank: rank + (wiki ? 4 : 0),
+    });
   }
-  if (settings.examples)
-    for (const { e, sense, x } of samples)
-      if (eligible(e)) consider(e, sense, x);
-  if (settings.parallel)
-    for (const p of db.parallel)
-      if (!lang.value || lang.value === p[0])
-        consider(null, null, [p[2], p[5], "", [], []], p);
+  const corpus = activeCorpus();
+  const indexed =
+    native &&
+    kind === "exact" &&
+    /^[\p{L}\p{M}\p{N}]+(?: [\p{L}\p{M}\p{N}]+)?$/u.test(n);
+  for (const record of indexed ? corpus.index.get(n) || [] : corpus.records) {
+    if (record.wiki && !native && n) continue;
+    consider(record);
+  }
   res.sort((a, b) => a.rank - b.rank);
   return (
     '<section class="card"><h2>' +
@@ -136,29 +148,31 @@ function sentences() {
     "</select><button data-settings>Choose sources →</button></div>" +
     res
       .slice(0, limit)
-      .map(({ e, sense, x, p, hits, enHits, romHits, rank }) => {
+      .map(({ e, sense, x, p, wiki, hits, enHits, romHits, rank }) => {
         const [text, en, r, , labels] = x;
-        const creditLine = p
-          ? "Tatoeba · " +
-            url(
-              "https://tatoeba.org/en/sentences/show/" + p[1],
-              p[3] + " #" + p[1],
-            ) +
-            " " +
-            url(
-              "https://tatoeba.org/en/sentences/show/" + p[4],
-              p[6] + " #" + p[4],
-            ) +
-            " · CC BY 2.0 FR"
-          : 'Example from <button class="token" data-word="' +
-            esc(e.w) +
-            '">' +
-            tag(e.w, e.l) +
-            "</button> · " +
-            url(sense.u, "Wiktionary");
+        const creditLine = wiki
+          ? wikiCredit(wiki)
+          : p
+            ? "Tatoeba · " +
+              url(
+                "https://tatoeba.org/en/sentences/show/" + p[1],
+                p[3] + " #" + p[1],
+              ) +
+              " " +
+              url(
+                "https://tatoeba.org/en/sentences/show/" + p[4],
+                p[6] + " #" + p[4],
+              ) +
+              " · CC BY 2.0 FR"
+            : 'Example from <button class="token" data-word="' +
+              esc(e.w) +
+              '">' +
+              tag(e.w, e.l) +
+              "</button> · " +
+              url(sense.u, "Wiktionary");
         return (
           '<section class="sentence"><div class="sample"><p lang="' +
-          (e?.l || p[0]) +
+          (e?.l || wiki?.[0] || p[0]) +
           '" dir="auto">' +
           marked(text, hits, readable) +
           "</p>" +
@@ -168,11 +182,13 @@ function sentences() {
           (labels.length
             ? "<small>" + esc(labels.join(", ")) + "</small> "
             : "") +
-          (settings.translations
-            ? marked(en, enHits)
-            : "<details><summary>Show translation</summary>" +
-              marked(en, enHits) +
-              "</details>") +
+          (wiki
+            ? ""
+            : settings.translations
+              ? marked(en, enHits)
+              : "<details><summary>Show translation</summary>" +
+                marked(en, enHits) +
+                "</details>") +
           '</div><div class="meta">' +
           ([0.5, 3].includes(rank)
             ? '<span class="tag">Form match</span>'

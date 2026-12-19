@@ -32,11 +32,15 @@ const fs = require("node:fs");
         await expect(peek("platts").locator("img")).toHaveCount(0);
         await peek("platts").locator("summary").click();
         await expect(peek("platts")).toContainText("AI-assisted excerpt");
+        await peek("platts").locator("img").first().scrollIntoViewIfNeeded();
         expect(
           await peek("platts")
             .locator("img")
             .first()
-            .evaluate((el) => el.naturalWidth > 0),
+            .evaluate(async (el) => {
+              await el.decode();
+              return el.naturalWidth > 0;
+            }),
         ).toBeTruthy();
         await search("main", "English lookup");
         await peek("englishUr").locator("summary").click();

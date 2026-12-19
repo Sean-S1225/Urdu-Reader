@@ -715,3 +715,68 @@ pre {
     font-size: 1.1rem;
   }
 }
+#reading,
+.jump-prefs {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+}
+#reading:not(:empty) {
+  margin: -8px 0 20px;
+}
+#reading button,
+.jump-prefs button,
+.paradigm .wiki-toggle {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 4px 0;
+}
+#reading button:hover,
+.jump-prefs button:hover {
+  text-decoration: underline;
+}
+.jump-prefs {
+  position: sticky;
+  top: 0;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+  z-index: 1;
+}
+#inside h3 {
+  scroll-margin-top: 80px;
+}
+#close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+}
+#panel {
+  width: min(620px, 95vw);
+  padding-top: 14px;
+}
+.paradigm,
+.evidence,
+.previews {
+  scroll-margin-top: 16px;
+}
+.paradigm .wiki-toggle {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  text-decoration: none;
+}
+@media (max-width: 480px) {
+  #panel {
+    padding: 14px;
+  }
+  .jump-prefs {
+    gap: 6px 12px;
+    padding-right: 30px;
+  }
+  #reading {
+    gap: 6px 12px;
+  }
+}

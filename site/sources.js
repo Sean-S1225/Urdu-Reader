@@ -45,7 +45,7 @@ function state(k) {
 }
 function sourcePanel() {
   return (
-    "<h3>Dictionaries</h3><p>Show includes results automatically. Preview offers a one-time reveal for matching entries. Hide removes even that hint. Arrows set the order of native results and previews. English keeps direct tables before matching and related definitions.</p>" +
+    "<h3 id=dictionaries>Dictionaries</h3><p>Show includes results automatically. Preview offers a one-time reveal for matching entries. Hide removes even that hint. Arrows set the order of native results and previews. English keeps direct tables before matching and related definitions.</p>" +
     settings.order
       .map((k, i) => {
         const title = shelf[k][0];
@@ -91,7 +91,7 @@ function sourcePanel() {
         );
       })
       .join("") +
-    "<h3>Examples</h3>"
+    "<h3 id=example-options>Examples</h3>"
   );
 }
 function changeShelf(el) {
@@ -123,7 +123,7 @@ function extraCard(k, items, native) {
   const links = k.startsWith("english");
   const note =
     k === "englishPhrases"
-      ? "English verb entries listing these complete Urdu phrases. Each link may represent only one sense. These have not been individually reviewed."
+      ? "English verb entries listing these complete Urdu phrases. Each link may represent only one sense. Most links have not been individually reviewed."
       : k === "platts"
         ? "AI-assisted headword drafts from the 1884 edition. Check each scan for recognition errors and historical usage."
         : links
@@ -142,7 +142,7 @@ function extraCard(k, items, native) {
       .slice(0, limit)
       .map(({ row }) => {
         if (k === "platts") {
-          const [u, h, g, part, page, id, img] = row;
+          const [u, h, g, part, page, id, img, excerpt] = row;
           return (
             '<div class="backlink">' +
             tag(u, "ur") +
@@ -158,12 +158,18 @@ function extraCard(k, items, native) {
             '" src="data:image/png;base64,' +
             img +
             '"><p>' +
-            (h
-              ? "AI-assisted excerpt"
+            (h || excerpt
+              ? "AI-assisted excerpt · awaiting independent review"
               : "Raw OCR · may include neighboring entries") +
             "</p><bdi>" +
-            esc(g) +
-            "</bdi></div>"
+            esc(excerpt || g) +
+            "</bdi>" +
+            (excerpt && g
+              ? "<details><summary>Compare raw OCR</summary><bdi>" +
+                esc(g) +
+                "</bdi></details>"
+              : "") +
+            "</div>"
           );
         }
         const [a, b, c, rev] = row;
@@ -185,6 +191,9 @@ function extraCard(k, items, native) {
               '">' +
               esc(b) +
               "</p>") +
+          (links && row[4]
+            ? '<p class="note">AI review · ' + esc(row[4]) + "</p>"
+            : "") +
           url(
             link,
             edition +

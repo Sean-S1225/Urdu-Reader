@@ -6,6 +6,7 @@ from build import sources
 from english import translations, normalize
 from coverage13 import wikirows
 from distribution import verify
+from previews import previews
 from companions import REPORT, STANDARD, OUT, LANG
 
 
@@ -150,6 +151,7 @@ def payload(profile):
         tables=tables,
         entries=list(entries.values()),
         profile=profile,
+        extra=previews() if profile == "local" else {},
         parallel=parallel,
         notice=Path("raw/cldr/LICENSE").read_text(),
     )
@@ -167,6 +169,7 @@ def build(profile):
             "/*JS*/",
             Path("site/app.js")
             .read_text()
+            .replace("/*SOURCES*/", Path("site/sources.js").read_text())
             .replace("/*ENGLISH*/", Path("site/english.js").read_text())
             .replace("/*SENTENCES*/", Path("site/sentences.js").read_text()),
         )

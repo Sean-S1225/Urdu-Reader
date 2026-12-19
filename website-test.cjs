@@ -26,6 +26,51 @@ const fs = require("node:fs");
       };
       await expect(out).toContainText("What do you think?", { timeout: 20000 });
       if (profile === "Lafz") {
+        const peek = (k) => out.locator('[data-peek="' + k + '"]');
+        const visibility = (k) => p.locator('[data-visibility="' + k + '"]');
+        await search("آپ", "Also found in");
+        await expect(peek("platts").locator("img")).toHaveCount(0);
+        await peek("platts").locator("summary").click();
+        await expect(peek("platts")).toContainText("AI-assisted excerpt");
+        expect(
+          await peek("platts")
+            .locator("img")
+            .first()
+            .evaluate((el) => el.naturalWidth > 0),
+        ).toBeTruthy();
+        await search("main", "English lookup");
+        await peek("englishUr").locator("summary").click();
+        await expect(peek("englishUr")).toContainText("عظیم");
+        await p.locator("#language").selectOption("hi");
+        await expect(peek("englishUr")).toHaveCount(0);
+        await p.locator("#language").selectOption("");
+        await search("عدل", "Also found in");
+        await peek("ar").locator("summary").click();
+        await expect(peek("ar")).toContainText("عَدْل");
+        await search("پانی", "Urdu Reader");
+        await peek("monoUr").locator("summary").click();
+        await expect(peek("monoUr")).toContainText("آکسيجن");
+        await p.locator("#sources").click();
+        await visibility("monoUr").selectOption("show");
+        await visibility("platts").selectOption("hide");
+        await p.locator('[data-move="Hindi"][data-delta="-1"]').click();
+        await p.locator("#close").click();
+        await p.reload();
+        await expect(out.locator(".evidence")).toContainText("آکسيجن", {
+          timeout: 30000,
+        });
+        await search("آپ", "Urdu Reader");
+        await expect(peek("platts")).toHaveCount(0);
+        await p.locator("#sources").click();
+        await expect(p.locator("[data-visibility]").first()).toHaveAttribute(
+          "data-visibility",
+          "Hindi",
+        );
+        await visibility("platts").selectOption("peek");
+        await visibility("monoUr").selectOption("peek");
+        await p.locator("#close").click();
+        await expect(peek("platts").locator("img")).toHaveCount(0);
+        await search("خیال", "What do you think?");
         await p.screenshot({ path: "reports/companions/desktop.png" });
         await p.setViewportSize({ width: 390, height: 850 });
         await p.screenshot({ path: "reports/companions/mobile.png" });
@@ -111,7 +156,7 @@ const fs = require("node:fs");
       await search("ڈکشنری", "dictionary");
       await search("डिक्शनरी", "dictionary");
       await p.locator("#sources").click();
-      await p.locator('[data-set="tables"]').uncheck();
+      await p.locator('[data-visibility="tables"]').selectOption("peek");
       await p.locator("#close").click();
       await search("water", "Matching definitions");
       await expect(table).toHaveCount(0);
@@ -120,15 +165,15 @@ const fs = require("node:fs");
       await search("کرپشن", "No exact match");
       await p.locator("#sources").click();
       if (profile === "Lafz") {
-        await p.locator('[data-set="Editorial"]').check();
+        await p.locator('[data-visibility="Editorial"]').selectOption("show");
         await p.locator('[data-set="parallel"]').check();
       } else
         expect(
           await p
-            .locator('[data-set="Editorial"],[data-set="parallel"]')
+            .locator('[data-visibility="Editorial"],[data-set="parallel"]')
             .count(),
         ).toBe(0);
-      await p.locator('[data-set="Extended"]').check();
+      await p.locator('[data-visibility="Extended"]').selectOption("show");
       await p.locator("#close").click();
       if (profile === "Lafz")
         await expect(out).toContainText("AI-assisted original");

@@ -79,6 +79,10 @@ let entries,
   selection = -1,
   saved = [],
   settings = {
+    Reader: true,
+    Hindi: true,
+    hidden: [],
+    order: [],
     tables: true,
     frequency: true,
     Extended: false,
@@ -369,8 +373,8 @@ function aside(e) {
   );
 }
 /*ENGLISH*/
-function readerResults() {
-  let a = find(query);
+/*SOURCES*/
+function readerResults(a = find(query), withAside = true) {
   if (!a.length) {
     let near = unique(find(query, true)).slice(0, 10);
     return (
@@ -394,7 +398,7 @@ function readerResults() {
     a.slice(0, limit).map(entry).join("") +
     more(a.length) +
     "</div>" +
-    aside(a[0]) +
+    (withAside ? aside(a[0]) : "") +
     "</div>"
   );
 }
@@ -455,18 +459,15 @@ function remember() {
 }
 function panel() {
   const choices = {
-    tables: "English Wiktionary translation tables",
-    Terminology: "Unicode terminology",
-    Extended: "Hindustani Extended · includes generated spellings",
     examples: "Wiktionary usage examples",
   };
   if (db.profile === "local")
     Object.assign(choices, {
-      Editorial: "Urdu Editorial · AI-assisted definitions",
       parallel: "Tatoeba · direct sentence pairs",
     });
   $("inside").innerHTML =
-    "<h2>Sources</h2><p>Urdu Reader and Hindi Reader are always on. English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
+    "<h2>Sources</h2><p>English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
+    sourcePanel() +
     Object.entries(choices)
       .map(
         ([k, label]) =>
@@ -510,14 +511,14 @@ function panel() {
     url("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0") +
     ". Form labels are drawn from dictionary tables and links. Generated spellings are unverified cross-script matches.</p>" +
     (db.profile === "local"
-      ? "<p>Editorial definitions and gloss adaptations were written with AI assistance and await speaker review. This preview also includes project form links. Tatoeba pairs credit each contributor and link to both sentences. They are text matches without verified sense alignment. " +
+      ? "<p>Additional Wiktionary extracts are experimental. Each links to its source article or revision. Credits and share-alike terms above apply subject to source exceptions. Platts scans are separate historical research drafts. Editorial definitions and gloss adaptations were written with AI assistance and await speaker review. This preview also includes project form links. Tatoeba pairs credit each contributor and link to both sentences. They are text matches without verified sense alignment. " +
         url("https://creativecommons.org/licenses/by/2.0/fr/", "CC BY 2.0 FR") +
         "</p>"
       : "") +
     "<details><summary>Unicode CLDR 47 notice</summary><pre>" +
     esc(db.notice) +
     "</pre></details><p>Offline preview · bookmarks and preferences stay in this browser when storage is available.</p>";
-  $("panel").showModal();
+  if (!$("panel").open) $("panel").showModal();
 }
 function suggest() {
   selection = -1;
@@ -547,6 +548,7 @@ async function start() {
       Object.assign(settings, prior.settings);
     }
   } catch {}
+  prepareShelf();
   const compact = matchMedia("(max-width: 780px)");
   function resize() {
     lang.options[0].text = compact.matches ? "Both" : "Both languages";
@@ -598,6 +600,7 @@ async function start() {
     const b = ev.target.closest("button");
     if (!ev.target.closest(".field")) sg.hidden = true;
     if (!b) return;
+    if (b.dataset.move) return moveSource(b);
     if (b.dataset.english) {
       sg.hidden = true;
       go("word", b.dataset.english);
@@ -621,6 +624,7 @@ async function start() {
     }
   });
   $("inside").onchange = (ev) => {
+    if (ev.target.dataset.visibility) return changeShelf(ev.target);
     if (ev.target.dataset.set) {
       settings[ev.target.dataset.set] = ev.target.checked;
       remember();

@@ -607,3 +607,56 @@ pre {
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
+.pref {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 4px;
+  align-items: center;
+  font-size: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pref select,
+.pref button {
+  margin: 0;
+  padding: 6px;
+  font-size: 14px;
+  min-height: 36px;
+  width: auto;
+  max-width: none;
+}
+.pref button {
+  min-width: 30px;
+}
+.pref button:disabled {
+  opacity: 0.3;
+}
+.previews,
+.evidence {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.previews details {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.previews summary {
+  padding: 12px 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.previews .card {
+  box-shadow: none;
+  border: none;
+  padding: 6px 0;
+}
+.evidence img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.evidence [lang="ar"],
+.evidence [lang="fa"] {
+  font-size: 1.35rem;
+  line-height: 2;
+}

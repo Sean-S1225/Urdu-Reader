@@ -33,6 +33,7 @@ function glossKey(l, w, pos, en) {
   return JSON.stringify([l, norm(w), pos, norm(en)]);
 }
 function matchingSources([en, pos, , l, w]) {
+  if (!settings[l === "ur" ? "Reader" : "Hindi"]) return [];
   return [...(exactGloss.get(glossKey(l, w, pos, en)) || [])];
 }
 function uncommon(text) {
@@ -93,8 +94,8 @@ function tableCredit(en) {
     "Wiktionary · English table",
   );
 }
-function tableRows(map, key) {
-  return settings.tables
+function tableRows(map, key, allow = settings.tables) {
+  return allow
     ? [...(map.get(key) || [])].filter(
         (t) => !lang.value || lang.value === t[3],
       )
@@ -150,12 +151,12 @@ function groupTables(items) {
     );
   });
 }
-function sourceMatches() {
-  const matches = tableRows(byTarget, norm(query));
+function sourceMatches(allow = settings.tables) {
+  const matches = tableRows(byTarget, norm(query), allow);
   const forms =
-    settings.tables && !matches.length
+    allow && settings.Reader && !matches.length
       ? [...(formTargets.get(norm(query)) || [])].filter(
-          ({ word }) => tableRows(byTarget, norm(word)).length,
+          ({ word }) => tableRows(byTarget, norm(word), allow).length,
         )
       : [];
   if (forms.length)
@@ -211,12 +212,16 @@ function sourceMatches() {
     "</section>"
   );
 }
-function reverseHits(n) {
+function reverseHits(n, all = false) {
   const token = n.match(/[a-z]+/g)?.sort((a, b) => b.length - a.length)[0];
   if (!token) return [];
   const scored = [];
   for (const { e, s, gloss } of glossIndex.get(token) || []) {
-    if (!eligible(e) || !gloss.includes(n) || !spans(gloss, n, norm).length)
+    if (
+      (all ? lang.value && lang.value !== e.l : !eligible(e)) ||
+      !gloss.includes(n) ||
+      !spans(gloss, n, norm).length
+    )
       continue;
     // Match gloss components, keeping the complete text visible for context.
     const whole = gloss.replace(/[.!?]$/, "");
@@ -376,16 +381,6 @@ function spellingSuggestions(n) {
       .join("") +
     "</section>"
   );
-}
-function dictionary() {
-  const n = norm(query),
-    native = nativeScript.test(n);
-  const targets = native ? sourceMatches() : "";
-  if (native)
-    return find(query).length
-      ? readerResults() + targets
-      : targets || spellingSuggestions(n) || readerResults();
-  return renderEnglish(tableRows(tables, n), reverseHits(n));
 }
 function englishSuggestions(text) {
   if (!settings.tables || nativeScript.test(text)) return "";

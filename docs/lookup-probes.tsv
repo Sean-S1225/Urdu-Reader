@@ -1,0 +1,191 @@
+query language	target inventory	category	query	M13	edition	Samajh model
+ur	ur	common	کتاب	head	link	exact
+ur	ur	common	پانی	head	link	exact
+ur	ur	common	آدمی	head	link	exact
+ur	ur	common	گھر	head	link	exact
+ur	ur	common	ماں	head	link	exact
+ur	ur	common	دوست	head	link	exact
+ur	ur	common	زندگی	head	link	exact
+ur	ur	common	وقت	head	link	exact
+ur	ur	common	شہر	head	link	exact
+ur	ur	common	دنیا	head	link	exact
+ur	ur	ambiguity	آم	head	link	exact
+ur	ur	ambiguity	عام	head	link	exact
+ur	ur	ambiguity	عرض	head	link	exact
+ur	ur	ambiguity	ارض	head	link	exact
+ur	ur	ambiguity	دل	head	link	exact
+ur	ur	ambiguity	کل	head	link	exact
+ur	ur	ambiguity	پھر	form	link	exact
+ur	ur	ambiguity	پر	head	-	exact
+ur	ur	ambiguity	شیر	head	link	exact
+ur	ur	ambiguity	شعر	head	link	exact
+ur	ur	orthography	كتاب	head	link	exact
+ur	ur	orthography	کِتاب	head	link	exact
+ur	ur	orthography	كہانی	head	link	exact
+ur	ur	orthography	كيا	head	-	exact
+ur	ur	orthography	یہ	head	link	exact
+ur	ur	orthography	وہ	head	link	exact
+ur	ur	orthography	ذمہدار	-	-	-
+ur	ur	orthography	ذمہ دار	head	link	-
+ur	ur	orthography	بےخبر	-	link	prefix
+ur	ur	orthography	بے خبر	head	-	prefix
+ur	ur	inflection	کتابیں	form	-	exact
+ur	ur	inflection	کتابوں	form	-	exact
+ur	ur	inflection	لڑکوں	form	-	exact
+ur	ur	inflection	لڑکے	form	-	exact
+ur	ur	inflection	لڑکیاں	form	-	exact
+ur	ur	inflection	کرسیاں	form	-	stem
+ur	ur	inflection	گھروں	form	-	exact
+ur	ur	inflection	لوگوں	form	-	stem
+ur	ur	inflection	خوشبوئیں	-	-	stem
+ur	ur	inflection	عورتوں	form	-	exact
+ur	ur	verbs	کرنا	head	-	exact
+ur	ur	verbs	کیا	head	-	exact
+ur	ur	verbs	کرتے	form	-	exact
+ur	ur	verbs	کیجیے	-	-	exact
+ur	ur	verbs	آنا	head	-	exact
+ur	ur	verbs	آیا	head	link	exact
+ur	ur	verbs	جائیں	form	-	stem
+ur	ur	verbs	گے	head	-	exact
+ur	ur	verbs	پڑھنا	head	link	exact
+ur	ur	verbs	پڑھیں	form	-	exact
+ur	ur	news	حکومت	head	link	exact
+ur	ur	news	عہدیداروں	-	-	-
+ur	ur	news	وزیر	head	link	exact
+ur	ur	news	اعظم	head	link	exact
+ur	ur	news	صدر	head	link	exact
+ur	ur	news	پولیس	head	-	exact
+ur	ur	news	انتخابات	form	-	exact
+ur	ur	news	عدالت	head	link	exact
+ur	ur	news	معیشت	head	link	exact
+ur	ur	news	بحران	head	link	exact
+ur	ur	technology	انٹرنیٹ	head	-	exact
+ur	ur	technology	کمپیوٹر	head	-	exact
+ur	ur	technology	موبائل	head	-	exact
+ur	ur	technology	ویب	-	-	-
+ur	ur	technology	سائٹ	-	-	-
+ur	ur	technology	سافٹ ویئر	head	-	-
+ur	ur	technology	ای میل	head	-	-
+ur	ur	technology	مصنوعی ذہانت	head	-	-
+ur	ur	technology	الگورتھم	-	-	-
+ur	ur	technology	ڈیٹا	head	-	-
+ur	ur	phrases	خیال رکھنا	table	link	-
+ur	ur	phrases	کام کرنا	table	-	-
+ur	ur	phrases	یاد آنا	-	-	-
+ur	ur	phrases	بات کرنا	head	-	-
+ur	ur	phrases	نظر آنا	-	-	-
+ur	ur	phrases	فیصلہ کرنا	head	-	-
+ur	ur	phrases	مدد کرنا	table	-	-
+ur	ur	phrases	ہاتھ بٹانا	-	link	-
+ur	ur	phrases	دل لگانا	-	-	-
+ur	ur	phrases	جان دینا	-	-	-
+ur	ur	literature	ساقی	head	link	exact
+ur	ur	literature	میخانہ	head	link	exact
+ur	ur	literature	ہجر	head	link	exact
+ur	ur	literature	وصال	head	-	exact
+ur	ur	literature	غزل	head	link	exact
+ur	ur	literature	نگاہ	head	link	exact
+ur	ur	literature	فراق	head	link	exact
+ur	ur	literature	انجمن	head	link	exact
+ur	ur	literature	شمع	head	link	exact
+ur	ur	literature	پروانہ	head	link	exact
+ur	ur	rare / literary	رقیب	head	link	exact
+ur	ur	rare / literary	صبا	-	-	exact
+ur	ur	rare / literary	قفس	head	link	exact
+ur	ur	rare / literary	آشیانہ	head	link	exact
+ur	ur	rare / literary	بادہ	head	link	exact
+ur	ur	rare / literary	مژگاں	-	link	-
+ur	ur	rare / literary	رند	-	link	exact
+ur	ur	rare / literary	چمن	head	link	exact
+ur	ur	rare / literary	جنوں	-	-	stem
+ur	ur	rare / literary	گلستاں	head	-	exact
+en	ur	polysemy	main	-	link	n/a
+en	ur	polysemy	common	-	link	n/a
+en	ur	polysemy	mango	table	link	n/a
+en	ur	polysemy	light	table	link	n/a
+en	ur	polysemy	bank	table	link	n/a
+en	ur	polysemy	right	table	link	n/a
+en	ur	polysemy	book	table	link	n/a
+en	ur	polysemy	water	table	link	n/a
+en	ur	polysemy	school	table	link	n/a
+en	ur	polysemy	principal	-	link	n/a
+en	ur	phrases	artificial intelligence	table	-	n/a
+en	ur	phrases	take care	table	-	n/a
+en	ur	phrases	take care of	-	link	n/a
+en	ur	phrases	look after	-	link	n/a
+en	ur	phrases	look up	-	-	n/a
+en	ur	phrases	thank you	table	link	n/a
+en	ur	phrases	good morning	table	-	n/a
+en	ur	phrases	as well as	-	-	n/a
+en	ur	phrases	in spite of	-	link	n/a
+en	ur	phrases	by the way	table	-	n/a
+en	ur	modern	internet	table	-	n/a
+en	ur	modern	mobile	-	link	n/a
+en	ur	modern	software	table	-	n/a
+en	ur	modern	website	table	-	n/a
+en	ur	modern	algorithm	-	-	n/a
+en	ur	modern	computer	table	-	n/a
+en	ur	modern	climate change	table	-	n/a
+en	ur	modern	government	table	link	n/a
+en	ur	modern	election	table	link	n/a
+en	ur	modern	economy	table	link	n/a
+hi	hi	common	किताब	head	-	n/a
+hi	hi	common	पानी	head	link	n/a
+hi	hi	common	आदमी	head	-	n/a
+hi	hi	common	घर	head	link	n/a
+hi	hi	common	माँ	head	-	n/a
+hi	hi	common	दोस्त	head	link	n/a
+hi	hi	common	ज़िंदगी	head	-	n/a
+hi	hi	common	समय	head	link	n/a
+hi	hi	common	शहर	head	link	n/a
+hi	hi	common	दुनिया	head	-	n/a
+hi	hi	spelling and grammar	किताबें	form	-	n/a
+hi	hi	spelling and grammar	लड़कों	form	-	n/a
+hi	hi	spelling and grammar	लड़कियाँ	form	-	n/a
+hi	hi	spelling and grammar	किया	form	-	n/a
+hi	hi	spelling and grammar	करेंगे	form	-	n/a
+hi	hi	spelling and grammar	मुलाकात	-	-	n/a
+hi	hi	spelling and grammar	मुलाक़ात	head	-	n/a
+hi	hi	spelling and grammar	ज़रूरी	head	-	n/a
+hi	hi	spelling and grammar	जरूरी	head	-	n/a
+hi	hi	spelling and grammar	हिंदी	head	-	n/a
+hi	hi	senses and phrases	आम	head	link	n/a
+hi	hi	senses and phrases	कल	head	link	n/a
+hi	hi	senses and phrases	शेर	head	-	n/a
+hi	hi	senses and phrases	विद्यालय	head	link	n/a
+hi	hi	senses and phrases	स्कूल	head	link	n/a
+hi	hi	senses and phrases	कृत्रिम बुद्धिमत्ता	-	-	n/a
+hi	hi	senses and phrases	ख़याल रखना	head	-	n/a
+hi	hi	senses and phrases	काम करना	head	-	n/a
+hi	hi	senses and phrases	इंटरनेट	head	-	n/a
+hi	hi	senses and phrases	सरकार	head	link	n/a
+en	hi	polysemy	main	table	-	n/a
+en	hi	polysemy	common	table	-	n/a
+en	hi	polysemy	mango	table	link	n/a
+en	hi	polysemy	light	table	link	n/a
+en	hi	polysemy	bank	table	-	n/a
+en	hi	polysemy	right	table	-	n/a
+en	hi	polysemy	book	table	-	n/a
+en	hi	polysemy	water	table	link	n/a
+en	hi	polysemy	school	table	link	n/a
+en	hi	polysemy	principal	table	-	n/a
+en	hi	phrases	artificial intelligence	table	-	n/a
+en	hi	phrases	take care	table	-	n/a
+en	hi	phrases	take care of	table	-	n/a
+en	hi	phrases	look after	table	-	n/a
+en	hi	phrases	look up	-	-	n/a
+en	hi	phrases	thank you	table	-	n/a
+en	hi	phrases	good morning	table	-	n/a
+en	hi	phrases	as well as	-	-	n/a
+en	hi	phrases	in spite of	-	-	n/a
+en	hi	phrases	by the way	table	-	n/a
+en	hi	modern	internet	table	-	n/a
+en	hi	modern	mobile	table	-	n/a
+en	hi	modern	software	table	-	n/a
+en	hi	modern	website	table	-	n/a
+en	hi	modern	algorithm	table	-	n/a
+en	hi	modern	computer	table	-	n/a
+en	hi	modern	climate change	table	-	n/a
+en	hi	modern	government	table	link	n/a
+en	hi	modern	election	table	-	n/a
+en	hi	modern	economy	table	-	n/a

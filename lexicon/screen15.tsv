@@ -1,0 +1,93 @@
+group	fingerprint	decision	note
+label	aa8cec2fc6bb982a102e9eb1	context	Attribute sense only.
+label	33d8a25836550dc1c24dcb1a	hold	Role may be confused with pallbearer.
+label	24f80e39ad599cc6031a26a5	plausible	Single plausible reading.
+label	c1544219615ec4d64703d335	plausible	Single plausible reading.
+label	427d1a08cf7ea39d74c68ece	context	Physical tension sense.
+label	7a73fa391e204c78e9fff111	plausible	Single plausible reading.
+label	5e13e006eb99135e5ab00013	plausible	Single plausible reading.
+label	226a86197d18b20cb6a122e0	plausible	Single plausible reading.
+label	4ee80ba94cdd8fabd0761b40	context	Check the historical register and noun sense.
+label	b075bc94f502dca8c678fa76	plausible	Single plausible reading.
+label	2c2fecf844eeeb527d41cba0	context	Unity and uniqueness need disambiguation.
+label	af2dd1708b34aaf48a557d7f	context	May describe changing quantity rather than indecision.
+label	bb6ccf1c2f39510309eb265b	hold	No clear adjective reading. Compare the neighboring label نمایاں.
+label	225c4d81cbfad74686577036	context	Check the required postposition.
+label	21a0530d50c8b37eda78b4cb	context	Style or mode sense only.
+label	aa42ae7d82cc8cef4d575e95	context	Descriptive paraphrase, check register.
+label	52d82332bd6cb232f4e32aaa	context	Notice or information sense.
+label	fa9b7f1fc6bb612a7959a2bc	context	Free time sense, check the intended relief sense.
+label	f6c4d2a5616a22ed8880b126	context	Check certainty versus decisiveness.
+label	37817d3d4d7f04ef855afd45	context	Check literal versus figurative usage.
+label	e98a14d7f2a6ef1d0856d5c3	context	Figurative purity sense.
+label	d350c5b66107ad153918dcd7	context	Verify adjective usage.
+label	56fe21d34c3b24eaa8face6e	context	Check register and sociability sense.
+label	71b0fa5f5ef0f6a74d052bfa	plausible	Single plausible reading.
+label	9008fb3d946d7b2c0418ff7a	context	Uncommon English source word.
+label	bdd5efd3bae17ed1c8fbf13e	hold	Process or disposition versus a person or device. Compare طابع.
+label	c3680236ae36fad91be85598	plausible	Single plausible reading.
+label	02c132a78bcc25f53bab063b	plausible	Single plausible reading.
+label	50aceb476d50c6ebb0690815	context	Check noun versus adjective usage.
+label	297b13f7cda3212476979b60	hold	The proposed label does not identify the young horse sense.
+label	6ba8ad0e1b78c76f45df03f3	context	Check register.
+label	ad24ff4ea86df8acf8d69774	plausible	Single plausible reading.
+label	5b6caa569d847b94719abab5	plausible	Single plausible reading.
+label	47db70b0c4e4d04c2d5a87cc	plausible	Single plausible reading.
+label	f48507a4f5845a789e3eae21	context	Physical gap sense.
+label	bc5ad0fe58bfe225c3c1df96	hold	No clear support for this land description in ordinary use.
+label	7c6820399bb33cbaed610af5	plausible	Single plausible reading.
+label	d165c7030a04b580d08e64a7	context	Requires context such as range or exposure.
+label	1c965320be1a0249d8eab5cc	context	Religious sense only.
+label	d5abe2e2bdd88baffe6a4303	context	Surrounding area may be broader.
+label	5dc86d7e05b21c8783d1766c	context	Check grammatical role.
+label	ee1451104d03f68ef67a1500	plausible	Single plausible reading.
+label	4629f76b285841969de690c6	plausible	Single plausible reading.
+label	304c6273cad6cfea4019d88f	plausible	Single plausible reading.
+label	0661a5057a89bda070cc154f	context	Interpretation sense only.
+label	ee56c61283ec9911588c926e	plausible	Single plausible reading.
+label	1530922d6069393391ef98b2	context	Nautical usage.
+label	400eb7b3a696ce673ab49e9e	context	Historical accommodation sense, avoid medical inference.
+frequent	ca3a7c709aff68e892991f98	plausible	Single plausible reading.
+frequent	98f35513e0db377b10fc59f0	plausible	Single plausible reading.
+frequent	00248844f8ee4c04bd3c87ca	hold	Correspondence is insufficient evidence of precision.
+frequent	7d6517bb0c11042968c26455	hold	An elevation noun is listed under a slope adjective.
+frequent	99b3fa8e05c57333a5124fbb	context	Location may be broader.
+frequent	8f674420db690adf66d7872f	context	Check spelling and historical register.
+frequent	fa20f71aca836ac68abc7721	hold	Unclear preposition. Check spelling and context.
+frequent	45b9caa43594bb0f47afa78e	context	Often part of a longer construction.
+frequent	70d72c225f68a9e930e2f42f	context	Requires an example of the intended construction.
+frequent	94ced78f3238c945114c05c5	hold	No reliable standalone summary reading.
+frequent	70d7fa1028bc48369f9571ee	hold	A connective appears under the noun heading.
+frequent	4eaa8bc34d27fc5fe04245f2	context	Incomplete sense only.
+frequent	d67d55c0fd0a165784c238b4	context	Role or capacity sense.
+frequent	3d1a67bab59d517ff1136694	hold	The usual per reading needs a specific construction.
+frequent	38867d8b0ce75f909e66877e	hold	The source labels a verbal construction as a noun.
+frequent	2d65e5c227283ab446d37b02	context	Publication sense.
+frequent	209404a0571392fd088ed9cd	plausible	Single plausible reading.
+frequent	2aa5e172be44af3373a1fb4a	plausible	Single plausible reading.
+frequent	ea072535648d657a292fd98e	context	Check literal versus abstract usage.
+frequent	8cd43005870b8f8215e45fe1	hold	The entry uses a noun heading for an adjective.
+phrase	89b1812b3ad553f5f8cac64d	context	Uncovering sense.
+phrase	8334943a255ce82f2a155919	context	Check transitivity and idiom.
+phrase	1947cb0e829d3ab4ab427781	plausible	Single plausible reading.
+phrase	c45c825389ce2dedb3152291	plausible	Single plausible reading.
+phrase	18b7780a6784154f6a52d8db	plausible	Single plausible reading.
+phrase	74289a2700dfaefb49d872e1	hold	Too ambiguous without the older decomposition sense.
+phrase	03ad1dab0d3efd2f49948130	hold	Transitivity conflict with the Urdu infinitive.
+phrase	40d63993bd650e8123679b69	context	Specialized mechanical usage.
+phrase	0370c8c17594145d09835e19	plausible	Single plausible reading.
+phrase	afd97f3255072b3e85bb39df	context	Preference may differ from selection.
+phrase	54b78fa871f5d3799390513a	plausible	Single plausible reading.
+phrase	46c88a193f2b100bd25fb514	hold	Likely confusion with the neighboring label ملوث کرنا.
+phrase	cc1860e942a946e7277ba88c	plausible	Single plausible reading.
+phrase	eebbfaf47876a2182d8cc72d	plausible	Single plausible reading.
+phrase	ffe82b01768b0ef165f3a56f	context	Uncommon English verb.
+phrase	7896a20d2dc014ed02b8fd7a	plausible	Single plausible reading.
+phrase	f5962220833b6cb4f476b1fa	context	Acceptance sense.
+phrase	7d9c8b54b75b44f4cb2bbbff	plausible	Single plausible reading.
+phrase	8cfacb42909f867a4e6d04f4	hold	The memorize sense needs an object and context.
+phrase	0e2fbeda007cbed38ced1de8	context	Cosmetic sense only.
+phrase	5a3d5de10c0ddd51b65923de	plausible	Single plausible reading.
+phrase	085e3d34a3f446a3180b2319	plausible	Single plausible reading.
+phrase	31fcf69355bf061048d45125	context	Fabrication or forgery sense only.
+phrase	2bc1380e77eb31a40981b0e4	hold	No clear alignment with the intended verb.

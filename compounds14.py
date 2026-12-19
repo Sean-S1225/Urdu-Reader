@@ -67,6 +67,10 @@ def build():
         len(phrases - heads - forms - tables - {w for _, w in existing}),
     )
     (ROOT / "englishPhrases.json").write_text(json.dumps(result, ensure_ascii=False))
+    export(result, "1")
+
+
+def export(result, version):
     items = [
         [
             w,
@@ -85,7 +89,7 @@ def build():
         for en, w, pos, rev in result
     ]
     meta = dict(
-        title="Urdu Phrase Links EN 1",
+        title="Urdu Phrase Links EN " + version,
         format=3,
         sourceLanguage="ur",
         targetLanguage="en",
@@ -94,7 +98,16 @@ def build():
         attribution="Urdu Wiktionary contributors. See linked revisions and their histories. Selected, normalized and reversed under CC BY-SA 4.0 subject to source exceptions. https://creativecommons.org/licenses/by-sa/4.0/",
         description="Local research only. English verbs listing these complete Urdu phrases. Unreviewed. No inferred translations.",
     )
-    write_banks(items, meta, Path("artifacts/community/Urdu-Phrase-Links-1.zip"), "1")
+    if version == "2":
+        meta[
+            "description"
+        ] = "Local experimental backlinks. AI-assisted screening excluded five doubtful links. Remaining entries need speaker review."
+    write_banks(
+        items,
+        meta,
+        Path(f"artifacts/community/Urdu-Phrase-Links-{version}.zip"),
+        version,
+    )
 
 
 if __name__ == "__main__":

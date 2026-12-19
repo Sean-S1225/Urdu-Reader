@@ -184,10 +184,14 @@ const ext = path.resolve(
           1,
           "artifacts/Urdu-Reader-7.zip",
           "artifacts/community/Urdu-Selected-Links-1.zip",
-          "artifacts/community/Urdu-Phrase-Links-1.zip",
+          "artifacts/community/Urdu-Phrase-Links-" +
+            (process.argv.includes("--m15") ? "2" : "1") +
+            ".zip",
         );
       else throw new Error("Combine --next with --hi or --v6=Reader");
     }
+    if (process.argv.includes("--m15") && !hindi)
+      archives.push("artifacts/community/Urdu-in-Urdu-1.zip");
     for (const [i, archive] of archives.entries()) {
       await settings
         .locator("#dictionary-import-file-input")
@@ -463,6 +467,8 @@ const ext = path.resolve(
             ["صورتحال", "صورت حال"],
             ["وعدہ", "وعدہ کرنا"],
           ];
+      if (process.argv.includes("--m15") && !hindi)
+        additional.push(["آنکنا", "آنکنا"]);
       await page.evaluate(
         (words) => {
           for (const w of words) {
@@ -520,6 +526,10 @@ const ext = path.resolve(
             true,
           );
       }
+      if (word === "آنکنا")
+        await expect(frame.locator(".definition-list").first()).toContainText(
+          "تخمینہ",
+        );
       if (word === "وعدہ")
         await expect(frame.locator(".definition-list").first()).toContainText(
           "promise",

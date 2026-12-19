@@ -660,3 +660,58 @@ pre {
   font-size: 1.35rem;
   line-height: 2;
 }
+.paradigm {
+  margin-top: 1em;
+  border-top: 1px solid var(--line);
+  padding-top: 1em;
+}
+.paradigm summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.paradigm table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.88rem;
+  margin-top: 14px;
+}
+.paradigm th,
+.paradigm td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 5px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.paradigm caption {
+  font-size: 1rem;
+  text-align: left;
+  font-weight: 650;
+  margin: 8px 0;
+}
+.paradigm button,
+.paradigm small {
+  font-size: 0.78rem;
+  display: block;
+  padding: 5px 0;
+  line-height: 1.4;
+}
+.paradigm button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.paradigm .current {
+  background: #f7f2e8;
+}
+@media (max-width: 520px) {
+  .paradigm table {
+    font-size: 0.78rem;
+  }
+  .paradigm td,
+  .paradigm th {
+    padding: 8px 2px;
+  }
+  .paradigm [lang="ur"] {
+    font-size: 1.1rem;
+  }
+}

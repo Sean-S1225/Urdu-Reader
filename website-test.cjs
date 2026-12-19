@@ -98,6 +98,45 @@ const fs = require("node:fs");
       await expect(out).toContainText("Hindi Reader");
       await search("kitAAb", "No English matches");
       await search("كتاب", "Urdu Reader");
+      for (const [w, form] of [
+        ["پڑھنا", "پڑھتی ہوں"],
+        ["पढ़ना", "पढ़ती हूँ"],
+        ["کرنا", "کرتا ہوں"],
+        ["करना", "करता हूँ"],
+      ]) {
+        await search(w, "Conjugation");
+        const grid = out.locator(".paradigm").first();
+        await grid.locator("summary").click();
+        await expect(grid).toContainText(form);
+        await expect(grid).not.toContainText("error-unrecognized");
+      }
+      for (const [w, form] of [
+        ["کتاب", "کتابیں"],
+        ["किताब", "किताबें"],
+      ]) {
+        await search(w, "Declension");
+        const grid = out.locator(".paradigm").first();
+        await grid.locator("summary").click();
+        await expect(grid).toContainText(form);
+        await expect(grid.locator("tbody tr")).toHaveCount(3);
+        await p.setViewportSize({ width: 390, height: 840 });
+        expect(await p.evaluate(() => document.body.scrollWidth)).toBe(390);
+        const example = grid.locator("button[data-sentence]").first();
+        const needle = (await example.getAttribute("data-sentence")).slice(
+          1,
+          -1,
+        );
+        const count = parseInt(await example.innerText());
+        await example.click();
+        await expect(out.locator("h2").first()).toContainText(
+          count + " examples",
+        );
+        await expect(p.locator("#match-mode")).toBeDisabled();
+        await expect(out.locator("mark").first()).toBeVisible();
+        await expect(q).toHaveValue('"' + needle + '"');
+        await p.locator("#word").click();
+        await p.setViewportSize({ width: 1360, height: 990 });
+      }
       await search("کتابوں", "plural");
       await search("किताबों", "I am writing a book.");
       await search("aam", "English lookup");

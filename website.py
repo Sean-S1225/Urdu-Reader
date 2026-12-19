@@ -8,6 +8,13 @@ from coverage13 import wikirows
 from distribution import verify
 from previews import previews
 from companions import REPORT, STANDARD, OUT, LANG
+import paradigms
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def tables_by_id():
+    return {**paradigms.extract("ur"), **paradigms.extract("hi")}
 
 
 def records(path):
@@ -117,6 +124,7 @@ def payload(profile):
                     i=r["source_id"],
                 )
             )
+    print("Paradigms", paradigms.attach(entries, tables_by_id()))
     for eid, e in entries.items():
         e["c"] = sorted(counterparts[e["l"], eid if e["l"] == "hi" else e["w"]])
     parallel = (
@@ -169,6 +177,7 @@ def build(profile):
             "/*JS*/",
             Path("site/app.js")
             .read_text()
+            .replace("/*PARADIGMS*/", Path("site/paradigms.js").read_text())
             .replace("/*SOURCES*/", Path("site/sources.js").read_text())
             .replace("/*ENGLISH*/", Path("site/english.js").read_text())
             .replace("/*SENTENCES*/", Path("site/sentences.js").read_text()),

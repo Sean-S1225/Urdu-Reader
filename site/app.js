@@ -315,6 +315,7 @@ function entry(e) {
           "</div></section>",
       )
       .join("") +
+    paradigm(e) +
     "</article>"
   );
 }
@@ -374,6 +375,7 @@ function aside(e) {
 }
 /*ENGLISH*/
 /*SOURCES*/
+/*PARADIGMS*/
 function readerResults(a = find(query), withAside = true) {
   if (!a.length) {
     let near = unique(find(query, true)).slice(0, 10);

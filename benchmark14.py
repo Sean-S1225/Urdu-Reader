@@ -1,6 +1,6 @@
 """Fixed lookup probes. Count keys only. Never copy other dictionaries' text."""
 import csv, hashlib, json, re
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from coverage13 import inventory
 from frequency import norm

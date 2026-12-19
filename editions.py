@@ -1,12 +1,10 @@
 """Local, opt-in Wiktionary edition experiments. Preserve direction and revision."""
-import bz2, csv, hashlib, json, re
+import bz2, json, re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from collections import Counter, defaultdict
-from urllib.parse import quote
 from build import source
-from english import normalize, translations
-from coverage13 import wikirows
+from english import normalize
 
 ROOT = Path("reports/m14")
 PINS = {

@@ -44,6 +44,15 @@ const fs = require("node:fs");
         await p.locator("#language").selectOption("hi");
         await expect(peek("englishUr")).toHaveCount(0);
         await p.locator("#language").selectOption("");
+        await search("وعدہ کرنا", "Also found in");
+        await peek("englishPhrases").locator("summary").click();
+        await expect(peek("englishPhrases")).toContainText("promise");
+        await expect(
+          peek("englishPhrases").locator('a[href$="oldid=97994"]'),
+        ).toBeVisible();
+        await search("travel", "English lookup");
+        await peek("englishPhrases").locator("summary").click();
+        await expect(peek("englishPhrases")).toContainText("سفر کرنا");
         await search("عدل", "Also found in");
         await peek("ar").locator("summary").click();
         await expect(peek("ar")).toContainText("عَدْل");
@@ -334,7 +343,30 @@ const fs = require("node:fs");
       await expect(explorer.locator("output")).toContainText("2,224 spellings");
       await explorer.locator("#mode").selectOption("variant");
       await expect(explorer.locator("main")).toContainText("मुलाक़ात");
-      console.log("Source comparison, vocabulary and Platts PASS");
+      await explorer.goto(
+        pathToFileURL("artifacts/community/Fieldnotes.html").href,
+      );
+      await expect(explorer.locator("#total")).toHaveText("100 rows");
+      await explorer.locator("#slice").selectOption("diff");
+      await expect(explorer.locator("#total")).toHaveText("16 rows");
+      await explorer.locator("#view").selectOption("phrases");
+      await explorer.locator("#slice").selectOption("new");
+      await expect(explorer.locator("#total")).toHaveText("24 rows");
+      await expect(explorer.locator("#cases")).toContainText("وعدہ کرنا");
+      await explorer.locator("#language").selectOption("hi");
+      await expect(explorer.locator("#total")).toHaveText("537 rows");
+      console.log("Lookup probes and phrase browser PASS");
+      await explorer.goto(
+        pathToFileURL("artifacts/community/Apertium.html").href,
+      );
+      const pairs = explorer.locator("#results");
+      await expect(pairs).toContainText("آم");
+      await expect(pairs).toContainText("عام");
+      await expect(pairs).toContainText("Adjective");
+      await explorer.locator("#lookup").fill("किताब");
+      await expect(pairs).not.toContainText("قطب");
+      await expect(pairs).toContainText("کتاب");
+      console.log("Source comparison, vocabulary, Platts and Apertium PASS");
     }
   } finally {
     await browser.close();

@@ -358,7 +358,7 @@ function aside(e) {
           ? "<small>Spelling linked by a Hindi entry on English Wiktionary. Meanings can differ.</small>"
           : ""),
     ) +
-    card("Word forms", fold(list)) +
+    card(e.grid ? "Lookup spellings" : "Word forms", fold(list)) +
     card(
       "Expressions",
       fold(
@@ -388,7 +388,7 @@ function readerResults(a = find(query), withAside = true) {
   if (!a.length) {
     let near = unique(find(query, true)).slice(0, 10);
     return (
-      '<div class="card"><h2>No exact match for ' +
+      '<div class="card"><h2>No exact match in active dictionaries for ' +
       esc(query) +
       '</h2><p class="note">Check the spelling, language or enabled sources.</p><button data-settings>Choose sources →</button>' +
       near.map(result).join("") +

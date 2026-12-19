@@ -184,6 +184,7 @@ const ext = path.resolve(
           1,
           "artifacts/Urdu-Reader-7.zip",
           "artifacts/community/Urdu-Selected-Links-1.zip",
+          "artifacts/community/Urdu-Phrase-Links-1.zip",
         );
       else throw new Error("Combine --next with --hi or --v6=Reader");
     }
@@ -460,13 +461,18 @@ const ext = path.resolve(
             ["دستیاب", "دستیاب", null, "available"],
             ["ردعمل", "ردعمل", null, "reaction"],
             ["صورتحال", "صورت حال"],
+            ["وعدہ", "وعدہ کرنا"],
           ];
       await page.evaluate(
         (words) => {
           for (const w of words) {
             const el = document.createElement("b");
             el.textContent = w;
-            document.body.append(el, document.createElement("br"));
+            document.body.append(
+              el,
+              w === "وعدہ" ? " کرنا" : "",
+              document.createElement("br"),
+            );
           }
         },
         additional.map((r) => r[0]),
@@ -482,17 +488,19 @@ const ext = path.resolve(
       await page.keyboard.down("Shift");
       await page.mouse.move(box.x + box.width * 0.52, box.y + box.height / 2);
       const surface =
-        word === "ख़याल"
-          ? "ख़याल रखना"
-          : word === "گیند"
-            ? "گیند باز"
-            : word === "مصنوعی"
-              ? "مصنوعی ذہانت"
-              : word === "پڑھتی"
-                ? "پڑھتی ہے"
-                : word === "گئی"
-                  ? "گئی ہیں"
-                  : word;
+        word === "وعدہ"
+          ? "وعدہ کرنا"
+          : word === "ख़याल"
+            ? "ख़याल रखना"
+            : word === "گیند"
+              ? "گیند باز"
+              : word === "مصنوعی"
+                ? "مصنوعی ذہانت"
+                : word === "پڑھتی"
+                  ? "پڑھتی ہے"
+                  : word === "گئی"
+                    ? "گئی ہیں"
+                    : word;
       await expect
         .poll(() => page.evaluate(() => getSelection().toString()))
         .toBe(surface);
@@ -512,6 +520,10 @@ const ext = path.resolve(
             true,
           );
       }
+      if (word === "وعدہ")
+        await expect(frame.locator(".definition-list").first()).toContainText(
+          "promise",
+        );
       if (word === "کیا")
         await expect.poll(() => heads.allTextContents()).toContain("کیا");
       if (gloss) await expect(heads.first()).toHaveText(lemma);

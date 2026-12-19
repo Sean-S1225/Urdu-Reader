@@ -294,7 +294,7 @@ function captionLinks(n) {
     "</section>"
   );
 }
-function renderEnglish(tablesForWord, hits) {
+function renderEnglish(tablesForWord, hits, extra = false) {
   const direct = groupTables(
     tablesForWord
       .slice()
@@ -347,7 +347,7 @@ function renderEnglish(tablesForWord, hits) {
         .join("") +
       (related ? "</details>" : "</section>");
   }
-  if (!content)
+  if (!content && !extra)
     content =
       '<section class="card">No English matches in the enabled sources.</section>';
   return (

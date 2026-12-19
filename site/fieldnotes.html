@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Lafz · Lookup studies</title>
+<style>
+body{color:#192e42;background:#faf8f2;font:16px/1.55 system-ui;max-width:1050px;margin:2em auto;padding:0 4vw}h1{font:2.3rem Georgia;margin:8px 0}a{color:#944525;text-underline-offset:3px}header,form{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}form{justify-content:flex-start;margin:20px 0}select,input{font:inherit;color:inherit;background:white;border:1px solid #d1cdc5;border-radius:8px;padding:10px;max-width:100%}section{overflow:auto;background:white;border-radius:12px;border:1px solid #e1ded7}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
+th,td{padding:10px 16px;border-bottom:1px solid #eae7e0}td:first-child{font-size:1.16rem}th{font-size:.86rem;background:#f4f0e9}p{max-width:850px}output{color:#5d6975}tr:hover{background:#faf8f2}small{color:#516170}
+</style>
+<header><small>LAFZ &nbsp; / &nbsp; Research</small><nav><a href="../Lafz.html">Dictionary</a> · <a href="Apertium.html">Apertium pairs</a></nav></header>
+<h1>Lookup studies</h1>
+<form onsubmit="return false"><select id="view" aria-label="Study"><option value="keys">Dictionary comparison</option><option value="phrases">Phrase candidates</option></select>
+<select id="language" aria-label="Inventory"><option value="ur">Urdu</option><option value="hi">Hindi</option></select>
+<select id="slice" aria-label="Subset"></select><input type="search" placeholder="Filter words…" aria-label="Filter words" id="term"></form>
+<p id="intro"></p><output id="total"></output>
+<section><table><thead id="columns"></thead><tbody id="cases"></tbody></table></section>
+<p><small>Open a word to try it in your own copy of Lafz. Your enabled sources and language filter can affect the results. Counts reflect the pinned snapshots. See the accompanying research notes for methods and limitations.</small></p>
+<script>
+const [keys,phrases]=DATA_HERE;
+const $=id=>document.getElementById(id);
+const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+function link(word,url){const a=node("a",word);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
+function render(reset=false){
+ const study=$("view").value==="keys", l=$("language").value,filter=$("term").value.trim().toLowerCase();
+ if(reset){
+ const options=study?[["native","Native spelling"],["en","English prompt"],["gaps","Baseline misses"],["diff","Only one matched"]]:[["all","All candidates"],["strong","Multiple forms · 5+ articles"],["new","New phrase links"],["open","Unresolved"]];
+ $("slice").replaceChildren(...options.filter(([v])=>l==="ur"||!["new","diff"].includes(v)).map(([v,name])=>new Option(name,v)));
+ }
+ const mode=$("slice").value;
+ $("intro").textContent=study?"Compare normalized keys on a handpicked set. The two Reader columns include English translation tables. Edition shows separate Wiktionary links. Samajh models Urdu Samajh’s key lookup and fallback rules. A hit says nothing about whether the intended sense is present.":"Each candidate combines a nearby word and a possible verb lemma. Check the original sentence before accepting an analysis. Article counts reflect matching spellings in Wikipedia. Tatoeba IDs link to contributor credits.";
+ const columns=study?["Query","Category","M13","M14","Edition","Samajh"]:["Candidate","Sentences","Forms","Wikipedia articles","Route","Sample","Tatoeba"];
+ const row=node("tr","");row.append(...columns.map(c=>node("th",c)));$("columns").replaceChildren(row);
+ const fragment=document.createDocumentFragment();
+ function append(word,values){
+ const tr=node("tr","");
+ for(const v of [link(word,"../Lafz.html#word/"+encodeURIComponent(word)),...values]){
+ const td=node("td","");td.append(v);tr.append(td);
+ }
+ fragment.append(tr)
+ }
+ if(study){
+ for(const [src,dest,topic,w,base,extra,rival,current] of keys){
+ if(l!==dest||!w.toLowerCase().includes(filter))continue;
+ if((mode==="en")!==(src==="en")||mode==="gaps"&&base!=="-"||mode==="diff"&&(base==="-")===(rival==="-"))continue;
+ append(w,[topic,base,current,extra,rival]);
+ }
+ }else{
+ for(const [code,w,n,f,pack,sample,id,occ,docs] of phrases){
+ if(l!==code||!w.includes(filter)||mode==="strong"&&(f<2||docs<5)||mode==="new"&&pack!=="phrase link"||mode==="open"&&pack!=="unresolved")continue;
+ append(w,[String(n),String(f),docs.toLocaleString(),pack,sample,link(id,"https://tatoeba.org/en/sentences/show/"+id)])
+ }
+ }
+ $("total").textContent=fragment.childElementCount+" rows";$("cases").replaceChildren(fragment)
+}
+$("language").onchange=$("view").onchange=()=>{ $("term").value="";render(true) };
+$("term").oninput=$("slice").onchange=()=>render();render(true);
+</script></html>

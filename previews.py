@@ -3,7 +3,6 @@ import base64, csv, json, re
 from pathlib import Path
 from editions import ROOT
 from coverage13 import wikirows
-from english import normalize
 
 
 def previews():
@@ -11,6 +10,7 @@ def previews():
     for key in [
         "englishUr",
         "englishHi",
+        "englishPhrases",
         "monoUr",
         "monoHi",
         "ar",

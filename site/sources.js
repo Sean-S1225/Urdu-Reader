@@ -8,6 +8,7 @@ const shelf = {
   Selected: ["Selected Urdu Wiktionary links", "ur"],
   Editorial: ["Urdu Editorial · AI-assisted definitions", "ur"],
   englishUr: ["English entries · Urdu Wiktionary", "ur", "ur"],
+  englishPhrases: ["Urdu phrase links · Wiktionary", "ur", "ur"],
   englishHi: ["English entries · Hindi Wiktionary", "hi", "hi"],
   monoUr: ["Urdu in Urdu · Wiktionary", "ur", "ur"],
   monoHi: ["Hindi in Hindi · Wiktionary", "hi", "hi"],
@@ -121,14 +122,16 @@ function extraCard(k, items, native) {
   const [title, l, edition] = shelf[k];
   const links = k.startsWith("english");
   const note =
-    k === "platts"
-      ? "AI-assisted headword drafts from the 1884 edition. Check each scan for recognition errors and historical usage."
-      : links
-        ? native
-          ? "Backlinks to English entries listing this spelling. Grammatical labels describe the English word."
-          : "Linked labels from English entries. Grammar refers to English. Sense distinctions may be incomplete."
-        : "Extracted from Wiktionary contributors · unreviewed" +
-          (k === "sagar" ? " · historical text, selected spellings" : "");
+    k === "englishPhrases"
+      ? "English verb entries listing these complete Urdu phrases. Each link may represent only one sense. These have not been individually reviewed."
+      : k === "platts"
+        ? "AI-assisted headword drafts from the 1884 edition. Check each scan for recognition errors and historical usage."
+        : links
+          ? native
+            ? "Backlinks to English entries listing this spelling. Grammatical labels describe the English word."
+            : "Linked labels from English entries. Grammar refers to English. Sense distinctions may be incomplete."
+          : "Extracted from Wiktionary contributors · unreviewed" +
+            (k === "sagar" ? " · historical text, selected spellings" : "");
   return (
     '<section class="card evidence"><h3>' +
     esc(title) +
@@ -218,6 +221,7 @@ function dictionary() {
       renderEnglish(
         tableRows(tables, n),
         hits.filter((x) => enabled(x.e)),
+        rows.some(({ k }) => state(k) === "show"),
       ),
     );
   let first = true;

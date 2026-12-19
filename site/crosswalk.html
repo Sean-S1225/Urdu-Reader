@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Lafz · Apertium language pairs</title>
+<style>
+body{color:#192e42;background:#faf8f2;font:17px/1.6 system-ui;margin:auto;padding:3vw;max-width:800px}h1{font:2em Georgia;margin-bottom:0}a{color:#915131}
+input{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #aaa;font:1.3em system-ui}
+button{font:inherit;color:inherit;background:white;border:1px solid #ddd;border-radius:8px;margin:10px 3px 0 0;padding:6px 14px;cursor:pointer}
+article{background:white;border-radius:12px;padding:20px;margin:12px 0;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;text-align:center;align-items:center;overflow-wrap:anywhere}
+bdi{display:block;font-size:1.65rem}small,details{color:#506273}pre{white-space:pre-wrap}h2{font:1em system-ui}
+</style>
+<main><small>Lafz / Local source study</small><h1>Urdu and Hindi in Apertium</h1>
+<p>Enter either spelling. Each row follows a permitted direction in the translation file. Grammatical labels help distinguish readings. These links do not establish English meanings.</p>
+<input id="lookup" dir="auto" aria-label="Urdu or Hindi spelling" value="आम">
+<div id="try"></div><h2 id="status" aria-live="polite"></h2><section id="results"></section>
+<details><summary>Source and GPL license</summary><p>From <a href="https://github.com/apertium/apertium-urd-hin">Apertium Urdu–Hindi contributors</a>. Local study of simple normalized pairs with directional labels. Derived data kept separate from Lafz. See <code>crosswalk14.py</code> for the source hash and extraction method.</p><pre>LICENSE_HERE</pre></details></main>
+<script>
+const data=DATA_HERE;
+const field=document.getElementById("lookup");
+function node(type,text){const e=document.createElement(type);e.textContent=text;return e}
+function line(word,pos,l){const box=node("div",""),w=node("bdi",word);w.lang=l;box.append(w,node("small",pos));return box}
+function show(){
+const q=field.value.trim().normalize("NFC").replace(/[ـً-ْٰ٘]/gu,"").replaceAll("ك","ک").replaceAll("ي","ی").replaceAll("ه","ہ");
+const hits=data.filter(([u,h,,,d])=>u===q&&d!=="RL"||h===q&&d!=="LR");
+document.getElementById("status").textContent=hits.length+" matching rows";
+const out=document.getElementById("results");out.replaceChildren();
+for(const [u,h,a,b,d] of hits){const row=node("article","");row.append(line(u,a,"ur"),node("span",d==="LR"?"→":d==="RL"?"←":"↔"),line(h,b,"hi"));out.append(row)}
+}
+for(const w of ["आम","آم","عام","میں","کتاب","किताब","پانی"]){const b=node("button",w);b.onclick=()=>{field.value=w;show()};document.getElementById("try").append(b)}
+field.oninput=show;show()
+</script></html>

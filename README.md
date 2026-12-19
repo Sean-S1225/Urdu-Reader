@@ -2,6 +2,8 @@
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
+**[Milestone 15 · Form examples, Urdu-in-Urdu and historical review](docs/milestone15.md)**
+
 **[Milestone 14 · Source previews, inflection tables and examples](docs/milestone14.md)** · [Competitor study](docs/competitors.md) · [New dictionary sources](docs/sources14.md) · [Reading checks](try7.html)
 
 **[Milestone 13 · Frequency dictionaries, coverage review and Platts sample](docs/milestone13.md)**
@@ -21,7 +23,8 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 |**Urdu-Terminology-5.zip**|231|Optional English and Urdu labels matched by Unicode CLDR 47 concept ID.|
 |**Urdu-Editorial-7.zip**|186|Optional AI-assisted definitions, including 168 original glosses and 20 adaptations. Speaker review pending.|
 |community/Urdu-Selected-Links-1.zip|43|Local Urdu Wiktionary pilot, including 14 former Editorial entries.|
-|community/Urdu-Phrase-Links-1.zip|2,436|Optional English verb backlinks for complete Urdu phrases.|
+|community/Urdu-Phrase-Links-2.zip|2,435|Optional English verb backlinks for complete Urdu phrases. Disable edition 1 when upgrading.|
+|community/Urdu-in-Urdu-1.zip|1,543|Optional Urdu Wiktionary explanations in Urdu.|
 |**Hindustani-Extended-Urdu-1.zip**|3,960|Optional generated Urdu search spellings for Hindi entries.|
 |**Hindustani-Extended-Hindi-1.zip**|760|Optional Hindi search spellings for Urdu entries, 561 explicit and 199 generated.|
 
@@ -45,7 +48,7 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 
 With Python 3.11, curl, unzip, Node and dependencies installed in the sibling Yomitan checkout below, run `python3 hindi.py` for Hindi or run `python3 reader5.py`, `python3 extract_english.py`, `python3 reader6.py` and `python3 check6.py` in order for Urdu. Reader 6 uses the Reader 5 baseline metadata and requires the pinned English translation subset. No AI service is needed. A changed upstream snapshot causes a hash error and needs an explicit source review. Keep the pinned local files under `raw/`.
 
-For the new editions, build both baselines, then follow [the M14 build order](docs/milestone14.md#reproduce).
+For the new editions, build both baselines, then follow [the M14 build order](docs/milestone14.md#reproduce) and [M15 steps](docs/milestone15.md#reproduce).
 
 ## Reproduce
 

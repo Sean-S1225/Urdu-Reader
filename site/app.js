@@ -86,6 +86,7 @@ let entries,
     tables: true,
     frequency: true,
     Extended: false,
+    Selected: true,
     Editorial: false,
     Terminology: true,
     examples: true,
@@ -220,6 +221,12 @@ function sample(e, x) {
   );
 }
 function credit(e, s) {
+  if (e.k === "Selected")
+    return (
+      '<div class="meta">English entry lists this spelling · AI-assisted selection · ' +
+      url(s.u, "Urdu Wiktionary · " + s.i) +
+      "</div>"
+    );
   let title =
     e.k === "Terminology"
       ? "Unicode CLDR 47 · " + s.i
@@ -249,6 +256,7 @@ function entry(e) {
       Reader: "Urdu Reader",
       Hindi: "Hindi Reader",
       Terminology: "Urdu Terminology",
+      Selected: "Selected Urdu Wiktionary links",
       Editorial: "Urdu Editorial",
     }[e.k] || "Hindustani Extended";
   return (
@@ -513,7 +521,7 @@ function panel() {
     url("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0") +
     ". Form labels are drawn from dictionary tables and links. Generated spellings are unverified cross-script matches.</p>" +
     (db.profile === "local"
-      ? "<p>Additional Wiktionary extracts are experimental. Each links to its source article or revision. Credits and share-alike terms above apply subject to source exceptions. Platts scans are separate historical research drafts. Editorial definitions and gloss adaptations were written with AI assistance and await speaker review. This preview also includes project form links. Tatoeba pairs credit each contributor and link to both sentences. They are text matches without verified sense alignment. " +
+      ? "<p>Additional Wiktionary extracts are experimental. Selected Links reverses explicit labels in English entries on Urdu Wiktionary. AI assisted with selection and project form links. No meanings were generated for that collection. Each links to its source article or revision. Credits and share-alike terms above apply subject to source exceptions. Platts scans are separate historical research drafts. Editorial definitions and gloss adaptations were written with AI assistance and await speaker review. This preview also includes project form links. Tatoeba pairs credit each contributor and link to both sentences. They are text matches without verified sense alignment. " +
         url("https://creativecommons.org/licenses/by/2.0/fr/", "CC BY 2.0 FR") +
         "</p>"
       : "") +

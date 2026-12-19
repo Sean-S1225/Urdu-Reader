@@ -93,8 +93,16 @@ const fs = require("node:fs");
       await p.locator("#sources").click();
       await p.locator('[data-set="translations"]').check();
       await p.locator("#close").click();
-      await search("मुलाकात", "Similar spellings");
-      await out.locator('[data-word="मुलाक़ात"]').click();
+      if (profile === "Lafz") {
+        await search("دستیاب", "available");
+        await expect(out).toContainText("AI-assisted selection");
+        await expect(out).not.toContainText("AI-assisted original");
+        await search("خوشبوئیں", "خوشبو");
+        await search("मुलाकात", "without nukta");
+      } else {
+        await search("मुलाकात", "Similar spellings");
+        await out.locator('[data-word="मुलाक़ात"]').click();
+      }
       await expect(out).toContainText("Hindi Reader");
       await search("kitAAb", "No English matches");
       await search("كتاب", "Urdu Reader");

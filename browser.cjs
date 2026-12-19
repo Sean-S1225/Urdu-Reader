@@ -6,6 +6,7 @@ const english = process.argv.includes("--en");
 const tables = english || process.argv.includes("--supplement");
 const companions = process.argv.includes("--companions");
 const extended = process.argv.includes("--extended");
+const nextReaders = process.argv.includes("--next");
 const hindi = process.argv.includes("--hi");
 const model = english ? "English" : hindi ? "Hindi" : "Urdu";
 const language = english ? "en" : hindi ? "hi" : "ur";
@@ -175,6 +176,17 @@ const ext = path.resolve(
         "artifacts/frequency/" + model + "-Wikipedia-Frequency-1.zip",
         "artifacts/community/" + model + "-News-Frequency-1.zip",
       );
+    if (nextReaders) {
+      if (hindi) archives.splice(0, 1, "artifacts/Hindi-Reader-2.zip");
+      else if (v6 && edition === "Reader")
+        archives.splice(
+          0,
+          1,
+          "artifacts/Urdu-Reader-7.zip",
+          "artifacts/community/Urdu-Selected-Links-1.zip",
+        );
+      else throw new Error("Combine --next with --hi or --v6=Reader");
+    }
     for (const [i, archive] of archives.entries()) {
       await settings
         .locator("#dictionary-import-file-input")
@@ -436,6 +448,31 @@ const ext = path.resolve(
                 ],
               ]),
       );
+    if (nextReaders) {
+      const additional = hindi
+        ? [
+            ["मुलाकात", "मुलाक़ात"],
+            ["गिरफ्तार", "गिरफ़्तार"],
+          ]
+        : [
+            ["خوشبوئیں", "خوشبو"],
+            ["کیجیے", "کرنا"],
+            ["دستیاب", "دستیاب", null, "available"],
+            ["ردعمل", "ردعمل", null, "reaction"],
+            ["صورتحال", "صورت حال"],
+          ];
+      await page.evaluate(
+        (words) => {
+          for (const w of words) {
+            const el = document.createElement("b");
+            el.textContent = w;
+            document.body.append(el, document.createElement("br"));
+          }
+        },
+        additional.map((r) => r[0]),
+      );
+      checks.push(...additional);
+    }
     for (const [word, lemma, sentence, gloss, provenance] of checks) {
       const loc = page
         .locator("b")

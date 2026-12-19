@@ -9,12 +9,12 @@ class Paradigms(unittest.TestCase):
     def setUpClass(cls):
         cls.raw = {}
         for l in ("ur", "hi"):
-            for r in map(
-                json.loads,
-                source("kaikki" if l == "ur" else "hindi", l + ".jsonl").open(),
-            ):
-                if r["word"] in ("پڑھنا", "کتاب", "کرنا", "किताब", "पढ़ना", "करना"):
-                    cls.raw[r["word"]] = r
+            with source(
+                "kaikki" if l == "ur" else "hindi", l + ".jsonl"
+            ).open() as source_file:
+                for r in map(json.loads, source_file):
+                    if r["word"] in ("پڑھنا", "کتاب", "کرنا", "किताब", "पढ़ना", "करना"):
+                        cls.raw[r["word"]] = r
 
     def test_nouns(self):
         for l, w, direct, oblique in [

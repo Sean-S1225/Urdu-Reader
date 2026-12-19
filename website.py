@@ -9,6 +9,7 @@ from distribution import verify
 from previews import previews
 from companions import REPORT, STANDARD, OUT, LANG
 import paradigms
+from reader14 import apply_local
 from functools import lru_cache
 
 
@@ -124,6 +125,8 @@ def payload(profile):
                     i=r["source_id"],
                 )
             )
+    if profile == "local":
+        apply_local(entries)
     print("Paradigms", paradigms.attach(entries, tables_by_id()))
     for eid, e in entries.items():
         e["c"] = sorted(counterparts[e["l"], eid if e["l"] == "hi" else e["w"]])

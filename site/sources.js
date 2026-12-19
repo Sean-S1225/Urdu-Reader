@@ -5,6 +5,7 @@ const shelf = {
   tables: ["English Wiktionary tables"],
   Terminology: ["Unicode terminology", "ur"],
   Extended: ["Hindustani Extended · generated spellings"],
+  Selected: ["Selected Urdu Wiktionary links", "ur"],
   Editorial: ["Urdu Editorial · AI-assisted definitions", "ur"],
   englishUr: ["English entries · Urdu Wiktionary", "ur", "ur"],
   englishHi: ["English entries · Hindi Wiktionary", "hi", "hi"],
@@ -22,7 +23,7 @@ const supplement = new Map();
 let reveals = [];
 function prepareShelf() {
   const available = Object.keys(shelf).filter((k) =>
-    k === "Editorial"
+    k === "Editorial" || k === "Selected"
       ? db.profile === "local"
       : (!shelf[k][2] && k !== "platts") || Object.hasOwn(db.extra, k),
   );

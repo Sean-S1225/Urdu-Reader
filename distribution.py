@@ -27,7 +27,7 @@ EDITORIAL = {"lexicon/current.tsv", "lexicon/modern.tsv", "lexicon/supplement.ts
 def allow(pack, profile):
     if profile not in ("web", "community", "local"):
         raise ValueError(profile)
-    if pack == "Editorial" and profile == "local":
+    if pack in ("Editorial", "Selected") and profile == "local":
         return
     deps = PACKS[pack]
     if profile == "web" and not deps <= WEB.keys():

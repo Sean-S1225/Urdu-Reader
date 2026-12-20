@@ -416,9 +416,12 @@ function readerResults(a = find(query), withAside = true) {
 function more(n) {
   return n > limit ? '<button class="more">Show more ↓</button>' : "";
 }
+/*PAGES*/
 /*READING*/
 /*SENTENCES*/
 function render() {
+  document.body.classList.toggle("home", mode === "home");
+  sharePage();
   sg.hidden = true;
   for (const id of ["word", "sent", "saved"])
     $(id).classList.toggle("active", mode === id);
@@ -428,31 +431,34 @@ function render() {
       : "Search English, Urdu or Hindi…";
   document.title = (query ? query + " · " : "") + "Lafz";
   out.innerHTML =
-    mode === "sent"
-      ? sentences()
-      : mode === "saved"
-        ? '<div class="card"><h2>Saved words</h2>' +
-          (saved.length
-            ? saved
-                .map((w) =>
-                  jump(w, /[\u0900-\u097f]/u.test(w) ? "hi" : "ur", "Open"),
-                )
-                .join("")
-            : "Save words with the bookmark beside each entry.") +
-          "</div>"
-        : dictionary();
+    mode === "home"
+      ? home()
+      : mode === "sent"
+        ? sentences()
+        : mode === "saved"
+          ? '<div class="card"><h2>Saved words</h2>' +
+            (saved.length
+              ? saved
+                  .map((w) =>
+                    jump(w, /[\u0900-\u097f]/u.test(w) ? "hi" : "ur", "Open"),
+                  )
+                  .join("")
+              : "Save words with the bookmark beside each entry.") +
+            "</div>"
+          : dictionary();
   readingLinks();
   if (mode === "sent") restoreCell();
 }
 function route() {
-  let [view, ...parts] = location.hash.slice(1).split("/");
-  mode = ["word", "saved", "sent"].includes(view) ? view : "word";
+  let [view, part] = currentPage();
+  mode = ["home", "word", "saved", "sent"].includes(view) ? view : "word";
   try {
-    query = decodeURIComponent(parts.join("/"));
+    query = decodeURIComponent(part);
   } catch {
     query = "";
   }
   if (!query && mode === "word") query = lang.value === "hi" ? "ख़याल" : "خیال";
+  if (mode === "home") lang.value = "";
   q.value = query;
   limit = 25;
   render();
@@ -460,9 +466,13 @@ function route() {
   if (mode !== "sent") restoreCell();
 }
 function go(view, t = "") {
-  const hash = "#" + view + "/" + encodeURIComponent(t);
-  if (location.hash === hash) route();
-  else location.hash = hash;
+  const target = destination(view, t);
+  if (online) {
+    if (location.pathname + location.search !== target || location.hash)
+      history.pushState(null, "", target);
+    route();
+  } else if (location.hash === target) route();
+  else location.hash = target;
 }
 function remember() {
   try {
@@ -479,7 +489,7 @@ function panel() {
   if (db.profile === "local")
     Object.assign(choices, {
       parallel: "Tatoeba · direct sentence pairs",
-      ...(db.wiki.length
+      ...(db.wiki.length || packs?.wiki
         ? { wiki: "Wikipedia · original sentences without translations" }
         : {}),
     });
@@ -537,7 +547,7 @@ function panel() {
       : "") +
     "<details><summary>Unicode CLDR 47 notice</summary><pre>" +
     esc(db.notice) +
-    "</pre></details><p>Offline preview · bookmarks and preferences stay in this browser when storage is available.</p>";
+    "</pre></details><p>Preview · bookmarks and preferences stay in this browser when storage is available.</p>";
   if (!$("panel").open) $("panel").showModal();
 }
 function suggest() {
@@ -548,16 +558,21 @@ function suggest() {
         ? englishSuggestions(q.value)
         : unique(find(q.value, true)).slice(0, 5).map(result).join("")
       : "";
+  // An implicit form submission must never click the first suggestion.
+  for (const option of sg.querySelectorAll("button")) option.type = "button";
   sg.hidden = !sg.innerHTML;
 }
 async function start() {
-  const bytes = Uint8Array.from(atob($("data").textContent.trim()), (c) =>
-    c.charCodeAt(0),
-  );
-  $("data").remove();
-  db = await new Response(
-    new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
-  ).json();
+  if (online) db = await loadPack("core");
+  else {
+    const bytes = Uint8Array.from(atob($("data").textContent.trim()), (c) =>
+      c.charCodeAt(0),
+    );
+    $("data").remove();
+    db = await new Response(
+      new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
+    ).json();
+  }
   entries = db.entries;
   index();
   englishIndex();
@@ -568,6 +583,8 @@ async function start() {
       Object.assign(settings, prior.settings);
     }
   } catch {}
+  for (const k of ["wiki", "parallel"])
+    if (settings[k] && !(await examplesReady(k))) settings[k] = false;
   prepareShelf();
   const compact = matchMedia("(max-width: 780px)");
   function resize() {
@@ -596,6 +613,7 @@ async function start() {
   out.onchange = (ev) => {
     if (ev.target.id === "match-mode") {
       matchMode = ev.target.value;
+      history.replaceState(null, "", destination("sent", query));
       limit = 25;
       render();
     }
@@ -617,7 +635,23 @@ async function start() {
       sg.children[selection].scrollIntoView({ block: "nearest" });
     }
   };
-  document.addEventListener("click", (ev) => {
+  document.addEventListener("click", async (ev) => {
+    const a = ev.target.closest("a");
+    if (
+      online &&
+      a &&
+      !ev.ctrlKey &&
+      !ev.metaKey &&
+      !ev.shiftKey &&
+      !ev.altKey &&
+      a.origin === location.origin &&
+      a.target !== "_blank"
+    ) {
+      ev.preventDefault();
+      history.pushState(null, "", a.hash === "#home" ? "/" : a.href);
+      route();
+      return;
+    }
     const b = ev.target.closest("button");
     if (!ev.target.closest(".field")) sg.hidden = true;
     if (!b) return;
@@ -625,6 +659,7 @@ async function start() {
       const at = [...out.querySelectorAll(".paradigm")].indexOf(
         b.closest(".paradigm"),
       );
+      if (!(await examplesReady("wiki"))) return;
       settings.wiki = true;
       remember();
       render();
@@ -662,15 +697,24 @@ async function start() {
       render();
     }
   });
-  $("inside").onchange = (ev) => {
+  $("inside").onchange = async (ev) => {
     if (ev.target.dataset.visibility) return changeShelf(ev.target);
     if (ev.target.dataset.set) {
-      settings[ev.target.dataset.set] = ev.target.checked;
+      const el = ev.target;
+      if (["wiki", "parallel"].includes(el.dataset.set) && el.checked) {
+        el.disabled = true;
+        el.checked = await examplesReady(el.dataset.set);
+        el.disabled = false;
+      }
+      settings[el.dataset.set] = el.checked;
       remember();
       render();
     }
   };
-  window.onhashchange = route;
+  if (online) {
+    window.onpopstate = route;
+    for (const a of document.querySelectorAll('a[href="#home"]')) a.href = "/";
+  } else window.onhashchange = route;
   route();
 }
 start().catch((error) => {

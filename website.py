@@ -171,34 +171,51 @@ def payload(profile):
     )
 
 
-def build(profile):
-    data = json.dumps(
-        payload(profile), separators=(",", ":"), ensure_ascii=False
-    ).encode()
+def build(profile, shell_only=False):
+    path = OUT / ("Lafz.html" if profile == "local" else "Lafz-web-preview.html")
+    if shell_only:
+        encoded = path.read_text().split('id="data">', 1)[1].split("</script>", 1)[0]
+    else:
+        data = json.dumps(
+            payload(profile), separators=(",", ":"), ensure_ascii=False
+        ).encode()
+        encoded = base64.b64encode(
+            gzip.compress(data, compresslevel=4, mtime=0)
+        ).decode()
     doc = (
         Path("site/index.html")
         .read_text()
-        .replace("/*CSS*/", Path("site/style.css").read_text())
+        .replace("<!--GARDEN-->", Path("site/garden.svg").read_text())
+        .replace(
+            "/*CSS*/",
+            Path("site/style.css").read_text() + Path("site/pages.css").read_text(),
+        )
         .replace(
             "/*JS*/",
             Path("site/app.js")
             .read_text()
+            .replace("/*PAGES*/", Path("site/pages.js").read_text())
             .replace("/*READING*/", Path("site/reading.js").read_text())
             .replace("/*PARADIGMS*/", Path("site/paradigms.js").read_text())
             .replace("/*SOURCES*/", Path("site/sources.js").read_text())
             .replace("/*ENGLISH*/", Path("site/english.js").read_text())
             .replace("/*SENTENCES*/", Path("site/sentences.js").read_text()),
         )
-        .replace(
-            "DATA_HERE",
-            base64.b64encode(gzip.compress(data, compresslevel=4, mtime=0)).decode(),
-        )
+        .replace("DATA_HERE", encoded)
     )
-    path = OUT / ("Lafz.html" if profile == "local" else "Lafz-web-preview.html")
     path.write_text(doc)
     print(path, len(doc))
 
 
 if __name__ == "__main__":
+    import argparse
+
+    cli = argparse.ArgumentParser()
+    cli.add_argument(
+        "--shell-only",
+        action="store_true",
+        help="Reuse existing offline payloads when editing only the UI",
+    )
+    args = cli.parse_args()
     for profile in ("web", "local"):
-        build(profile)
+        build(profile, args.shell_only)

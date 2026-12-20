@@ -155,7 +155,8 @@ function extraCard(k, items, native) {
             ) +
             '</p><img loading="lazy" alt="Scan of entry ' +
             esc(id) +
-            '" src="data:image/png;base64,' +
+            '" src="' +
+            (online ? "/data/" : "data:image/png;base64,") +
             img +
             '"><p>' +
             (h || excerpt

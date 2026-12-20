@@ -33,7 +33,7 @@ function paradigm(e) {
     '<p class="note">Selected rows from ' +
     (credit ? url(credit.u, "English Wiktionary") : "English Wiktionary") +
     " via Kaikki. Forms are normalized for search. Example counts use enabled sources and match the spelling. The sense or grammatical role can differ.</p>" +
-    (db.wiki.length && !settings.wiki
+    ((db.wiki.length || packs?.wiki) && !settings.wiki
       ? '<button class="wiki-toggle" data-wiki>Include Wikipedia examples</button>'
       : "") +
     e.grid

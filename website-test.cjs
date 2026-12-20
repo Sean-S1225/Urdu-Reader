@@ -16,7 +16,9 @@ const fs = require("node:fs");
       const errors = [];
       p.on("pageerror", (err) => errors.push(err.message));
       p.setDefaultTimeout(10000);
-      await p.goto(pathToFileURL("artifacts/" + profile + ".html").href);
+      await p.goto(
+        pathToFileURL("artifacts/" + profile + ".html").href + "#word/خیال",
+      );
       const out = p.locator("#out"),
         q = p.locator("#q");
       const search = async (w, match) => {

@@ -2,6 +2,8 @@
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
+**[Lafz reading improvements, Urdu packs and searchable Platts](docs/milestone17.md)** · [Mobile prototype and source review](docs/beta17.md)
+
 **[Milestone 16 · Lafz website, screenshot feedback, concept audit and OCR benchmark](docs/milestone16.md)**
 
 On the project Mac, open **Lafz Dev.command** for the development browser. Use **Feedback** to save a report locally or request a separate read-only Codex review. Offline exports still work without the launcher.
@@ -25,10 +27,10 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 |**Hindi-Reader-2.zip**|21,550|Devanagari entries from English Wiktionary, with sense-specific Urdu spellings where documented.|
 |**Urdu-Reader-7.zip**|12,153|English Wiktionary glosses, explicit Urdu mappings and selected translations with English sense captions.|
 |**Urdu-Terminology-5.zip**|231|Optional English and Urdu labels matched by Unicode CLDR 47 concept ID.|
-|**Urdu-Editorial-7.zip**|186|Optional AI-assisted definitions, including 168 original glosses and 20 adaptations. Speaker review pending.|
-|community/Urdu-Selected-Links-1.zip|43|Local Urdu Wiktionary pilot, including 14 former Editorial entries.|
+|**Urdu-Editorial-8.zip**|171|Optional AI-assisted definitions, including 153 original glosses and 20 adaptations. Speaker review pending.|
+|community/Urdu-Selected-Links-2.zip|110|Local Urdu Wiktionary pilot, including 15 more former Editorial entries.|
 |community/Urdu-Phrase-Links-2.zip|2,435|Optional English verb backlinks for complete Urdu phrases. Disable edition 1 when upgrading.|
-|community/Urdu-in-Urdu-1.zip|1,543|Optional Urdu Wiktionary explanations in Urdu.|
+|community/Urdu-in-Urdu-2.zip|2,865|Optional Urdu Wiktionary explanations in Urdu.|
 |**Hindustani-Extended-Urdu-1.zip**|3,960|Optional generated Urdu search spellings for Hindi entries.|
 |**Hindustani-Extended-Hindi-1.zip**|760|Optional Hindi search spellings for Urdu entries, 561 explicit and 199 generated.|
 
@@ -36,7 +38,7 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 
 [Hindi installation and source review](docs/hindi.md) · [Hindi test page](hindi.html)
 
-**For an Urdu setup without project AI-authored definitions**, install Reader and optionally Terminology. Leave Editorial and all previous Reader editions disabled. Disable Editorial 5 when upgrading. The new dictionaries can be enabled independently. They overlap on some words, so the three Urdu packs before Extended together cover 12,549 distinct headwords plus an explicit spelling link for وزیر اعلیٰ.
+**For an Urdu setup without project AI-authored definitions**, install Reader and optionally Terminology. Leave Editorial and all previous Reader editions disabled. Disable earlier versions of Editorial, Selected Links and Urdu-in-Urdu when upgrading. The new dictionaries can be enabled independently. They overlap on some words, so the three Urdu packs before Extended together cover 12,549 distinct headwords plus an explicit spelling link for وزیر اعلیٰ.
 
 [Browser checks](try6.html) · [Provenance and evaluation](docs/reader5.md) · [Source manifest](SOURCES.toml) · [Dictionary audit](docs/audit.md) · [Reader 4 baseline](https://github.com/Sean-S1225/Urdu-Reader/tree/8f0c5a8)
 
@@ -52,7 +54,15 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 
 With Python 3.11, curl, unzip, Node and dependencies installed in the sibling Yomitan checkout below, run `python3 hindi.py` for Hindi or run `python3 reader5.py`, `python3 extract_english.py`, `python3 reader6.py` and `python3 check6.py` in order for Urdu. Reader 6 uses the Reader 5 baseline metadata and requires the pinned English translation subset. No AI service is needed. A changed upstream snapshot causes a hash error and needs an explicit source review. Keep the pinned local files under `raw/`.
 
-For the new editions, build both baselines, then follow [the M14 build order](docs/milestone14.md#reproduce) and [M15 steps](docs/milestone15.md#reproduce).
+For the new editions, build both baselines. Before building the website, install the pinned local fonts.
+
+```sh
+mkdir -p artifacts/fonts17
+cp site/fonts/package*.json artifacts/fonts17/
+npm ci --prefix artifacts/fonts17 --ignore-scripts --no-audit --no-fund
+```
+
+Follow [the M14 build order](docs/milestone14.md#reproduce) and [M15 steps](docs/milestone15.md#reproduce). Continue with [M16](docs/milestone16.md) and [the latest build](docs/milestone17.md#reproduce).
 
 ## Reproduce
 

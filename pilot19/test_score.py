@@ -19,7 +19,7 @@ class Evaluation(unittest.TestCase):
             [counts[x] for x in ("start", "miss", "extra", "whole", "hi_n")],
             [1, 1, 1, 1, 0],
         )
-        self.assertEqual(counts["edits"], 12)
+        self.assertEqual(counts["edits"], 2 * len(a[0][5]))
 
     def test_abstain(self):
         a = sample(0)

@@ -36,6 +36,9 @@ def previews():
             extra = Path("reports/m15/monolingual.json")
             if extra.exists():
                 rows.extend(json.loads(extra.read_text()))
+            next_mono = Path("reports/m17/mono18.json")
+            if next_mono.exists():
+                rows.extend(json.loads(next_mono.read_text()))
         if key == "sagar":
             frequent = {w for w, _, d, r in wikirows("hi") if d >= 5 and r <= 100000}
             rows = [r for r in rows if r[0] in frequent]

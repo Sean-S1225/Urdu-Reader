@@ -32,9 +32,17 @@ def validate():
         assert expected == db[name]
     assert applied == {"hold": 18, "context": 42, "plausible": 32}, applied
     arc = Path("artifacts/community")
-    assert [(r[0], r[5][0]) for r in rows(arc / "Urdu-in-Urdu-1.zip")] == [
-        (w, g) for w, g, *_ in db["monoUr"]
-    ]
+    assert [
+        (r[0], r[5][0])
+        for r in rows(
+            arc
+            / (
+                "Urdu-in-Urdu-2.zip"
+                if len(db["monoUr"]) > 1762
+                else "Urdu-in-Urdu-1.zip"
+            )
+        )
+    ] == [(w, g) for w, g, *_ in db["monoUr"]]
     assert [(r[0], r[5][0]) for r in rows(arc / "Urdu-Phrase-Links-2.zip")] == [
         (w, en) for en, w, *_ in db["englishPhrases"]
     ]

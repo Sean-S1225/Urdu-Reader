@@ -27,12 +27,13 @@ def check():
     del public
     db = payload("Lafz.html")
     m15 = bool(db.get("wiki"))
+    m18 = len(db["extra"]["monoUr"]) > 1762
     actual = {k: len(v) for k, v in db["extra"].items()}
     assert actual == dict(
         englishUr=52996 if m15 else 53009,
         englishPhrases=4944 if m15 else 4949,
         englishHi=722,
-        monoUr=1762 if m15 else 922,
+        monoUr=3669 if m18 else 1762 if m15 else 922,
         monoHi=1346,
         sagar=16721,
         ar=68,
@@ -56,18 +57,24 @@ def check():
         assert base64.b64decode(row[6]).startswith(b"\x89PNG")
     sel = selected()
     assert len(sel) == 43
+    sel = {k: [v] for k, v in sel.items()}
+    if m18:
+        import reader18
+
+        sel.update(reader18.additions())
+        assert len(sel) == 110
     assert {e["w"] for e in db["entries"] if e["k"] == "Selected"} == set(sel)
     editorial = [e for e in db["entries"] if e["k"] == "Editorial"]
     assert not set(sel) & {e["w"] for e in editorial}
     print(
         "Editorial", len(editorial), Counter(s["m"] for e in editorial for s in e["s"])
     )
-    assert sum(len(e["s"]) for e in editorial) == 188
+    assert sum(len(e["s"]) for e in editorial) == (173 if m18 else 188)
     for e in db["entries"]:
         if e["k"] == "Selected":
-            (s,) = e["s"]
-            en, pos, url = sel[e["w"]]
-            assert s["u"] == url and s["g"] == en
+            assert [(s["g"], s["u"]) for s in e["s"]] == [
+                (en, url) for en, pos, url in sel[e["w"]]
+            ]
     for l, p in [("ur", "Urdu-Reader-7.zip"), ("hi", "Hindi-Reader-2.zip")]:
         h, f, t = inventory(l)
         allkeys = {norm(l, r[0]) for r in rows(OUT / p)}

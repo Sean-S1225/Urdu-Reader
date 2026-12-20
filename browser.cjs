@@ -176,6 +176,7 @@ const ext = path.resolve(
         "artifacts/frequency/" + model + "-Wikipedia-Frequency-1.zip",
         "artifacts/community/" + model + "-News-Frequency-1.zip",
       );
+    const m18 = process.argv.includes("--m18");
     if (nextReaders) {
       if (hindi) archives.splice(0, 1, "artifacts/Hindi-Reader-2.zip");
       else if (v6 && edition === "Reader")
@@ -183,15 +184,21 @@ const ext = path.resolve(
           0,
           1,
           "artifacts/Urdu-Reader-7.zip",
-          "artifacts/community/Urdu-Selected-Links-1.zip",
+          m18
+            ? "artifacts/community/Urdu-Selected-Links-2.zip"
+            : "artifacts/community/Urdu-Selected-Links-1.zip",
           "artifacts/community/Urdu-Phrase-Links-" +
-            (process.argv.includes("--m15") ? "2" : "1") +
+            (m18 || process.argv.includes("--m15") ? "2" : "1") +
             ".zip",
         );
       else throw new Error("Combine --next with --hi or --v6=Reader");
     }
-    if (process.argv.includes("--m15") && !hindi)
-      archives.push("artifacts/community/Urdu-in-Urdu-1.zip");
+    if ((m18 || process.argv.includes("--m15")) && !hindi)
+      archives.push(
+        m18
+          ? "artifacts/community/Urdu-in-Urdu-2.zip"
+          : "artifacts/community/Urdu-in-Urdu-1.zip",
+      );
     for (const [i, archive] of archives.entries()) {
       await settings
         .locator("#dictionary-import-file-input")
@@ -467,8 +474,14 @@ const ext = path.resolve(
             ["صورتحال", "صورت حال"],
             ["وعدہ", "وعدہ کرنا"],
           ];
-      if (process.argv.includes("--m15") && !hindi)
+      if ((m18 || process.argv.includes("--m15")) && !hindi)
         additional.push(["آنکنا", "آنکنا"]);
+      if (m18 && !hindi)
+        additional.push(
+          ["عدالتی", "عدالتی", null, "judicial"],
+          ["سنجیدگی", "سنجیدگی", null, "seriousness"],
+          ["حکایت", "حکایت", null, "کہانی"],
+        );
       await page.evaluate(
         (words) => {
           for (const w of words) {

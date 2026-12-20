@@ -16,10 +16,19 @@ function serve(profile, port) {
   );
   const server = http.createServer((req, res) => {
     const url = req.url.split("?")[0];
+    const historical =
+      profile === "local" &&
+      (/^\/platts-scans\/[12]-[1-9][0-9]{0,2}\.png$/.test(url) ||
+        ["/Platts-finder.html", "/community/Platts-review-17.html"].includes(
+          url,
+        ));
+    const scanPath = historical ? path.join(root, "artifacts", url) : null;
     if (
       req.headers.host !== "127.0.0.1:" + server.address().port ||
       req.method !== "GET" ||
-      (!files.has(url) &&
+      (historical && !fs.existsSync(scanPath)) ||
+      (!historical &&
+        !files.has(url) &&
         !/^\/(?:saved|(?:word|sentences)(?:\/[^/]*)?)?$/.test(url))
     ) {
       res.writeHead(404);
@@ -27,24 +36,29 @@ function serve(profile, port) {
       return;
     }
     const data = files.has(url),
-      png = data && url.endsWith(".png");
+      png = (data || historical) && url.endsWith(".png"),
+      font = data && url.endsWith(".woff2");
     res.writeHead(200, {
-      "Content-Type": png
-        ? "image/png"
-        : data
-          ? "application/json"
-          : "text/html; charset=utf-8",
+      "Content-Type": font
+        ? "font/woff2"
+        : png
+          ? "image/png"
+          : data
+            ? "application/json"
+            : "text/html; charset=utf-8",
       "Content-Security-Policy": "frame-ancestors 'none'",
       "Cross-Origin-Resource-Policy": "same-origin",
       "X-Content-Type-Options": "nosniff",
       ...(data
         ? {
-            ...(!png ? { "Content-Encoding": "gzip" } : {}),
+            ...(!png && !font ? { "Content-Encoding": "gzip" } : {}),
             "Cache-Control": "private,max-age=31536000,immutable",
           }
         : { "Cache-Control": "no-store" }),
     });
-    fs.createReadStream(files.get(url) || path.join(dir, "index.html"))
+    fs.createReadStream(
+      scanPath || files.get(url) || path.join(dir, "index.html"),
+    )
       .on("error", () => res.destroy())
       .pipe(res);
   });

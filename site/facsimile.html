@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src 'self' file:;base-uri 'none';form-action 'none'"
+  />
+  <meta name="referrer" content="no-referrer" />
+  <title>Platts · Scan finder | Lafz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #faf8f1;
+      color: #153f3c;
+      font: 15px/1.5 system-ui;
+    }
+    header {
+      background: #103d39;
+      color: #fff7e7;
+      padding: 15px 3%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+    h1 {
+      font: 26px Georgia;
+      margin: 0;
+    }
+    header a {
+      color: #f6ce86;
+    }
+    header span {
+      color: #f6ce86;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 29%) 1fr;
+      height: calc(100dvh - 65px);
+    }
+    aside {
+      padding: 20px;
+      overflow: auto;
+    }
+    input,
+    button,
+    select {
+      font: inherit;
+      max-width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #b6c6bb;
+      color: inherit;
+      background: white;
+      border-radius: 8px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button:hover,
+    button.active {
+      background: #f7e5bf;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #q {
+      width: 100%;
+      min-width: 0;
+      font-size: 18px;
+    }
+    form,
+    nav,
+    .line {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    form button {
+      color: white;
+      background: #154740;
+    }
+    form button:hover {
+      background: #216960;
+    }
+    small {
+      color: #596663;
+      font: 13px/1.5 system-ui;
+    }
+    p {
+      margin: 10px 0;
+    }
+    label {
+      display: block;
+      margin: 12px 0;
+    }
+    #count {
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    #results button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+      padding: 10px 14px;
+    }
+    #results bdi {
+      display: block;
+      font: 17px/1.55 Georgia;
+      margin-top: 4px;
+    }
+    #results bdi:dir(rtl) {
+      font: 22px/2 serif;
+      text-align: right;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background: #e2e7dd;
+    }
+    nav {
+      padding: 10px 12px;
+      background: #f1f4ed;
+      flex-wrap: wrap;
+    }
+    #page {
+      width: 80px;
+    }
+    #back {
+      margin-left: auto;
+    }
+    #scan {
+      overflow: auto;
+      flex: 1;
+      position: relative;
+      padding: 12px;
+    }
+    figure {
+      position: relative;
+      margin: auto;
+      background: white;
+      box-shadow: 0 1px 5px #0002;
+    }
+    img {
+      display: block;
+      width: 100%;
+    }
+    #spot {
+      position: absolute;
+      background: #f9cc4560;
+      outline: 2px solid #cc521c;
+      pointer-events: none;
+    }
+    #hint {
+      padding: 6px 14px;
+      background: white;
+      overflow-wrap: anywhere;
+      max-height: 100px;
+      overflow: auto;
+    }
+    @media (max-width: 760px) {
+      header {
+        padding: 10px 15px;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+      aside {
+        max-height: 40dvh;
+        padding: 10px;
+      }
+      section {
+        height: 72dvh;
+      }
+      nav {
+        gap: 4px;
+      }
+      nav > * {
+        padding: 7px;
+      }
+      #back {
+        margin-left: 0;
+      }
+    }
+  </style>
+  <header>
+    <h1>Lafz <span> / </span> Platts <span>1884</span></h1>
+    <a
+      href="https://archive.org/details/platts-a-dictionary-of-urdu-classical-hindi-and-english-1884"
+      target="_blank"
+      rel="noopener"
+      >Original scans ↗</a
+    >
+  </header>
+  <main>
+    <aside>
+      <form id="search">
+        <input
+          type="search"
+          dir="auto"
+          placeholder="Search the scans"
+          id="q"
+          aria-label="Search the scans"
+          disabled
+        /><button>Find</button>
+      </form>
+      <label
+        ><input type="checkbox" id="partial" /> Include partial words</label
+      >
+      <small
+        >Try <button data-term="flower">flower</button> or
+        <button data-term="خطاب">خطاب</button>. Search one OCR line at a time.
+        English works best. OCR often misses words in Urdu and Hindi. Check each
+        hit on the printed page. Display copies omit isolated one-pixel
+        speckles.</small
+      >
+      <div id="count" role="status">Opening 1,304 PDF pages…</div>
+      <div id="results"></div>
+      <button id="more" hidden>More results</button>
+    </aside>
+    <section>
+      <nav>
+        <select id="vol" aria-label="Volume">
+          <option value="1">Part 1</option>
+          <option value="2">Part 2</option>
+        </select>
+        <input
+          type="number"
+          id="page"
+          aria-label="PDF page"
+          min="1"
+          value="21"
+        /><button id="jump">Go</button>
+        <button id="back" aria-label="Previous page">←</button
+        ><button id="next" aria-label="Next page">→</button>
+        <button id="minus" aria-label="Zoom out">−</button
+        ><button id="fit">Fit</button
+        ><button id="plus" aria-label="Zoom in">+</button>
+      </nav>
+      <div id="hint"></div>
+      <div id="scan">
+        <figure>
+          <img id="img" alt="Original Platts page" />
+          <div id="spot" hidden></div>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <script type="application/octet-stream" id="payload">
+    DATA_HERE
+  </script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fold = (t) =>
+      t
+        .normalize("NFC")
+        .replace(/[ـً-ْٰ٘\u200b-\u200f\ufeff]/gu, "")
+        .replaceAll("ك", "ک")
+        .replaceAll("ي", "ی")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    let hits = [],
+      pages = [],
+      drafts = [],
+      zoom = 1,
+      pos = 20,
+      limit = 0,
+      target = null;
+    function focusScan() {
+      const v = $("scan"),
+        image = $("img"),
+        spot = $("spot");
+      image.parentElement.style.width = zoom * 100 + "%";
+      spot.hidden = !target;
+      if (!target) {
+        v.scrollTo(0, 0);
+        return;
+      }
+      let [x, y, r, b] = target.box;
+      if (target.draft) {
+        const width = (2250 * image.naturalWidth) / image.naturalHeight;
+        x = (x * 1000) / width;
+        y = (y * 1000) / 2250;
+        r = x + 140;
+        b = y + 11;
+        y -= 10;
+      }
+      Object.assign(spot.style, {
+        left: x / 10 + "%",
+        top: y / 10 + "%",
+        width: (r - x) / 10 + "%",
+        height: (b - y) / 10 + "%",
+      });
+      v.scrollTo(
+        Math.max(0, spot.offsetLeft + spot.offsetWidth / 2 - v.clientWidth / 2),
+        Math.max(0, spot.offsetTop - v.clientHeight / 3),
+      );
+    }
+    function page(index, hit = null) {
+      pos = Math.max(0, Math.min(index, pages.length - 1));
+      const [vol, num] = pages[pos];
+      target = hit;
+      $("page").value = num;
+      $("page").max = vol === 1 ? 642 : 662;
+      $("vol").value = vol;
+      $("next").disabled = pos === pages.length - 1;
+      $("back").disabled = pos === 0;
+      $("hint").textContent = hit
+        ? hit.label + " · " + hit.text
+        : "Part " +
+          vol +
+          " · PDF page " +
+          num +
+          " · Page numbers include front matter.";
+      $("spot").hidden = true;
+      const image = $("img");
+      image.onload = focusScan;
+      image.onerror = () => {
+        $("hint").textContent =
+          "Scan unavailable. Check the local platts-scans folder.";
+      };
+      image.src = "platts-scans/" + vol + "-" + num + ".png";
+      if (image.complete && image.naturalWidth) focusScan();
+      history.replaceState(
+        null,
+        "",
+        "#" + new URLSearchParams({ v: vol, p: num, q: $("q").value }),
+      );
+    }
+    function append() {
+      const end = Math.min(limit + 40, hits.length);
+      for (; limit < end; limit++) {
+        const hit = hits[limit],
+          btn = document.createElement("button"),
+          small = document.createElement("small"),
+          line = document.createElement("bdi");
+        small.textContent = hit.label;
+        line.textContent = hit.text;
+        btn.append(small, line);
+        btn.onclick = () => {
+          document.querySelector(".active")?.classList.remove("active");
+          btn.classList.add("active");
+          zoom = Math.max(zoom, 1.5);
+          page(hit.index, hit);
+          if (innerWidth <= 760)
+            document.querySelector("section").scrollIntoView();
+        };
+        $("results").append(btn);
+      }
+      $("more").hidden = end === hits.length;
+    }
+    function search(jump = true) {
+      const value = fold($("q").value);
+      hits = [];
+      limit = 0;
+      $("results").replaceChildren();
+      $("more").hidden = true;
+      if (!value) {
+        $("count").textContent = "1,304 pages · 566 draft records";
+        return;
+      }
+      const contains = (t) => {
+        const hay = fold(t);
+        let start = hay.indexOf(value);
+        while (start !== -1) {
+          if (
+            $("partial").checked ||
+            (!/[\p{L}\p{M}\p{N}]/u.test(hay[start - 1] || "") &&
+              !/[\p{L}\p{M}\p{N}]/u.test(hay[start + value.length] || ""))
+          )
+            return true;
+          start = hay.indexOf(value, start + 1);
+        }
+        return false;
+      };
+      for (const [w, g, v, p, x, y] of Object.values(drafts))
+        if (contains(w) || contains(g))
+          hits.push({
+            label: "AI-assisted draft · " + v + " / " + p,
+            text: w + (g ? " · " + g : ""),
+            index: (v === 1 ? 0 : 642) + p - 1,
+            box: [x, y],
+            draft: true,
+          });
+      const draftsCount = hits.length;
+      for (const [index, [vol, num, rows]] of pages.entries()) {
+        for (const [text, ...box] of rows)
+          if (contains(text))
+            hits.push({
+              index,
+              label: "OCR · " + vol + " / " + num,
+              text,
+              box,
+            });
+      }
+      $("count").textContent =
+        draftsCount +
+        " draft hits · " +
+        (hits.length - draftsCount) +
+        " OCR lines";
+      append();
+      if (jump && hits.length) $("results").firstChild.click();
+      else if (jump) page(pos);
+    }
+    async function start() {
+      const bytes = Uint8Array.from(atob($("payload").textContent), (c) =>
+        c.charCodeAt(0),
+      );
+      $("payload").remove();
+      [pages, drafts] = await new Response(
+        new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
+      ).json();
+      const params = new URLSearchParams(location.hash.slice(1));
+      $("q").disabled = false;
+      $("q").value = params.get("q") || "";
+      $("search").onsubmit = (e) => {
+        e.preventDefault();
+        search();
+      };
+      $("more").onclick = append;
+      $("partial").onchange = () => search();
+      for (const b of document.querySelectorAll("[data-term]"))
+        b.onclick = () => {
+          $("q").value = b.dataset.term;
+          search();
+        };
+      $("jump").onclick = () =>
+        page(
+          ($("vol").value === "2" ? 642 : 0) +
+            Math.min(
+              $("vol").value === "2" ? 662 : 642,
+              Math.max(1, Math.round(Number($("page").value) || 1)),
+            ) -
+            1,
+        );
+      $("page").onkeydown = (e) => {
+        if (e.key === "Enter") $("jump").click();
+      };
+      $("back").onclick = () => page(pos - 1);
+      $("next").onclick = () => page(pos + 1);
+      for (const [id, n] of [
+        ["plus", 0.5],
+        ["minus", -0.5],
+        ["fit", 0],
+      ])
+        $(id).onclick = () => {
+          zoom = n ? Math.max(1, Math.min(5, zoom + n)) : 1;
+          focusScan();
+        };
+      $("vol").onchange = () => {
+        $("page").max = $("vol").value === "2" ? 662 : 642;
+      };
+      page(
+        (params.get("v") === "2" ? 642 : 0) +
+          Math.floor(Number(params.get("p")) || 21) -
+          1,
+      );
+      search(!params.has("p"));
+    }
+    start().catch((e) => {
+      $("count").textContent = "Could not open the local text index.";
+      console.error(e);
+    });
+  </script>
+</html>

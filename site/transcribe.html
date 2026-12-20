@@ -85,6 +85,16 @@
     p {
       overflow-wrap: anywhere;
     }
+    .zoom {
+      overflow: auto;
+    }
+    #crop.large {
+      width: 150%;
+      max-width: none;
+    }
+    #ocr {
+      white-space: pre-wrap;
+    }
   </style>
   <main>
     <small>Lafz · Historical review</small>
@@ -101,10 +111,14 @@
       <button id="prev">← Previous</button><span id="count"></span
       ><button id="next">Next →</button>
     </nav>
+    <nav>
+      <button id="skip">Next unread</button
+      ><button id="enlarge">Enlarge crop</button
+      ><a id="fullPage" target="_blank" rel="noopener">Full page ↗</a>
+    </nav>
     <article>
-      <img id="crop" alt="Historical dictionary scan" /><small
-        id="source"
-      ></small>
+      <div class="zoom"><img id="crop" alt="Historical dictionary scan" /></div>
+      <small id="source"></small>
       <label
         >Headword<input id="word" lang="ur" dir="rtl" autocomplete="off"
       /></label>
@@ -170,6 +184,7 @@
     }
     function show() {
       const [, , , part, page, id, image] = data[pos];
+      $("fullPage").href = "../Platts-finder.html#v=" + part + "&p=" + page;
       $("crop").src = "data:image/png;base64," + image;
       $("count").textContent = pos + 1 + " of " + data.length;
       $("source").textContent =
@@ -194,6 +209,21 @@
           ["Uncertain", "Needs full page"].includes($("status").value)
         );
       };
+    $("skip").onclick = () => {
+      for (let j = 1; j <= data.length; j++) {
+        const i = (pos + j) % data.length;
+        if (!notes[data[i][5]]?.seen) {
+          pos = i;
+          show();
+          return;
+        }
+      }
+      $("storage").textContent = "All drafts compared";
+    };
+    $("enlarge").onclick = () => {
+      const large = $("crop").classList.toggle("large");
+      $("enlarge").textContent = large ? "Fit crop" : "Enlarge crop";
+    };
     $("prev").onclick = () => {
       pos--;
       show();

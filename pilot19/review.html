@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:"
+  />
+  <title>Platts · Scan comparisons</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f2ea;
+      color: #18322f;
+      font: 15px/1.5 system-ui;
+    }
+    main,
+    header {
+      width: min(1440px, 95%);
+      margin: auto;
+    }
+    header,
+    nav,
+    .flex {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    header {
+      padding: 1rem 0;
+      border-bottom: 1px solid #bdbbad;
+      justify-content: space-between;
+    }
+    h1,
+    h2 {
+      font: 500 29px Georgia;
+      margin: 0;
+    }
+    h2 {
+      font-size: 22px;
+    }
+    small,
+    .muted {
+      color: #556360;
+    }
+    button,
+    select,
+    textarea {
+      border: 1px solid #b4b4a7;
+      border-radius: 5px;
+      background: #fffef9;
+      color: inherit;
+      padding: 8px 11px;
+      font: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    .primary,
+    button:hover {
+      background: #15594e;
+      color: white;
+      border-color: #15594e;
+    }
+    a {
+      color: #075c50;
+    }
+    nav {
+      padding: 0.9rem 0;
+    }
+    .flex {
+      justify-content: space-between;
+    }
+    #scan {
+      max-height: 43vh;
+      overflow: auto;
+      background: white;
+      border: 1px solid #dcd7c6;
+      margin: 10px 0 0;
+      position: relative;
+    }
+    #scan img {
+      display: block;
+      width: 100%;
+    }
+    #scan.zoom img {
+      width: auto;
+      max-width: none;
+    }
+    #tick {
+      position: absolute;
+      left: 0;
+      color: white;
+      background: #a73e17;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      transform: translateY(-50%);
+    }
+    section {
+      margin: 0.9rem 0 1.4rem;
+    }
+    textarea {
+      width: 100%;
+      height: 74px;
+      margin-top: 0.5rem;
+      resize: vertical;
+    }
+    table {
+      border-collapse: collapse;
+      background: white;
+      width: 100%;
+      text-align: left;
+      font-size: 15px;
+    }
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e4e0d6;
+      vertical-align: top;
+    }
+    td {
+      min-width: 86px;
+    }
+    th {
+      font-weight: 600;
+      background: #e6e7dc;
+    }
+    td.ur,
+    td.hi {
+      font-size: 20px;
+    }
+    td.tail {
+      min-width: 290px;
+      font: 18px/1.42 Georgia;
+    }
+    td.roman {
+      font: italic 18px Georgia;
+    }
+    td.diff {
+      background: #fff0d9;
+    }
+    #results {
+      overflow: auto;
+    }
+    #results small {
+      display: block;
+      font: 13px/1.45 system-ui;
+      margin-top: 6px;
+      color: #875127;
+    }
+    #notice {
+      font-weight: 600;
+      color: #874623;
+    }
+    #counter {
+      font-variant-numeric: tabular-nums;
+    }
+    #scope {
+      margin-right: auto;
+    }
+    @media (max-width: 700px) {
+      h1 {
+        font-size: 24px;
+      }
+      body {
+        font-size: 14px;
+      }
+      #scan {
+        max-height: 36vh;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small>LAFZ &nbsp; / &nbsp; LOCAL RESEARCH &nbsp; / &nbsp; 1884</small>
+      <h1>Platts scan comparisons</h1>
+    </div>
+    <div>
+      <button id="hide">Hide readings</button>
+      <button class="primary" id="export">Export notes</button>
+    </div>
+  </header>
+  <main>
+    <nav>
+      <select id="scope" aria-label="Filter cases"></select
+      ><button id="prev">← Previous</button>
+      <select id="pick" aria-label="Choose entry"></select
+      ><span id="counter"></span><button id="next">Next →</button>
+    </nav>
+    <div class="flex">
+      <h2 id="heading"></h2>
+      <span id="notice"></span
+      ><a id="page" target="_blank" rel="noopener">Original page ↗</a
+      ><button id="zoom">Native size</button>
+    </div>
+    <div id="scan">
+      <img id="image" alt="Source column with pixel ruler" /><span
+        id="tick"
+      ></span>
+    </div>
+    <small id="meta"></small>
+    <section id="answers">
+      <div class="flex">
+        <h2>Provisional readings</h2>
+        <label><input id="more" type="checkbox" /> All OCR variants</label>
+      </div>
+      <p class="muted">
+        No human verification. Amber cells differ from A. A and B are
+        independent drafts. C read the column, D read entry crops. The tail
+        contains all text after the first roman reading.
+      </p>
+      <div id="results"></div>
+      <p id="isolated"></p>
+      <details>
+        <summary>Compare readings with and without the other scripts</summary>
+        <p class="muted">
+          Two fresh readers per condition. Numbers indicate separate runs. The
+          last two readings use one script each. Amber marks disagreement with
+          draft A.
+        </p>
+        <div id="context" style="overflow: auto"></div>
+      </details>
+    </section>
+    <section>
+      <div class="flex">
+        <h2>Review notes</h2>
+        <small
+          >Export before closing. Notes stay in this tab until exported.</small
+        >
+      </div>
+      <textarea
+        id="notes"
+        placeholder="Record the literal reading, any uncertainty and where to look in the scan."
+        aria-label="Review notes"
+        dir="auto"
+      ></textarea>
+    </section>
+  </main>
+  <script>
+    const data = "__PLATTS_ROWS__";
+    const el = (id) => document.getElementById(id),
+      option = (text, value) => new Option(text, value);
+    let pool = data,
+      current = null,
+      notes = {};
+    const scopes = [
+      ["All entries", () => true],
+      ["A and B disagree", (d) => d.diffs.length],
+      ["Automatic crop missed", (d) => !d.readings.D],
+      [
+        "Same A and B, different C",
+        (d) =>
+          !d.diffs.length &&
+          d.readings.C &&
+          d.readings.C.slice(1, 6).some(
+            (x, i) => !same(x, d.readings.A[i + 1]),
+          ),
+      ],
+      ["Volume 1", (d) => d.v === 1],
+      ["Volume 2", (d) => d.v === 2],
+    ];
+    function same(a, b) {
+      return a.trim().normalize() === b.trim().normalize();
+    }
+    function populate() {
+      pool = data.filter(scopes[+el("scope").value][1]);
+      el("pick").replaceChildren(
+        ...pool.map((d) => option(d.id + " · " + d.v + " / " + d.p, d.id)),
+      );
+      show(pool.find((d) => d.id === location.hash.slice(1)) || pool[0]);
+    }
+    function position() {
+      const size = el("image").height / 1120,
+        y = (current.y + 170) * size;
+      el("tick").style.top = y + "px";
+      el("scan").scrollTop = Math.max(0, y - 90);
+      el("scan").scrollLeft = 0;
+    }
+    function show(d) {
+      if (!d) return;
+      current = d;
+      el("pick").value = d.id;
+      location.hash = d.id;
+      el("counter").textContent = pool.indexOf(d) + 1 + " / " + pool.length;
+      el("heading").textContent =
+        "Volume " +
+        d.v +
+        " · PDF " +
+        d.p +
+        " · " +
+        (d.side === "L" ? "Left" : "Right") +
+        " column";
+      el("notice").textContent =
+        d.region === "v4"
+          ? "Recovered PDF layer"
+          : !d.readings.D
+            ? "Missed by detector"
+            : d.diffs.length
+              ? "A and B differ"
+              : "";
+      el("meta").textContent =
+        "Ruler " +
+        d.y +
+        " · Approximate marker at native y " +
+        (d.top + d.y) +
+        " · Red ticks mark the sampling limits. Follow the entry beyond them.";
+      el("page").href = d.src + ".png";
+      el("image").onload = position;
+      el("image").src = d.src + "a.png";
+      el("tick").textContent = "▸ " + d.y;
+      el("notes").value = notes[d.id]?.text || "";
+      render();
+    }
+    function render() {
+      const d = current,
+        t = document.createElement("table");
+      const header = t.createTHead().insertRow();
+      for (const label of [
+        "Reader",
+        "Origin",
+        "Urdu",
+        "Nagari",
+        "Roman",
+        "Tail",
+      ]) {
+        const th = document.createElement("th");
+        th.textContent = label;
+        header.append(th);
+      }
+      const tbody = t.createTBody();
+      for (const k of [
+        "A",
+        "B",
+        "C",
+        "C-replay",
+        "D",
+        "tess-plain",
+        "hybrid",
+        "latin-plain",
+        "tess-thin",
+        "en-plain",
+        "en-thin",
+        "latin-thin",
+      ]) {
+        if (
+          !(k in d.readings) ||
+          (!el("more").checked &&
+            ["tess-thin", "en-plain", "en-thin", "latin-thin"].includes(k))
+        )
+          continue;
+        const a = d.readings[k],
+          r = tbody.insertRow();
+        r.insertCell().textContent = k;
+        if (!a) {
+          const c = r.insertCell();
+          c.colSpan = 5;
+          c.textContent = "No entry detected";
+          c.className = "diff";
+          continue;
+        }
+        for (let j = 1; j <= 5; j++) {
+          const c = r.insertCell();
+          c.className = ["", "origin", "ur", "hi", "roman", "tail"][j];
+          c.dir = "auto";
+          c.textContent = a[j] || "—";
+          if (!same(d.readings.A[j], a[j])) c.classList.add("diff");
+          if (j === 5 && a[6]) {
+            const s = document.createElement("small");
+            s.textContent = a[6];
+            c.append(s);
+          }
+        }
+      }
+      el("results").replaceChildren(t);
+      const ctx = document.createElement("table");
+      for (const [code, title] of Object.entries({
+        U: "Urdu only",
+        UR: "With roman",
+        UN: "With Nagari if present",
+        UNR: "With both if present",
+        R: "Roman only",
+        N: "Nagari only",
+      })) {
+        const j = code === "R" ? 2 : code === "N" ? 1 : 0;
+        const row = ctx.insertRow();
+        row.insertCell().textContent = title;
+        for (const run of j === 0 ? ["1", "2"] : ["1"]) {
+          const k = code + run;
+          const c = row.insertCell(),
+            value = d.context.values[k][j];
+          c.dir = "auto";
+          c.textContent = value || "—";
+          if (!same(value, d.readings.A[2 + j])) c.className = "diff";
+          if (d.context.notes[k]) {
+            const note = document.createElement("small");
+            note.dir = "ltr";
+            note.style.display = "block";
+            note.textContent = d.context.notes[k];
+            c.append(note);
+          }
+        }
+      }
+      el("context").replaceChildren(ctx);
+      el("isolated").textContent =
+        "Urdu without context, readers E and F  ·  " +
+        d.isolated.map((s) => "\u2067" + s + "\u2069").join("   /   ");
+    }
+    for (const [i, [label, fn]] of scopes.entries())
+      el("scope").add(option(label + " (" + data.filter(fn).length + ")", i));
+    el("scope").onchange = populate;
+    el("pick").onchange = () => show(pool[el("pick").selectedIndex]);
+    for (const [id, dir] of [
+      ["prev", -1],
+      ["next", 1],
+    ])
+      el(id).onclick = () =>
+        show(pool[(pool.indexOf(current) + dir + pool.length) % pool.length]);
+    el("more").onchange = render;
+    el("zoom").onclick = () => {
+      el("zoom").textContent = el("scan").classList.toggle("zoom")
+        ? "Fit width"
+        : "Native size";
+      position();
+    };
+    el("hide").onclick = () => {
+      el("answers").hidden = !el("answers").hidden;
+      el("hide").textContent = el("answers").hidden
+        ? "Show readings"
+        : "Hide readings";
+    };
+    el("notes").oninput = (e) => {
+      const d = current;
+      notes[d.id] = {
+        text: e.target.value,
+        volume: d.v,
+        page: d.p,
+        column: d.side,
+        approxY: d.top + d.y,
+        imageSHA256: d.hash,
+      };
+    };
+    el("export").onclick = () => {
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(notes, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "platts-notes.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    };
+    window.onresize = position;
+    populate();
+  </script>
+</html>

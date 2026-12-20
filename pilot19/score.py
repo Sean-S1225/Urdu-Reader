@@ -111,7 +111,11 @@ def page(a, b):
 def machine(split, method, kind):
     t = read(split + "-tess")
     p = read(split + "-paddle")
-    result = {k: [] for k in read("plan")["rows"] if k[0] == split}
+    result = {
+        k: []
+        for k in read("plan-v" if split == "v" else "plan")["rows"]
+        if k[0] == split
+    }
     for k, meta in read(split + "-boxes").items():
 
         def get(f):
@@ -159,8 +163,12 @@ def validate(rows, expected):
 
 
 def score(split):
-    tag = {"d": "dev", "t": "test"}[split]
-    pages = [k for k in read("plan")["rows"] if k.startswith(split)]
+    tag = {"d": "dev", "t": "test", "v": "validation"}[split]
+    pages = [
+        k
+        for k in read("plan-v" if split == "v" else "plan")["rows"]
+        if k.startswith(split)
+    ]
     runs = {r: read(tag + r) for r in ("ABC" if split == "d" else "ABCD")}
     runs["hybrid"] = machine(split, "hybrid", "mixed")
     for method in ["tess", "latin", "en"]:

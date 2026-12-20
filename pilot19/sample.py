@@ -22,7 +22,7 @@ def save(p, data):
     p.write_text(s)
 
 
-def plan():
+def plan(extension=False):
     old = {(1, 21)} | {(v, p) for v in PDF for p in range(30, 625, 40)}
     for file in ["m13/boxes.json", "m17/fresh.json"]:
         a = json.loads((OUT.parent / file).read_text())
@@ -34,7 +34,7 @@ def plan():
                 range(start, start + 280),
                 key=lambda p: hashlib.sha256(f"{SEED}/{v}/{p}".encode()).digest(),
             )
-            for i in range(3):
+            for i in range(5 if extension else 3):
                 p = next(
                     p
                     for p in pages
@@ -46,6 +46,8 @@ def plan():
                 )
                 k = (v - 1) * 2 + half
                 name = ("d" if i == 0 else "t") + str(k + 1 + 4 * max(i - 1, 0))
+                if i >= 3:
+                    name = "v" + str(k + 1 + 4 * (i - 3))
                 rows[name] = dict(
                     v=v,
                     p=p,
@@ -83,12 +85,14 @@ def column(im, side):
 
 def prepare(split):
     OUT.mkdir(exist_ok=True, parents=True)
-    cfg = plan()
-    save(OUT / "plan.json", cfg)
-    print(sha(OUT / "plan.json"), cfg["rows"], flush=True)
-    if split == "plan":
+    extension = split in ("v", "plan-v")
+    cfg = plan(extension)
+    path = OUT / ("plan-v.json" if extension else "plan.json")
+    save(path, cfg)
+    print(sha(path), cfg["rows"], flush=True)
+    if split.startswith("plan"):
         return
-    assert split in ("d", "t")
+    assert split in ("d", "t", "v")
     for name, row in cfg["rows"].items():
         if name[0] != split:
             continue

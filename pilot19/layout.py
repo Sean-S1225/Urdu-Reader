@@ -6,8 +6,9 @@ import numpy as np
 from sample import OUT, LIMIT, save
 
 
-def markers(ink):
-    strip = ink[:, :580]
+def markers(ink, wide=False):
+    strip = ink[:, : 1050 if wide else 580]
+    dust = 4 if wide else 0
     cand = []
     for y, x in ndimage.find_objects(ndimage.label(strip, np.ones((3, 3)))[0]):
         a, b = x.start, x.stop
@@ -17,9 +18,9 @@ def markers(ink):
             and 385 < y.start < len(ink) - 430
         ):
             continue
-        if strip[y, max(0, a - 32) : a].any() or strip[y, x].mean() < 0.39:
+        if strip[y, max(0, a - 32) : a].sum() > dust or strip[y, x].mean() < 0.39:
             continue
-        if not strip[y, b + 4 : b + 105].any() or strip[y, b : b + 7].any():
+        if not strip[y, b + 4 : b + 105].any() or strip[y, b : b + 7].sum() > dust:
             continue
         cand.append((a, (y.start + y.stop) // 2, b))
     if not cand:
@@ -47,10 +48,16 @@ def fields(a, x, y, b):
     return u, v, h if nag else v
 
 
+def pages(split):
+    return json.loads(
+        (OUT / ("plan-v.json" if split == "v" else "plan.json")).read_text()
+    )["rows"]
+
+
 def prepare(split):
     start = time.monotonic()
     rows = {}
-    for name in json.loads((OUT / "plan.json").read_text())["rows"]:
+    for name in pages(split):
         if name[0] != split:
             continue
         meta = json.loads((OUT / (name + ".json")).read_text())
@@ -58,7 +65,7 @@ def prepare(split):
         top = meta["y"]
         im = Image.open(OUT / (name + ".png")).crop((left, 0, right, meta["size"][1]))
         ink = np.asarray(im) < 128
-        marks = markers(ink)
+        marks = markers(ink, wide=split == "v")
         print(name, len(marks), [m for m in marks if -60 <= m[1] - top < 1150])
         for j, (x, y, b) in enumerate(marks):
             if not 0 <= y - top < LIMIT:

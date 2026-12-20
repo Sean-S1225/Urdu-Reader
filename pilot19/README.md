@@ -33,3 +33,7 @@ python3 pilot19/score.py d
 ```
 
 Images ending in a and b overlap by 100 px. Each region metadata file links them to volume, PDF page, native page hash and box. In entry filenames the number after the hyphen is y relative to the assigned band. For the old diagnostic only, pixel coordinates refer to M17 fresh crops. Use a clean output directory for changed configurations. The harness refuses to replace changed result JSON. CPU/library differences can affect floating-point output. The readers are interactive trials, not reproducible batch inference.
+
+## Second lock
+
+After observing the initial test geometry failure, add two further pages per stratum in exactly the same rank order, avoiding prior neighbors. The first twelve assignments are unchanged. Use `python3 pilot19/sample.py plan-v` and then the same commands with `v`, reading files named validationA.json to validationD.json. SHA-256 of the extended plan is `649b0c4153f03ac8836158de6634a3677809ed4e0d9c142bc09c41616e0858a6`. Only the automatic marker detector changes. Search 1,050 pixels into the column instead of 580, permit four isolated ink pixels on either side of the marker. Preserve original d/t behavior. Never pool repaired development results with unseen validation.

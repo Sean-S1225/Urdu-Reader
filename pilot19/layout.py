@@ -49,6 +49,8 @@ def fields(a, x, y, b):
 
 
 def pages(split):
+    if split == "r":
+        return json.loads((OUT / "replay.json").read_text())
     return json.loads(
         (OUT / ("plan-v.json" if split == "v" else "plan.json")).read_text()
     )["rows"]
@@ -65,7 +67,7 @@ def prepare(split):
         top = meta["y"]
         im = Image.open(OUT / (name + ".png")).crop((left, 0, right, meta["size"][1]))
         ink = np.asarray(im) < 128
-        marks = markers(ink, wide=split == "v")
+        marks = markers(ink, wide=split in ("v", "r"))
         print(name, len(marks), [m for m in marks if -60 <= m[1] - top < 1150])
         for j, (x, y, b) in enumerate(marks):
             if not 0 <= y - top < LIMIT:

@@ -22,7 +22,7 @@ def save(p, data):
     p.write_text(s)
 
 
-def plan(extension=False):
+def plan(extension=False, cross=False):
     old = {(1, 21)} | {(v, p) for v in PDF for p in range(30, 625, 40)}
     for file in ["m13/boxes.json", "m17/fresh.json"]:
         a = json.loads((OUT.parent / file).read_text())
@@ -34,7 +34,7 @@ def plan(extension=False):
                 range(start, start + 280),
                 key=lambda p: hashlib.sha256(f"{SEED}/{v}/{p}".encode()).digest(),
             )
-            for i in range(5 if extension else 3):
+            for i in range(7 if cross else 5 if extension else 3):
                 p = next(
                     p
                     for p in pages
@@ -48,6 +48,8 @@ def plan(extension=False):
                 name = ("d" if i == 0 else "t") + str(k + 1 + 4 * max(i - 1, 0))
                 if i >= 3:
                     name = "v" + str(k + 1 + 4 * (i - 3))
+                if i >= 5:
+                    name = "x" + str(k + 1 + 4 * (i - 5))
                 rows[name] = dict(
                     v=v,
                     p=p,
@@ -85,19 +87,48 @@ def column(im, side):
 
 def prepare(split):
     OUT.mkdir(exist_ok=True, parents=True)
-    extension = split in ("v", "plan-v")
-    cfg = plan(extension)
-    path = OUT / ("plan-v.json" if extension else "plan.json")
+    extension = split in ("v", "plan-v", "recover")
+    cross = split in ("x", "plan-x")
+    cfg = plan(extension, cross)
+    path = OUT / (
+        "plan-x.json" if cross else "plan-v.json" if extension else "plan.json"
+    )
     save(path, cfg)
     print(sha(path), cfg["rows"], flush=True)
     if split.startswith("plan"):
         return
-    assert split in ("d", "t", "v")
+    assert split in ("d", "t", "v", "recover", "x")
     for name, row in cfg["rows"].items():
-        if name[0] != split:
+        if name != "v4" if split == "recover" else name[0] != split:
             continue
         start = time.monotonic()
         im = native(row["v"], row["p"])
+        if split == "recover" or (cross and np.mean(np.asarray(im) < 128) < 0.01):
+            if split == "recover":
+                assert im.getextrema() == (255, 255)
+                name = "recovered"
+            with tempfile.TemporaryDirectory() as d:
+                p = str(row["p"])
+                subprocess.run(
+                    [
+                        "pdftoppm",
+                        "-f",
+                        p,
+                        "-l",
+                        p,
+                        "-scale-to-x",
+                        str(im.width),
+                        "-scale-to-y",
+                        str(im.height),
+                        "-singlefile",
+                        "-gray",
+                        str(PDF[row["v"]]),
+                        d + "/render",
+                    ],
+                    check=True,
+                )
+                im = Image.open(d + "/render.pgm").convert("L")
+                assert im.getextrema()[0] < 100
         x, r = column(im, row["side"])
         y = row["y"]
         area = (x, y - 170, r, min(im.height, y + 2100))

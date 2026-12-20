@@ -116,6 +116,8 @@ def machine(split, method, kind):
         for k in read("plan-v" if split == "v" else "plan")["rows"]
         if k[0] == split
     }
+    if split == "r":
+        result = {alias: [] for alias in read("replay")}
     for k, meta in read(split + "-boxes").items():
 
         def get(f):
@@ -170,6 +172,18 @@ def score(split):
         if k.startswith(split)
     ]
     runs = {r: read(tag + r) for r in ("ABC" if split == "d" else "ABCD")}
+    if split == "v":
+        # First object blank on this PDF page. Preserve the misses for every
+        # frozen prediction, restore only references. Label the replay separately.
+        for role in "ABC":
+            assert runs[role]["v4"] == []
+            target = role
+            if role == "C":
+                target = "C-replay"
+                runs[target] = runs["C"].copy()
+            repair = read("recovered" + role)
+            assert list(repair) == ["v4"]
+            runs[target].update(repair)
     runs["hybrid"] = machine(split, "hybrid", "mixed")
     for method in ["tess", "latin", "en"]:
         for kind in ["plain", "thin"]:

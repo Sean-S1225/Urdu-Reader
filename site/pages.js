@@ -91,6 +91,7 @@ function home() {
       .map((w) => '<a href="' + destination("word", w, "") + '">' + w + "</a>")
       .join("") +
     "</div>" +
+    historyList() +
     '<div class="homeTitle"><h2>Explore by word</h2><span></span></div><section class="themes">' +
     themes
       .map(

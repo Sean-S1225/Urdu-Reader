@@ -46,9 +46,11 @@ function paradigm(e) {
           '</caption><thead><tr><th scope="col">' +
           (name === "Declension"
             ? "Case"
-            : name === "Present habitual"
-              ? "Subject"
-              : "Form") +
+            : name === "Past habitual"
+              ? "Number"
+              : ["Simple future", "Present habitual"].includes(name)
+                ? "Subject"
+                : "Form") +
           '</th><th scope="col">' +
           esc(a) +
           '</th><th scope="col">' +

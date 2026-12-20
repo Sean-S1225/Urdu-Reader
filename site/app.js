@@ -94,6 +94,8 @@ let entries,
     wiki: false,
     romanization: true,
     translations: true,
+    history: false,
+    naskh: false,
   };
 function add(map, key, e) {
   if (key) {
@@ -137,7 +139,7 @@ function find(t, prefix = false) {
   if (prefix && n) {
     const seen = new Set(a.map((e) => e.w));
     for (const e of entries) {
-      if (a.length > 32) break;
+      if (a.length > 300) break;
       if (eligible(e) && !seen.has(e.w) && e.n.startsWith(n)) {
         a.push(e);
         seen.add(e.w);
@@ -298,32 +300,8 @@ function entry(e) {
           .join("") +
         "</div>"
       : "") +
-    e.s
-      .map(
-        (s, i) =>
-          '<section class="sense"><div class="num">' +
-          (i + 1) +
-          '</div><div><p class="meaning">' +
-          (s.q.length ? "<small>" + esc(s.q.join(", ")) + "</small> " : "") +
-          esc(s.g) +
-          "</p>" +
-          credit(e, s) +
-          (settings.examples && s.x.length
-            ? sample(e, s.x[0]) +
-              (s.x.length > 1
-                ? "<details><summary>More examples (" +
-                  (s.x.length - 1) +
-                  ")</summary>" +
-                  s.x
-                    .slice(1)
-                    .map((x) => sample(e, x))
-                    .join("") +
-                  "</details>"
-                : "")
-            : "") +
-          "</div></section>",
-      )
-      .join("") +
+    inlineSenses(e) +
+    notesFor(e) +
     paradigm(e) +
     "</article>"
   );
@@ -387,11 +365,16 @@ function aside(e) {
 /*PARADIGMS*/
 function readerResults(a = find(query), withAside = true) {
   if (!a.length) {
-    let near = unique(find(query, true)).slice(0, 10);
+    let near = unique(find(query, true)).sort(searchSort).slice(0, 5);
+    const close = nearby(query).filter((e) => !near.some((x) => x.n === e.n));
     return (
       '<div class="card"><h2>No exact match in active dictionaries for ' +
       esc(query) +
       '</h2><p class="note">Check the spelling, language or enabled sources.</p><button data-settings>Choose sources →</button>' +
+      (close.length
+        ? "<h3>Check the spelling</h3>" + close.map(result).join("")
+        : "") +
+      (near.length ? "<h3>Starts with your search</h3>" : "") +
       near.map(result).join("") +
       "</div>"
     );
@@ -399,9 +382,15 @@ function readerResults(a = find(query), withAside = true) {
   let first = unique(a);
   let choices =
     first.length > 1
-      ? '<section class="card"><h2>Matching words</h2>' +
-        first.map(result).join("") +
-        "</section>"
+      ? a[0].n === norm(query)
+        ? '<details class="card matchList"><summary>Other matches · ' +
+          (first.length - 1) +
+          "</summary>" +
+          first.slice(1).map(result).join("") +
+          "</details>"
+        : '<section class="card"><h2>Matching words</h2>' +
+          first.map(result).join("") +
+          "</section>"
       : "";
   return (
     '<div class="grid"><div class="stack">' +
@@ -416,13 +405,16 @@ function readerResults(a = find(query), withAside = true) {
 function more(n) {
   return n > limit ? '<button class="more">Show more ↓</button>' : "";
 }
+/*READER*/
 /*PAGES*/
 /*READING*/
 /*SENTENCES*/
 function render() {
   document.body.classList.toggle("home", mode === "home");
+  applyTypeface();
+  setSearchScript();
   sharePage();
-  sg.hidden = true;
+  closeSuggestions();
   for (const id of ["word", "sent", "saved"])
     $(id).classList.toggle("active", mode === id);
   q.placeholder =
@@ -444,7 +436,8 @@ function render() {
                   )
                   .join("")
               : "Save words with the bookmark beside each entry.") +
-            "</div>"
+            "</div>" +
+            historyList()
           : dictionary();
   readingLinks();
   if (mode === "sent") restoreCell();
@@ -460,6 +453,7 @@ function route() {
   if (!query && mode === "word") query = lang.value === "hi" ? "ख़याल" : "خیال";
   if (mode === "home") lang.value = "";
   q.value = query;
+  recordLookup();
   limit = 25;
   render();
   scrollTo(0, 0);
@@ -478,7 +472,7 @@ function remember() {
   try {
     localStorage.setItem(
       "lafz-" + db.profile,
-      JSON.stringify({ settings, saved }),
+      JSON.stringify({ settings, saved, recent }),
     );
   } catch {}
 }
@@ -495,6 +489,9 @@ function panel() {
     });
   $("inside").innerHTML =
     '<h2>Sources</h2><div class="jump-prefs"><button data-jump="dictionaries">Dictionaries</button><button data-jump="example-options">Examples</button><button data-jump="preferences">Reading</button><button data-jump="licenses">Credits</button></div>' +
+    (db.profile === "local"
+      ? '<p class="archives">Platts · 1884 &nbsp; <a target="_blank" rel="noopener" href="Platts-finder.html">Search scans ↗</a> &nbsp; <a target="_blank" rel="noopener" href="community/Platts-review-17.html">Review drafts ↗</a></p>'
+      : "") +
     sourcePanel() +
     Object.entries(choices)
       .map(
@@ -509,7 +506,9 @@ function panel() {
       )
       .join("") +
     '<h3 id="preferences">Reading preferences</h3>' +
+    scriptSettings() +
     Object.entries({
+      history: "Keep my last 10 dictionary searches on this device",
       frequency: "Use Wikipedia frequency for ranking and show ranks",
       romanization: "Show example Romanization",
       translations: "Show translations immediately",
@@ -526,6 +525,9 @@ function panel() {
       )
       .join("") +
     '<h3 id="licenses">Sources and licenses</h3>' +
+    "<details><summary>Noto fonts · SIL Open Font License</summary><pre>" +
+    esc(fontLicenses) +
+    "</pre></details>" +
     "<p>English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
     "<p>Frequency · Urdu and Hindi Wikipedia contributors, November 2023. Normalized token counts from " +
     url(
@@ -550,16 +552,35 @@ function panel() {
     "</pre></details><p>Preview · bookmarks and preferences stay in this browser when storage is available.</p>";
   if (!$("panel").open) $("panel").showModal();
 }
+function closeSuggestions() {
+  sg.hidden = true;
+  selection = -1;
+  q.setAttribute("aria-expanded", "false");
+  q.removeAttribute("aria-activedescendant");
+}
 function suggest() {
   selection = -1;
+  setSearchScript();
   sg.innerHTML =
     q.value.trim() && mode !== "sent"
       ? !nativeScript.test(q.value)
         ? englishSuggestions(q.value)
-        : unique(find(q.value, true)).slice(0, 5).map(result).join("")
+        : unique(find(q.value, true))
+            .sort(searchSort)
+            .slice(0, 5)
+            .map(result)
+            .join("")
       : "";
   // An implicit form submission must never click the first suggestion.
-  for (const option of sg.querySelectorAll("button")) option.type = "button";
+  for (const [index, option] of [...sg.children].entries()) {
+    option.type = "button";
+    option.id = "option-" + index;
+    option.tabIndex = -1;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+  }
+  q.removeAttribute("aria-activedescendant");
+  q.setAttribute("aria-expanded", String(!!sg.innerHTML));
   sg.hidden = !sg.innerHTML;
 }
 async function start() {
@@ -581,6 +602,8 @@ async function start() {
     if (prior) {
       saved = prior.saved;
       Object.assign(settings, prior.settings);
+      if (settings.history && Array.isArray(prior.recent))
+        recent = prior.recent.filter((x) => typeof x === "string").slice(0, 10);
     }
   } catch {}
   for (const k of ["wiki", "parallel"])
@@ -620,18 +643,22 @@ async function start() {
   };
   q.oninput = suggest;
   q.onkeydown = (ev) => {
-    if (ev.key === "Escape") {
-      sg.hidden = true;
+    if (ev.isComposing) return;
+    if (ev.key === "Escape" || ev.key === "Tab") {
+      closeSuggestions();
       selection = -1;
     }
     if (!sg.hidden && ["ArrowUp", "ArrowDown"].includes(ev.key)) {
       ev.preventDefault();
+      if (selection === -1 && ev.key === "ArrowUp") selection = 0;
       selection =
         (selection + (ev.key === "ArrowDown" ? 1 : -1) + sg.children.length) %
         sg.children.length;
-      [...sg.children].forEach((b, i) =>
-        b.classList.toggle("focus", i === selection),
-      );
+      [...sg.children].forEach((b, i) => {
+        b.classList.toggle("focus", i === selection);
+        b.setAttribute("aria-selected", String(i === selection));
+      });
+      q.setAttribute("aria-activedescendant", sg.children[selection].id);
       sg.children[selection].scrollIntoView({ block: "nearest" });
     }
   };
@@ -653,7 +680,7 @@ async function start() {
       return;
     }
     const b = ev.target.closest("button");
-    if (!ev.target.closest(".field")) sg.hidden = true;
+    if (!ev.target.closest(".field")) closeSuggestions();
     if (!b) return;
     if ("wiki" in b.dataset) {
       const at = [...out.querySelectorAll(".paradigm")].indexOf(
@@ -670,18 +697,24 @@ async function start() {
       }
       return;
     }
+    if ("forget" in b.dataset) {
+      recent = [];
+      remember();
+      render();
+      return;
+    }
     if (b.dataset.jump) {
       $(b.dataset.jump).scrollIntoView({ block: "start" });
       return;
     }
     if (b.dataset.move) return moveSource(b);
     if (b.dataset.english) {
-      sg.hidden = true;
+      closeSuggestions();
       go("word", b.dataset.english);
     }
     if (b.dataset.word) {
-      sg.hidden = true;
-      lang.value = "";
+      closeSuggestions();
+      if (!sg.contains(b)) lang.value = "";
       go("word", b.dataset.word);
     }
     if (b.dataset.sentence) followExamples(b);
@@ -707,6 +740,7 @@ async function start() {
         el.disabled = false;
       }
       settings[el.dataset.set] = el.checked;
+      if (!settings.history) recent = [];
       remember();
       render();
     }

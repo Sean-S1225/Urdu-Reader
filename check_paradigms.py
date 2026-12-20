@@ -38,6 +38,30 @@ class Paradigms(unittest.TestCase):
                 )
             )
 
+    def test_source_bound_additions(self):
+        for l, w, name, expected in [
+            ("ur", "کرنا", "Past habitual", ["کرتا تھا", "کرتی تھی"]),
+            ("hi", "पढ़ना", "Simple future", ["पढ़ूँगा", "पढ़ूँगी"]),
+        ]:
+            r = self.raw[w]
+            groups = {g[0]: g[3] for g in grid(l, r)}
+            self.assertEqual(groups[name][0][1:], expected)
+            # Removing a source cell must remove the row, never invent a partner.
+            from english import normalize
+
+            edited = dict(
+                r,
+                forms=[f for f in r["forms"] if normalize(l, f["form"]) != expected[1]],
+            )
+            self.assertFalse(
+                any(
+                    row[1:] == expected
+                    for g in grid(l, edited)
+                    if g[0] == name
+                    for row in g[3]
+                )
+            )
+
     def test_verbs(self):
         for l, w, a, b in [
             ("ur", "پڑھنا", "پڑھتا ہوں", "پڑھتی ہوں"),

@@ -382,6 +382,7 @@ function spellingSuggestions(n) {
     "</section>"
   );
 }
+let prefixes;
 function englishSuggestions(text) {
   if (!settings.tables || nativeScript.test(text)) return "";
   const n = norm(text),
@@ -400,9 +401,22 @@ function englishSuggestions(text) {
       );
   };
   addRow(n);
-  for (const k of tables.keys()) {
-    if (matches.length === 3) break;
-    if (k !== n && k.startsWith(n)) addRow(k);
+  if (!prefixes) prefixes = [...tables.keys()].sort();
+  let lo = 0,
+    hi = prefixes.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (prefixes[mid] < n) lo = mid + 1;
+    else hi = mid;
   }
+  const candidates = [];
+  for (let i = lo; i < prefixes.length && prefixes[i].startsWith(n); i++) {
+    const k = prefixes[i];
+    if (k !== n && tableRows(tables, k).length) candidates.push(k);
+  }
+  candidates.sort(
+    (a, b) => a.length - b.length || tables.get(b).size - tables.get(a).size,
+  );
+  for (const k of candidates.slice(0, 5 - matches.length)) addRow(k);
   return matches.join("");
 }

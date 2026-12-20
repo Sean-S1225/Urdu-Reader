@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Lafz · Urdu &amp; Hindi Dictionary</title>
 <style>/*CSS*/</style></head>
 <body class="home">
@@ -12,8 +12,8 @@
 <section id="mast"><div class="wrap">
 <div class="hero"><div><div class="eyebrow">لفظ &nbsp; ✦ &nbsp; लफ़्ज़</div><h1>Urdu &amp; Hindi<br><i>Dictionary</i></h1></div><!--GARDEN--></div>
 <form id="search" autocomplete="off">
-<div class="field"><input disabled id="q" aria-label="Search English, Urdu or Hindi" dir="auto" placeholder="Search English, Urdu or Hindi…" spellcheck="false"><button type="button" id="clear" aria-label="Clear search">×</button>
-<div id="suggest" hidden></div></div>
+<div class="field"><input disabled id="q" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false" aria-keyshortcuts="/" aria-label="Search English, Urdu or Hindi" dir="auto" placeholder="Search English, Urdu or Hindi…" spellcheck="false"><button type="button" id="clear" aria-label="Clear search">×</button>
+<div id="suggest" role="listbox" aria-label="Search suggestions" hidden></div></div>
 <select id="language" aria-label="Language"><option value="">Both languages</option><option value="ur">Urdu</option><option value="hi">Hindi</option></select>
 <button id="go" aria-label="Search"></button></form>
 </div></section><main class="wrap">

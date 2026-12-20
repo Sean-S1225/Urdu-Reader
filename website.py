@@ -8,7 +8,7 @@ from coverage13 import wikirows
 from distribution import verify
 from previews import previews
 from companions import REPORT, STANDARD, OUT, LANG
-import paradigms
+import paradigms, details17, reader18
 from reader14 import apply_local
 from functools import lru_cache
 
@@ -127,6 +127,8 @@ def payload(profile):
             )
     if profile == "local":
         apply_local(entries)
+        if Path("reports/m17/mono18.json").exists():
+            reader18.apply(entries)
     print("Paradigms", paradigms.attach(entries, tables_by_id()))
     for eid, e in entries.items():
         e["c"] = sorted(counterparts[e["l"], eid if e["l"] == "hi" else e["w"]])
@@ -157,6 +159,7 @@ def payload(profile):
         if w in wanted and d >= 5 and r <= 100000
     }
     return dict(
+        notes=details17.attach(entries),
         frequency=frequency,
         tableForms=sorted(table_forms),
         tables=tables,
@@ -182,18 +185,28 @@ def build(profile, shell_only=False):
         encoded = base64.b64encode(
             gzip.compress(data, compresslevel=4, mtime=0)
         ).decode()
+    font_css, licenses = details17.fonts()
     doc = (
         Path("site/index.html")
         .read_text()
         .replace("<!--GARDEN-->", Path("site/garden.svg").read_text())
         .replace(
             "/*CSS*/",
-            Path("site/style.css").read_text() + Path("site/pages.css").read_text(),
+            font_css
+            + Path("site/style.css").read_text()
+            + Path("site/pages.css").read_text()
+            + Path("site/reader.css").read_text(),
         )
         .replace(
             "/*JS*/",
             Path("site/app.js")
             .read_text()
+            .replace(
+                "/*READER*/",
+                Path("site/reader.js")
+                .read_text()
+                .replace("/*LICENSES*/ null", json.dumps(licenses)),
+            )
             .replace("/*PAGES*/", Path("site/pages.js").read_text())
             .replace("/*READING*/", Path("site/reading.js").read_text())
             .replace("/*PARADIGMS*/", Path("site/paradigms.js").read_text())

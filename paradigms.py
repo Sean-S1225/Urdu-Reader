@@ -118,6 +118,56 @@ def grid(l, r):
                 rows.append(row)
     if rows:
         result.append(["Participles", "Singular", "Plural", rows])
+    # Only admit both partners from this entry. Expected spellings are
+    # filters for missing gender tags and for unrelated compound tenses.
+    if ur:
+        pairs = []
+        for num, endings in [
+            ("singular", ("تا تھا", "تی تھی")),
+            ("plural", ("تے تھے", "تی تھیں")),
+        ]:
+            found = {
+                v
+                for tags, v in forms
+                if {"past", "habitual", num} <= tags
+                and tags
+                <= {
+                    "past",
+                    "habitual",
+                    num,
+                    "first-person",
+                    "second-person",
+                    "third-person",
+                }
+            }
+            if found == {stem + x for x in endings}:
+                pairs.append([num.title(), *[stem + x for x in endings]])
+        if pairs:
+            result.append(["Past habitual", "Masculine", "Feminine", pairs])
+    else:
+        pairs = []
+        for subject, person, ending in [
+            ("मैं", {"first-person", "singular"}, ("ूँगा", "ूँगी")),
+            ("तू / वह", {"second-person", "third-person", "singular"}, ("ेगा", "ेगी")),
+            ("तुम", {"second-person", "plural"}, ("ोगे", "ोगी")),
+            ("हम / वे", {"first-person", "third-person", "plural"}, ("ेंगे", "ेंगी")),
+            ("आप", {"second-person", "formal", "plural"}, ("ेंगे", "ेंगी")),
+        ]:
+            row = [subject]
+            for gender, suffix in zip(("masculine", "feminine"), ending):
+                words = {
+                    v
+                    for tags, v in forms
+                    if tags == person | {"future", "indicative", gender}
+                    and " " not in v
+                }
+                if words != {stem + suffix}:
+                    break
+                row.append(words.pop())
+            if len(row) == 3:
+                pairs.append(row)
+        if pairs:
+            result.append(["Simple future", "Masculine", "Feminine", pairs])
     return result
 
 

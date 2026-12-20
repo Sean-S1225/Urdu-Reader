@@ -153,7 +153,11 @@ function extraCard(k, items, native) {
               "https://archive.org/details/platts-a-dictionary-of-urdu-classical-hindi-and-english-1884",
               "Platts · part " + part + " · PDF page " + page + " · " + id,
             ) +
-            '</p><img loading="lazy" alt="Scan of entry ' +
+            ' · <a target="_blank" rel="noopener" href="Platts-finder.html#v=' +
+            encodeURIComponent(part) +
+            "&amp;p=" +
+            encodeURIComponent(page) +
+            '">Full page ↗</a></p><img loading="lazy" alt="Scan of entry ' +
             esc(id) +
             '" src="' +
             (online ? "/data/" : "data:image/png;base64,") +

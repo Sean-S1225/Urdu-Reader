@@ -2,6 +2,10 @@
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
+**[Milestone 16 · Lafz website, screenshot feedback, concept audit and OCR benchmark](docs/milestone16.md)**
+
+On the project Mac, open **Lafz Dev.command** for the development browser. Use **Feedback** to save a report locally or request a separate read-only Codex review. Offline exports still work without the launcher.
+
 **[Milestone 15 · Form examples, Urdu-in-Urdu and historical review](docs/milestone15.md)**
 
 **[Milestone 14 · Source previews, inflection tables and examples](docs/milestone14.md)** · [Competitor study](docs/competitors.md) · [New dictionary sources](docs/sources14.md) · [Reading checks](try7.html)

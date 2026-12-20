@@ -59,6 +59,7 @@ const fs = require("node:fs");
       }
       await p.setViewportSize({ width: 390, height: 820 });
 
+      await expect(grid.locator("td.current")).toHaveCount(0);
       const target = grid
         .locator('button[aria-label^="' + example + ' ·"]')
         .first();
@@ -79,6 +80,20 @@ const fs = require("node:fs");
       await loc("#reading").getByText("Back to inflections").click();
       await expect(target).toBeFocused();
     }
+    await p.setViewportSize({ width: 1200, height: 692 });
+    await search("پھول");
+    await loc("#reading").getByText("Inflections").click();
+    await expect(
+      grid.locator("td").getByText("پھول", { exact: true }),
+    ).toHaveCount(4);
+    await expect(grid.locator("td.current")).toHaveCount(0);
+    await expect(
+      grid.locator('button[aria-label="پھول · 10 exact examples"]'),
+    ).toHaveCount(4);
+    await grid.screenshot({ path: "reports/m15/flower-table.png" });
+    await search("پھولوں");
+    await loc("#reading").getByText("Inflections").click();
+    await expect(grid.locator("td.current bdi")).toHaveText("پھولوں");
     await loc("#sources").click();
     await loc('[data-jump="example-options"]').click();
     await expect(loc('[data-set="wiki"]')).toBeChecked();

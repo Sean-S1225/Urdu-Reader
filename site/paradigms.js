@@ -1,11 +1,13 @@
 function paradigm(e) {
   if (!e.grid) return "";
   const counts = activeCorpus().index;
+  const searched = norm(query);
+  const highlight = e.p !== "noun" || searched !== norm(e.w);
   function cell(w) {
     const count = counts.get(norm(w))?.size || 0;
     return (
       "<td" +
-      (norm(query) === norm(w) ? ' class="current"' : "") +
+      (highlight && searched === norm(w) ? ' class="current"' : "") +
       ">" +
       tag(w, e.l) +
       (count

@@ -12,7 +12,8 @@ PDF = {v: Path(f"raw/platts{v}.pdf") for v in (1, 2)}
 
 
 def sha(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    with p.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def save(p, data):

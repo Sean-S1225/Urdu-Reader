@@ -1,0 +1,11 @@
+{
+  "en_us-dev.tsv": "9d57ee7e91e9d4c92edb39f6bbea668ef8dc2a3ff96eb510d5580b2ad05d17ec",
+  "en_us-test.tsv": "74c046239374deeb60fa63f258f907388093a32bcaa3140965f70ef05c79f7ca",
+  "en_us-train.tsv": "3ccfc83672cc03a835143e325abb38b4163e3a21725bc1a7d1165bc309b95852",
+  "hi_in-dev.tsv": "cea87c57a37a0d38ed0afce30e68a35ad7b3945414648430fee09a54ca7b72ba",
+  "hi_in-test.tsv": "889e82e2875490f9533ff59ab67326fcfa01cf828fc4412758aaaa1f442a729f",
+  "hi_in-train.tsv": "fa15b11ca73fd4e8ccb6403f58cde3ac5bbdf27d9654799b3c85c26375489c78",
+  "ur_pk-dev.tsv": "80fe94d485d78e6277af6ca308c5ceb40f9a19352907cfada9ed07006ac20eed",
+  "ur_pk-test.tsv": "39cd4fd14ddcf730a9f2ddfd590181255555ba060a53506dcff598a8b9ecc476",
+  "ur_pk-train.tsv": "7fda1bd8c7e852547cf2c0a8d06fa45cbc37b09633c067056b593cbb88e94162"
+}

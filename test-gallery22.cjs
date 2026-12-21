@@ -10,7 +10,7 @@ const { pathToFileURL } = require("node:url");
     });
     p.on("pageerror", (e) => console.error(e.message));
     await p.goto(pathToFileURL("artifacts/Lafz-Reading-Room.html").href);
-    await expect(p.locator("img")).toHaveCount(6);
+    await expect(p.locator("img")).toHaveCount(8);
     expect(
       await p.evaluate(() =>
         [...document.images].every((el) => el.naturalWidth > 0),
@@ -28,7 +28,7 @@ const { pathToFileURL } = require("node:url");
     await expect(p.locator("article h1").first()).toHaveText("پل", {
       timeout: 60000,
     });
-    await expect(p.locator("body")).toHaveAttribute("data-design", "reference");
+    await expect(p.locator("body")).toHaveAttribute("data-design", "compact");
     console.log("Reading room PASS");
   } finally {
     await b.close();

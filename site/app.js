@@ -636,7 +636,7 @@ async function start() {
     if (settings[k] && !(await examplesReady(k))) settings[k] = false;
   prepareShelf();
   const design = new URLSearchParams(location.search).get("design");
-  if (["modern", "study", "reference"].includes(design))
+  if (["modern", "study", "reference", "compact"].includes(design))
     settings.layout = design;
   $("swap").onclick = switchDirection;
   for (const button of document.querySelectorAll("[data-layout]"))

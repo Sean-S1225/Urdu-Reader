@@ -1090,3 +1090,195 @@ body[data-design="study"] article.card :is(.identity, .recall) {
     padding-bottom: 8px;
   }
 }
+
+/* Compact shares Modern's palette and cards, with a separate headword column. */
+body[data-design="compact"] .wrap {
+  width: min(1180px, 94%);
+}
+body[data-design="compact"] .bar {
+  height: 60px;
+}
+body[data-design="compact"] article.card {
+  --gutter: 20px;
+  display: grid;
+  grid-template-columns: minmax(180px, 29%) minmax(0, 1fr);
+  align-content: start;
+  column-gap: var(--gutter);
+  padding: 14px var(--gutter) 14px 0;
+  background: linear-gradient(
+    to right,
+    #eff4eb calc((100% - 40px) * 0.29),
+    white 0
+  );
+  box-shadow: 0 3px 10px #244a3805;
+}
+body[data-design="compact"] article.card > * {
+  grid-column: 2;
+  margin: 0;
+  padding: 4px 0;
+}
+body[data-design="compact"] article.card > .identity {
+  grid-column: 1;
+  grid-row: 1/100;
+  margin: -14px 0;
+  background: #eff4eb;
+  border-right: 1px solid #dfe7da;
+  padding: 20px;
+}
+body[data-design="compact"] .identity > * {
+  padding: 0;
+  background: none;
+}
+body[data-design="compact"] .identity .kicker {
+  font-size: 10px;
+  gap: 6px;
+  flex-direction: column;
+}
+body[data-design="compact"] .identity .head {
+  gap: 6px 10px;
+}
+body[data-design="compact"] .head h1 {
+  width: 100%;
+  font-size: 39px;
+  text-align: start;
+  line-height: 2.2;
+}
+body[data-design="compact"] .head h1[lang="hi"] {
+  line-height: 1.65;
+  font-size: 33px;
+}
+body[data-design="compact"] .head .roman {
+  font-size: 20px;
+}
+body[data-design="compact"] .head .pos {
+  padding: 3px 8px;
+}
+body[data-design="compact"] .head .mark {
+  padding: 7px;
+  background: #fff;
+}
+body[data-design="compact"] .head .mark.on {
+  background: var(--ink);
+}
+body[data-design="compact"] .identity .counterpart {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #d6dfd2;
+}
+body[data-design="compact"] .meaning {
+  font-size: 18px;
+  line-height: 1.44;
+}
+body[data-design="compact"] article.card > .sense {
+  grid-template-columns: 23px minmax(0, 1fr);
+  gap: 10px;
+  padding: 3px 0;
+}
+body[data-design="compact"] .num {
+  font-size: 12px;
+  line-height: 22px;
+  height: 22px;
+}
+body[data-design="compact"] article.card > .shared {
+  padding: 5px 0 7px 33px;
+}
+body[data-design="compact"] .spot .sample {
+  padding: 7px 14px 10px;
+  font-size: 15px;
+}
+body[data-design="compact"] .spot .sample p {
+  font-size: 21px;
+  line-height: 2;
+  margin: 0;
+}
+body[data-design="compact"] .spot .sample em {
+  margin: 0 0 3px;
+}
+body[data-design="compact"] .grid {
+  gap: 20px;
+  grid-template-columns: minmax(0, 2.6fr) minmax(260px, 1fr);
+}
+body[data-design="compact"] .stack {
+  gap: 12px;
+}
+body[data-design="compact"] aside .card {
+  margin-bottom: 12px;
+}
+body[data-design="compact"] #out aside .row {
+  padding: 4px 0;
+}
+body[data-design="compact"] article.card summary {
+  padding: 6px 0;
+  font-size: 14px;
+}
+body[data-design="compact"] article.card .notes summary span {
+  font-size: 12px;
+}
+body[data-design="compact"] .table {
+  padding: 14px 22px;
+}
+body[data-design="compact"] .table .equiv {
+  padding: 3px 0;
+}
+body[data-design="compact"] .table h3 {
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+body[data-design="compact"] #reading:not(:empty) {
+  margin-bottom: 8px;
+}
+@media (max-width: 990px) {
+  body[data-design="compact"] .grid {
+    display: block;
+  }
+  body[data-design="compact"] aside {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 700px) {
+  body[data-design="compact"] article.card {
+    display: block;
+    background: white;
+    padding: 0 15px 10px;
+  }
+  body[data-design="compact"] article.card > .identity {
+    border: 0;
+    padding: 12px 15px;
+    margin: 0 -15px 9px;
+  }
+  body[data-design="compact"] .identity .kicker {
+    flex-direction: row;
+    align-items: baseline;
+  }
+  body[data-design="compact"] .identity .head h1 {
+    width: auto;
+    font-size: 34px;
+    line-height: 1.95;
+  }
+  body[data-design="compact"] .identity .counterpart {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  body[data-design="compact"] .counterpart [lang] {
+    font-size: 17px;
+  }
+  body[data-design="compact"] .frequency {
+    font-size: 11px;
+  }
+  body[data-design="compact"] .meaning {
+    font-size: 17px;
+  }
+  body[data-design="compact"] article.card > .sense {
+    padding: 2px 0;
+  }
+}
+@media (max-width: 470px) {
+  .designs span {
+    display: none;
+  }
+  .designs button {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+}

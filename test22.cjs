@@ -56,7 +56,7 @@ require("node:fs").mkdirSync(dir, { recursive: true });
             await p.screenshot({ path: dir + file + ".png" });
         };
         await search("خیال");
-        for (const view of ["reference", "modern", "study"]) {
+        for (const view of ["compact", "reference", "modern", "study"]) {
           await p.click('[data-layout="' + view + '"]');
           await width(1280);
           await picture(view);
@@ -150,7 +150,7 @@ require("node:fs").mkdirSync(dir, { recursive: true });
           timeout: 40000,
         });
         await expect(lang).toHaveValue("ur-en");
-        for (const view of ["study", "reference", "modern"]) {
+        for (const view of ["compact", "study", "reference", "modern"]) {
           await p.click('[data-layout="' + view + '"]');
           for (const word of [
             "پڑھنا",

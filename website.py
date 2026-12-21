@@ -8,6 +8,7 @@ from coverage13 import wikirows
 from distribution import verify
 from previews import previews
 from companions import REPORT, STANDARD, OUT, LANG
+import review30
 import paradigms, details17, reader18, english27
 from reader14 import apply_local
 from functools import lru_cache
@@ -130,6 +131,7 @@ def payload(profile):
         if Path("reports/m17/mono18.json").exists():
             reader18.apply(entries)
     print("Paradigms", paradigms.attach(entries, tables_by_id()))
+    print("Withdrawn lookup spellings", review30.screen(entries.values()))
     for eid, e in entries.items():
         e["c"] = sorted(counterparts[e["l"], eid if e["l"] == "hi" else e["w"]])
     parallel = (
@@ -239,7 +241,7 @@ if __name__ == "__main__":
     args = cli.parse_args()
     for profile in ("web", "local"):
         build(profile, args.shell_only)
-    for layout in ("reference", "modern", "study"):
+    for layout in ("compact", "reference", "modern", "study"):
         href = "Lafz.html?design=" + layout + "#word/خیال"
         (OUT / f"Lafz-{layout.title()}.html").write_text(
             f'<!doctype html><meta charset="utf-8"><title>Lafz · {layout}</title>'

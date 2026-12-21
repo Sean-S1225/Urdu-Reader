@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'">
+<title>Lafz · Script lab</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ed;color:#153c39;font:16px/1.55 system-ui}main,header>div{width:min(960px,92%);margin:auto}
+header{background:#153c39;color:#fff8e7;padding:28px 0}h1,h2{font:normal 32px Georgia;margin:4px 0 14px}h2{font-size:25px;margin:26px 0 10px}
+p{margin:5px 0}header p{max-width:750px;font-size:15px}
+small,label{color:#55656b;font-size:13px}
+label{display:block;font-weight:600;margin:4px 0}
+article,.tools{background:#fff;border:1px solid #dddcd3;border-radius:15px;padding:20px 24px;margin-bottom:14px;overflow-wrap:anywhere}
+.eyebrow{color:#f5ce8b;font-size:12px;letter-spacing:.14em;font-weight:650}
+select,input,button{border:1px solid #c9cfc9;padding:10px;border-radius:8px;background:white;color:#123936;font:inherit;min-width:0;max-width:100%}
+button{cursor:pointer}button:hover{background:#e8f1eb}input{width:100%;font-size:18px}button,select{font-size:14px}button:disabled{opacity:.45}
+[lang=ur]{font:23px/2.35 LafzUr,serif}[lang=hi]{font:22px/1.7 LafzHi,sans-serif}
+.tools,.flex,.tokens,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tools>input{flex:1 1 230px}nav{justify-content:space-between;margin:12px 0}
+.flex{justify-content:space-between}
+.split{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:12px 0}
+.split>div{background:#f8f6f1;border-radius:10px;padding:14px;min-width:0}
+.split>div+div{background:#ecf4ef}
+.doubt,.warn,a{color:#9c401e}
+.doubt{background:#fcf0e5;padding:7px;border-radius:6px}
+.tokens>div{display:grid;padding:8px 12px;background:#f7f7f5;border-radius:8px;min-width:75px;text-align:center}
+summary{cursor:pointer;font-size:14px;font-weight:600;margin:10px 0}pre{white-space:pre-wrap;font-size:12px}
+footer{margin:40px 0}
+@media(max-width:620px){.split{grid-template-columns:1fr}article,.tools{padding:14px}select{flex:1}}
+</style>
+<header><div><span class="eyebrow">LAFZ &nbsp; / &nbsp; RESEARCH</span><h1>Across scripts</h1><p>Inspect dictionary links and experimental sentence readings. A spelling match can have different meanings. These drafts are unverified and the source examples are unfiltered.</p></div></header>
+<main>
+<h2>Try a word or phrase</h2>
+<article>
+<label for="phrase">Urdu or Hindi · spelling links only</label>
+<input id="phrase" dir="auto" value="فہرست" maxlength="200">
+<nav id="trials"><button>فہرست</button><button>आम</button><button>پل</button><button>پھول</button><button>मैं</button><button>کتاب</button></nav>
+<div id="choices"></div>
+<small>Only explicit links from Hindi articles are shown. Sentence drafts below can also use a source romanization. Neither method translates vocabulary.</small>
+</article>
+<h2>Explore the sentences</h2>
+<div class="tools"><input id="filter" dir="auto" aria-label="Search examples" placeholder="Search either script, reading or English">
+<select id="from" aria-label="From"><option value="">Both directions</option><option value="hi">Hindi → Urdu</option><option value="ur">Urdu → Hindi</option></select>
+<select id="status" aria-label="Status"><option value="yes">Complete drafts</option><option value="skip">Withheld</option><option value="same">Matches comparator</option><option value="diff">Differs from comparator</option><option value="all">Everything</option></select></div>
+<nav><button id="prev">← Previous</button><small id="count"></small><button id="next">Next →</button></nav>
+<section id="results"></section>
+<footer>Original examples and spelling links from <a href="https://en.wiktionary.org/">Wiktionary contributors</a> via Kaikki, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Derived readings by Lafz under the same license. Each example links to the article and its attribution history.<details><summary>Font licenses</summary><pre id="license"></pre></details></footer>
+</main>
+<script>
+const {rows,bank,licenses}=/*PAYLOAD*/null;
+const $=k=>document.getElementById(k),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const label={hi:"Hindi",ur:"Urdu"},other=l=>l==="hi"?"ur":"hi",script=w=>/[ऀ-ॿ]/u.test(w)?"hi":"ur";
+const fold=w=>w.normalize("NFC").replace(/[ـً-ْٰ٘]/gu,"").replaceAll("ي","ی").replaceAll("ك","ک").toLowerCase().trim();
+const text=(w,l)=>'<div dir="auto" lang="'+l+'">'+esc(w)+'</div>';
+const link=(src,name)=>/^https:\/\/en\.wiktionary\.org\//.test(src)?'<a rel="noreferrer" target="_blank" href="'+esc(src)+'">'+name+' ↗</a>':"";
+$("license").textContent=typeof licenses==="string"?licenses:JSON.stringify(licenses,null,2);
+function tryIt(){
+  const input=$("phrase"),words=fold(input.value).match(/[ऀ-ॣॱ-ॿ]+|[ء-غـ-ْٰ٘ٹ-ۓ]+/gu)||[];
+  input.lang=words.length?script(words[0]):"en";
+  $("choices").innerHTML=words.map(w=>{
+    const [pick,reason,options]=bank[w]||[null,"unknown",[]];
+    return '<div class="split"><div><small>Original</small>'+text(w,script(w))+'</div><div><small>'+(pick?"Single link · check context":options.length?"Needs context":"No direct link")+'</small>'+options.map(([c,readings,glosses])=>text(c,other(script(w)))+'<small>'+esc(readings.join(", "))+' · '+esc(glosses.join(" / "))+'</small>').join("")+'</div></div>';
+  }).join("")||'<p class="warn">Enter Urdu or Devanagari to check the spelling links.</p>';
+}
+$("phrase").oninput=tryIt;
+$("trials").onclick=e=>{if(e.target.closest("button")){$("phrase").value=e.target.textContent;tryIt()}};
+tryIt();
+let page=0,matched=[];
+const latin=w=>fold(w).normalize("NFD").replace(/\p{M}/gu,"");
+function search(){
+ page=0;
+ const key=fold($("filter").value),f=$("from").value,k=$("status").value;
+ matched=rows.filter(r=>(!f||r.lang===f)&&({yes:!!r.draft,skip:!r.draft,same:r.draft&&r.equal,diff:r.draft&&r.ref&&!r.equal,all:true})[k]&&(!key||fold([r.text,r.draft,r.en,r.ref].join(" ")).includes(key)||(/^[a-z]/.test(key)&&latin(r.roman).includes(latin(key)))));
+ draw();
+}
+function draw(){
+ const start=page*10;
+ $("count").textContent=matched.length?(start+1)+"–"+Math.min(start+10,matched.length)+" of "+matched.length:"No matches";
+ $("prev").disabled=!page;$("next").disabled=start+10>=matched.length;
+ $("results").innerHTML=matched.slice(start,start+10).map(r=>'<article><div class="flex"><strong>'+esc(r.en)+'</strong>'+link(r.source,"Source")+'</div><p><i>'+esc(r.roman)+'</i></p><div class="split"><div><small>Original · '+label[r.lang]+'</small>'+text(r.text,r.lang)+'</div><div><small>Draft · '+label[other(r.lang)]+'</small>'+(r.draft?text(r.draft,other(r.lang)):'<p class="warn">Withheld · '+(r.mixed?"mixed script":"unresolved words")+'</p>')+'</div></div>'+
+ (r.ref?'<small>Same English translation · '+link(r.ref_source,"comparison")+(r.draft?(r.equal?" · same normalized words":" · different wording or error"):"")+'</small>'+text(r.ref,other(r.lang)):"")+
+ '<details><summary>Word evidence · '+r.trace.length+'</summary><div class="tokens">'+r.trace.map(([w,rom,t,how])=>'<div>'+text(w,r.lang)+'<small>'+esc(rom)+'</small>'+(t?text(t,other(r.lang)):"—")+'<small class="'+(t?"":"doubt")+'">'+esc(how)+'</small></div>').join("")+'</div></details></article>').join("");
+}
+$("prev").onclick=()=>{page--;draw()};$("next").onclick=()=>{page++;draw()};
+for(const id of ["filter","from","status"])$(id).oninput=search;
+search();
+</script></html>

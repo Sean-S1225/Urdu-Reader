@@ -50,8 +50,11 @@ def predict(lang, word, pos, gender=None):
             cls, direct, oblique = "f-ii", base + ("اں" if ur else "ाँ"), word
         elif not vowel_final:
             cls, direct, oblique, base = gender + "-consonant", word, word, word
+            # A dependent vowel replaces the final virama on suffixed forms.
+            if not ur and word.endswith("्"):
+                base = word[:-1]
             if gender == "f":
-                direct += "یں" if ur else "ें"
+                direct = base + ("یں" if ur else "ें")
         else:
             return "", {}
         return (

@@ -14,6 +14,15 @@ class TestMorphology(unittest.TestCase):
             self.assertEqual(forms["direct plural"], plural)
             self.assertEqual(forms["oblique plural"], oblique)
 
+    def test_halant(self):
+        forms = predict("hi", "विद्युत्", "noun", "f")[1]
+        self.assertEqual(forms["direct plural"], "विद्युतें")
+        self.assertEqual(forms["oblique singular"], "विद्युत्")
+        self.assertEqual(forms["oblique plural"], "विद्युतों")
+        forms = predict("hi", "भगवान्", "noun", "m")[1]
+        self.assertEqual(forms["direct plural"], "भगवान्")
+        self.assertEqual(forms["vocative plural"], "भगवानो")
+
     def test_withhold(self):
         self.assertFalse(predict("ur", "فہرست", "noun")[1])
         self.assertFalse(predict("hi", "सुंदर", "adj")[1])

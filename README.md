@@ -2,6 +2,10 @@
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
+**[Three reading views, directional search and script experiments](docs/reading22.md)** · [Cross-script evaluation](docs/cross24.md) · [Morphology](docs/morphology26.md) · [Audio plan](docs/audio28.md)
+
+After the local build and visual tests, open `artifacts/Lafz-Reading-Room.html` to compare designs or `artifacts/Lafz-Script-Lab.html` to inspect experimental conversions.
+
 **[Lafz reading improvements, Urdu packs and searchable Platts](docs/milestone17.md)** · [Mobile prototype and source review](docs/beta17.md)
 
 **[Milestone 16 · Lafz website, screenshot feedback, concept audit and OCR benchmark](docs/milestone16.md)**

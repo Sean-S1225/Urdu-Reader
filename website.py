@@ -8,7 +8,7 @@ from coverage13 import wikirows
 from distribution import verify
 from previews import previews
 from companions import REPORT, STANDARD, OUT, LANG
-import paradigms, details17, reader18
+import paradigms, details17, reader18, english27
 from reader14 import apply_local
 from functools import lru_cache
 
@@ -207,11 +207,18 @@ def build(profile, shell_only=False):
                 .read_text()
                 .replace("/*LICENSES*/ null", json.dumps(licenses)),
             )
+            .replace("/*DIRECTIONS*/", Path("site/directions.js").read_text())
             .replace("/*PAGES*/", Path("site/pages.js").read_text())
             .replace("/*READING*/", Path("site/reading.js").read_text())
             .replace("/*PARADIGMS*/", Path("site/paradigms.js").read_text())
             .replace("/*SOURCES*/", Path("site/sources.js").read_text())
             .replace("/*ENGLISH*/", Path("site/english.js").read_text())
+            .replace(
+                "/*WORDNET*/ null",
+                json.dumps(english27.exceptions(), separators=(",", ":")).replace(
+                    "<", "\\u003c"
+                ),
+            )
             .replace("/*SENTENCES*/", Path("site/sentences.js").read_text()),
         )
         .replace("DATA_HERE", encoded)
@@ -232,3 +239,10 @@ if __name__ == "__main__":
     args = cli.parse_args()
     for profile in ("web", "local"):
         build(profile, args.shell_only)
+    for layout in ("reference", "modern", "study"):
+        href = "Lafz.html?design=" + layout + "#word/خیال"
+        (OUT / f"Lafz-{layout.title()}.html").write_text(
+            f'<!doctype html><meta charset="utf-8"><title>Lafz · {layout}</title>'
+            f'<meta http-equiv="refresh" content="0;url={href}">'
+            f'<a href="{href}">Open Lafz · {layout}</a>'
+        )

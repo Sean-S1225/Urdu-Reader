@@ -64,6 +64,7 @@ function englishIndex() {
       examplesByWord.set(word, usage(word) + 1);
   }
   for (const t of db.tables) {
+    addTableReading(t);
     add(tables, norm(t[0]), t);
     add(byTarget, norm(t[4]), t);
   }
@@ -152,10 +153,10 @@ function groupTables(items) {
   });
 }
 function sourceMatches(allow = settings.tables) {
-  const matches = tableRows(byTarget, norm(query), allow);
+  const matches = tableRows(byTarget, norm(lookup), allow);
   const forms =
     allow && settings.Reader && !matches.length
-      ? [...(formTargets.get(norm(query)) || [])].filter(
+      ? [...(formTargets.get(norm(lookup)) || [])].filter(
           ({ word }) => tableRows(byTarget, norm(word), allow).length,
         )
       : [];
@@ -179,11 +180,11 @@ function sourceMatches(allow = settings.tables) {
   if (!matches.length) return "";
   return (
     '<section class="card">' +
-    (!find(query).length
+    (!find(lookup).length
       ? '<div class="kicker">' +
         L[matches[0][3]] +
         ' · translation match</div><div class="head">' +
-        tag(query, matches[0][3]) +
+        tag(lookup, matches[0][3]) +
         "</div>"
       : "") +
     '<h3>Listed in English translation tables</h3><p class="note">Each English entry lists this spelling for the sense shown.</p>' +
@@ -353,6 +354,7 @@ function renderEnglish(tablesForWord, hits, extra = false) {
   return (
     '<div class="stack"><div>' +
     title +
+    baseLinks() +
     "</div>" +
     content +
     captionLinks(norm(query)) +
@@ -419,4 +421,48 @@ function englishSuggestions(text) {
   );
   for (const k of candidates.slice(0, 5 - matches.length)) addRow(k);
   return matches.join("");
+}
+
+// Always preserve the surface search and the reader's choice of destination.
+const exceptions = /*WORDNET*/ null;
+function baseWords(n) {
+  if (!/^[a-z]{3,40}$/.test(n)) return [];
+  const choices = new Set(
+    Object.hasOwn(exceptions.forms, n) ? exceptions.forms[n] : [],
+  );
+  for (const [ending, additions] of [
+    ["ies", ["y"]],
+    ["es", [""]],
+    ["s", [""]],
+    ["ied", ["y"]],
+    ["ed", ["", "e"]],
+    ["ing", ["", "e"]],
+  ]) {
+    if (!n.endsWith(ending)) continue;
+    const stem = n.slice(0, -ending.length);
+    for (const end of additions) choices.add(stem + end);
+    if (["ed", "ing"].includes(ending) && /(.)\1$/u.test(stem))
+      choices.add(stem.slice(0, -1));
+  }
+  return [...choices].filter(
+    (w) =>
+      w.length > 1 &&
+      (tableRows(tables, w).length || reverseHits(w).some((h) => h.score < 3)),
+  );
+}
+function baseLinks() {
+  const words = baseWords(norm(query));
+  if (!words.length) return "";
+  return (
+    '<div class="baseWords">Possible base ' +
+    (words.length === 1 ? "word" : "words") +
+    " " +
+    words
+      .map(
+        (w) =>
+          '<button data-english="' + esc(w) + '">' + esc(w) + " →</button>",
+      )
+      .join("") +
+    "</div>"
+  );
 }

@@ -53,8 +53,10 @@ function marked(text, ranges, format = esc) {
 function sentences() {
   const quoted = /^["“].+["”]$/u.test(query);
   const kind = quoted ? "exact" : matchMode;
-  const n = norm(quoted ? query.slice(1, -1) : query);
+  const n = norm(quoted ? query.slice(1, -1) : lookup);
   const native = nativeScript.test(n);
+  const dotted =
+    kind === "forms" && n.includes("़") ? n.replaceAll("़", "") : "";
   const inflected = new Set(),
     readings = new Set();
   if (native && n && kind === "forms") {
@@ -69,6 +71,9 @@ function sentences() {
     const [text, en, r] = x;
     const partial = kind === "partial";
     const hits = native ? spans(text, n, norm, partial) : [];
+    const alternate =
+      !!dotted && !hits.length && !!spans(text, dotted, norm).length;
+    if (alternate) hits.push(...spans(text, dotted, norm));
     const enHits = nativeScript.test(n) ? [] : spans(en, n, norm, partial);
     const romHits = [];
     const direct = hits.length || enHits.length;
@@ -107,6 +112,7 @@ function sentences() {
       hits,
       enHits,
       romHits,
+      alternate,
       rank: rank + (wiki ? 4 : 0),
     });
   }
@@ -148,57 +154,66 @@ function sentences() {
     "</select><button data-settings>Choose sources →</button></div>" +
     res
       .slice(0, limit)
-      .map(({ e, sense, x, p, wiki, hits, enHits, romHits, rank }) => {
-        const [text, en, r, , labels] = x;
-        const creditLine = wiki
-          ? wikiCredit(wiki)
-          : p
-            ? "Tatoeba · " +
-              url(
-                "https://tatoeba.org/en/sentences/show/" + p[1],
-                p[3] + " #" + p[1],
-              ) +
-              " " +
-              url(
-                "https://tatoeba.org/en/sentences/show/" + p[4],
-                p[6] + " #" + p[4],
-              ) +
-              " · CC BY 2.0 FR"
-            : 'Example from <button class="token" data-word="' +
-              esc(e.w) +
-              '">' +
-              tag(e.w, e.l) +
-              "</button> · " +
-              url(sense.u, "Wiktionary");
-        return (
-          '<section class="sentence"><div class="sample"><p lang="' +
-          (e?.l || wiki?.[0] || p[0]) +
-          '" dir="auto">' +
-          marked(text, hits, readable) +
-          "</p>" +
-          (r && settings.romanization
-            ? "<em>" + marked(r, romHits) + "</em>"
-            : "") +
-          (labels.length
-            ? "<small>" + esc(labels.join(", ")) + "</small> "
-            : "") +
-          (wiki
-            ? ""
-            : settings.translations
-              ? marked(en, enHits)
-              : "<details><summary>Show translation</summary>" +
-                marked(en, enHits) +
-                "</details>") +
-          '</div><div class="meta">' +
-          ([0.5, 3].includes(rank)
-            ? '<span class="tag">Form match</span>'
-            : "") +
-          creditLine +
-          "</div></section>"
-        );
-      })
+      .map(
+        ({ e, sense, x, p, wiki, hits, enHits, romHits, rank, alternate }) => {
+          const [text, en, r, , labels] = x;
+          const creditLine = exampleCredit({ e, sense, p, wiki });
+          return (
+            '<section class="sentence"><div class="sample"><p lang="' +
+            (e?.l || wiki?.[0] || p[0]) +
+            '" dir="auto">' +
+            marked(text, hits, readable) +
+            "</p>" +
+            (r && settings.romanization
+              ? "<em>" + marked(r, romHits) + "</em>"
+              : "") +
+            (labels.length
+              ? "<small>" + esc(labels.join(", ")) + "</small> "
+              : "") +
+            (wiki
+              ? ""
+              : settings.translations
+                ? marked(en, enHits)
+                : "<details><summary>Show translation</summary>" +
+                  marked(en, enHits) +
+                  "</details>") +
+            '</div><div class="meta">' +
+            (alternate
+              ? '<span class="tag">Spelling without nukta · check meaning</span>'
+              : "") +
+            ([0.5, 3].includes(rank)
+              ? '<span class="tag">Form match</span>'
+              : "") +
+            creditLine +
+            "</div></section>"
+          );
+        },
+      )
       .join("") +
     more(res.length) +
     "</section>"
   );
+}
+
+function exampleCredit({ e, sense, p, wiki }) {
+  return wiki
+    ? wikiCredit(wiki)
+    : p
+      ? "Tatoeba · " +
+        url(
+          "https://tatoeba.org/en/sentences/show/" + p[1],
+          p[3] + " #" + p[1],
+        ) +
+        " " +
+        url(
+          "https://tatoeba.org/en/sentences/show/" + p[4],
+          p[6] + " #" + p[4],
+        ) +
+        " · CC BY 2.0 FR"
+      : 'Example from <button class="token" data-word="' +
+        esc(e.w) +
+        '">' +
+        tag(e.w, e.l) +
+        "</button> · " +
+        url(sense.u, "Wiktionary");
 }

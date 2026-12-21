@@ -18,7 +18,7 @@ async function examplesReady(key) {
     return false;
   }
 }
-function destination(view, t = "", l = lang.value) {
+function destination(view, t = "", l = direction.value) {
   if (view === "home") return online ? "/" : "#home";
   const part = encodeURIComponent(t);
   const options = new URLSearchParams();
@@ -40,10 +40,7 @@ function currentPage() {
     : [location.pathname.slice(1), location.search];
   const params = new URLSearchParams(search);
   const [view, ...parts] = path.split("/");
-  if (view !== "saved")
-    lang.value = ["hi", "ur"].includes(params.get("lang"))
-      ? params.get("lang")
-      : "";
+  if(view!=="saved")setDirection(params.get("lang") || (!view || view==="home" ? settings.direction||"" : ""));
   if (view === "sent" || view === "sentences")
     matchMode = ["partial", "exact"].includes(params.get("match"))
       ? params.get("match")

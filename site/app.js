@@ -2,8 +2,7 @@
 const $ = (s) => document.getElementById(s),
   q = $("q"),
   out = $("out"),
-  sg = $("suggest"),
-  lang = $("language");
+  sg = $("suggest");
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const icons = {
@@ -117,6 +116,7 @@ function index() {
   for (const e of entries) {
     e.n = norm(e.w);
     e.roman = latin(e.r);
+    addSpelling(e);
     add(keys, e.n, e);
     for (const [surface] of e.f) add(keys, norm(surface), e);
     if (e.w.includes(" "))
@@ -253,7 +253,7 @@ function credit(e, s) {
 }
 function entry(e) {
   const marked = saved.includes(e.w),
-    match = e.f.find(([f]) => norm(f) === norm(query) && e.n !== norm(query));
+    match = e.f.find(([f]) => norm(f) === norm(lookup) && e.n !== norm(lookup));
   const title =
     {
       Reader: "Urdu Reader",
@@ -263,7 +263,7 @@ function entry(e) {
       Editorial: "Urdu Editorial",
     }[e.k] || "Hindustani Extended";
   return (
-    '<article class="card"><div class="kicker">' +
+    '<article class="card"><div class="identity"><div class="kicker">' +
     title +
     frequencyLabel(e.w, true) +
     '</div><div class="head"><h1 dir="auto" lang="' +
@@ -286,20 +286,23 @@ function entry(e) {
     (match
       ? '<p class="note">' + tag(match[0], e.l) + " · " + esc(match[1]) + "</p>"
       : "") +
-    (e.l === "hi" && e.c.length
-      ? '<div class="meta">Urdu ' +
+    (e.c.length
+      ? '<div class="counterpart">Linked ' +
+        L[other(e.l)] +
+        " " +
         e.c
           .map(
             (w) =>
               '<button data-word="' +
               esc(w) +
               '">' +
-              tag(w, "ur") +
+              tag(w, other(e.l)) +
               "</button>",
           )
           .join("") +
         "</div>"
       : "") +
+    '</div><button class="recall" aria-pressed="false">Hide meanings</button>' +
     inlineSenses(e) +
     notesFor(e) +
     paradigm(e) +
@@ -330,13 +333,7 @@ function aside(e) {
   const phrases = unique([...(related.get(e.n) || [])].filter(enabled));
   return (
     "<aside>" +
-    card(
-      "Other script",
-      e.c.map((w) => jump(w, other(e.l), L[other(e.l)])).join("") +
-        (e.c.length
-          ? "<small>Spelling linked by a Hindi entry on English Wiktionary. Meanings can differ.</small>"
-          : ""),
-    ) +
+    linkedExamples(e) +
     card(e.grid ? "Lookup spellings" : "Word forms", fold(list)) +
     card(
       "Expressions",
@@ -363,10 +360,10 @@ function aside(e) {
 /*ENGLISH*/
 /*SOURCES*/
 /*PARADIGMS*/
-function readerResults(a = find(query), withAside = true) {
+function readerResults(a = find(lookup), withAside = true) {
   if (!a.length) {
-    let near = unique(find(query, true)).sort(searchSort).slice(0, 5);
-    const close = nearby(query).filter((e) => !near.some((x) => x.n === e.n));
+    let near = unique(find(lookup, true)).sort(searchSort).slice(0, 5);
+    const close = nearby(lookup).filter((e) => !near.some((x) => x.n === e.n));
     return (
       '<div class="card"><h2>No exact match in active dictionaries for ' +
       esc(query) +
@@ -382,7 +379,7 @@ function readerResults(a = find(query), withAside = true) {
   let first = unique(a);
   let choices =
     first.length > 1
-      ? a[0].n === norm(query)
+      ? a[0].n === norm(lookup)
         ? '<details class="card matchList"><summary>Other matches · ' +
           (first.length - 1) +
           "</summary>" +
@@ -405,13 +402,24 @@ function readerResults(a = find(query), withAside = true) {
 function more(n) {
   return n > limit ? '<button class="more">Show more ↓</button>' : "";
 }
+/*DIRECTIONS*/
 /*READER*/
 /*PAGES*/
 /*READING*/
 /*SENTENCES*/
+function applyLayout() {
+  document.body.dataset.design = settings.layout || "modern";
+  for (const b of document.querySelectorAll("[data-layout]"))
+    b.setAttribute(
+      "aria-pressed",
+      String(b.dataset.layout === document.body.dataset.design),
+    );
+}
 function render() {
   document.body.classList.toggle("home", mode === "home");
   applyTypeface();
+  applyLayout();
+  resolveLookup();
   setSearchScript();
   sharePage();
   closeSuggestions();
@@ -420,13 +428,21 @@ function render() {
   q.placeholder =
     mode === "sent"
       ? "Search sentences and translations…"
-      : "Search English, Urdu or Hindi…";
+      : romanInput()
+        ? "Search " + L[lang.value] + " or Roman " + L[lang.value] + "…"
+        : direction.value
+          ? "Search English…"
+          : "Search English, Urdu, Hindi or romanization…";
+  localizeControls();
   document.title = (query ? query + " · " : "") + "Lafz";
   out.innerHTML =
     mode === "home"
       ? home()
       : mode === "sent"
-        ? sentences()
+        ? interpretation +
+          (romanInput() && query && !nativeScript.test(lookup)
+            ? ""
+            : sentences())
         : mode === "saved"
           ? '<div class="card"><h2>Saved words</h2>' +
             (saved.length
@@ -438,7 +454,12 @@ function render() {
               : "Save words with the bookmark beside each entry.") +
             "</div>" +
             historyList()
-          : dictionary();
+          : interpretation +
+            (romanInput() && !nativeScript.test(lookup)
+              ? ""
+              : crossInput()
+                ? crossResults()
+                : dictionary());
   readingLinks();
   if (mode === "sent") restoreCell();
 }
@@ -450,8 +471,7 @@ function route() {
   } catch {
     query = "";
   }
-  if (!query && mode === "word") query = lang.value === "hi" ? "ख़याल" : "خیال";
-  if (mode === "home") lang.value = "";
+  if (!query && mode === "word") mode = "home";
   q.value = query;
   recordLookup();
   limit = 25;
@@ -506,6 +526,7 @@ function panel() {
       )
       .join("") +
     '<h3 id="preferences">Reading preferences</h3>' +
+    localePicker() +
     scriptSettings() +
     Object.entries({
       history: "Keep my last 10 dictionary searches on this device",
@@ -528,7 +549,12 @@ function panel() {
     "<details><summary>Noto fonts · SIL Open Font License</summary><pre>" +
     esc(fontLicenses) +
     "</pre></details>" +
-    "<p>English tables list translations by sense. Latin letters search English translations and glosses. Enter Urdu or Hindi in its own script. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
+    (exceptions.license
+      ? "<details><summary>English word forms · WordNet 3.0</summary><pre>" +
+        esc(exceptions.license) +
+        "</pre></details>"
+      : "") +
+    "<p>English tables list translations by sense. Auto checks English first, then tries romanization. Choose Urdu or Hindi as the input to force a Roman reading. Related spelling links can have different meanings. Base-word suggestions use spelling rules and available WordNet exceptions. Within a sense, uncommon labels sort later. Matching Reader glosses, Wikipedia rank and dictionary examples help break ties. Lower ranks mean more occurrences of the spelling across all senses. Wikipedia favors names and encyclopedic topics. Ranks appear for single words in five or more articles within the first 100,000 ranks.</p>" +
     "<p>Frequency · Urdu and Hindi Wikipedia contributors, November 2023. Normalized token counts from " +
     url(
       "https://huggingface.co/datasets/wikimedia/wikipedia",
@@ -564,7 +590,7 @@ function suggest() {
   sg.innerHTML =
     q.value.trim() && mode !== "sent"
       ? !nativeScript.test(q.value)
-        ? englishSuggestions(q.value)
+        ? offerRoman(q.value)
         : unique(find(q.value, true))
             .sort(searchSort)
             .slice(0, 5)
@@ -609,30 +635,49 @@ async function start() {
   for (const k of ["wiki", "parallel"])
     if (settings[k] && !(await examplesReady(k))) settings[k] = false;
   prepareShelf();
-  const compact = matchMedia("(max-width: 780px)");
-  function resize() {
-    lang.options[0].text = compact.matches ? "Both" : "Both languages";
-  }
-  compact.addEventListener("change", resize);
-  resize();
+  const design = new URLSearchParams(location.search).get("design");
+  if (["modern", "study", "reference"].includes(design))
+    settings.layout = design;
+  $("swap").onclick = switchDirection;
+  for (const button of document.querySelectorAll("[data-layout]"))
+    button.onclick = () => {
+      settings.layout = button.dataset.layout;
+      remember();
+      applyLayout();
+      if (new URLSearchParams(location.search).has("design")) {
+        const link = new URL(location.href);
+        link.searchParams.set("design", settings.layout);
+        history.replaceState(null, "", link);
+      }
+    };
   q.disabled = false;
   $("sources").onclick = $("credits").onclick = panel;
   $("close").onclick = () => $("panel").close();
-  $("word").onclick = () =>
-    go("word", mode === "word" ? query : originCell?.query || "");
-  $("sent").onclick = () => go("sent", mode === "word" ? query : "");
+  $("word").onclick = () => go("word", originCell?.query || q.value.trim());
+  $("sent").onclick = () => go("sent", q.value.trim());
   $("saved").onclick = () => go("saved");
   $("search").onsubmit = (ev) => {
     ev.preventDefault();
     if (selection >= 0 && !sg.hidden) sg.children[selection].click();
-    else go(mode === "sent" ? "sent" : "word", q.value.trim());
+    else {
+      adaptDirection(q.value);
+      go(mode === "sent" ? "sent" : "word", q.value.trim());
+    }
   };
   $("clear").onclick = () => {
     q.value = "";
     q.focus();
     suggest();
   };
-  lang.onchange = () => go(mode === "sent" ? "sent" : "word", q.value.trim());
+  direction.onchange = () => {
+    setDirection(direction.value);
+    const script = scriptOf(q.value);
+    changeDirection(
+      script !== "en" && lang.value && script !== lang.value
+        ? ""
+        : q.value.trim(),
+    );
+  };
   out.onchange = (ev) => {
     if (ev.target.id === "match-mode") {
       matchMode = ev.target.value;
@@ -682,6 +727,12 @@ async function start() {
     const b = ev.target.closest("button");
     if (!ev.target.closest(".field")) closeSuggestions();
     if (!b) return;
+    if (b.classList.contains("recall")) {
+      const hidden = b.closest("article").classList.toggle("concealed");
+      b.textContent = hidden ? "Reveal meanings" : "Hide meanings";
+      b.setAttribute("aria-pressed", String(hidden));
+      return;
+    }
     if ("wiki" in b.dataset) {
       const at = [...out.querySelectorAll(".paradigm")].indexOf(
         b.closest(".paradigm"),
@@ -708,13 +759,23 @@ async function start() {
       return;
     }
     if (b.dataset.move) return moveSource(b);
+    if (b.dataset.native) {
+      setDirection(b.dataset.native + "-en");
+      go("word", lookup);
+      return;
+    }
     if (b.dataset.english) {
+      if (romanInput()) setDirection(lang.value);
       closeSuggestions();
       go("word", b.dataset.english);
     }
     if (b.dataset.word) {
       closeSuggestions();
-      if (!sg.contains(b)) lang.value = "";
+      const l = scriptOf(b.dataset.word);
+      if (direction.value && (!sg.contains(b) || !crossInput())) {
+        if (l === "en") setDirection(lang.value);
+        else setDirection(l + "-en");
+      }
       go("word", b.dataset.word);
     }
     if (b.dataset.sentence) followExamples(b);
@@ -731,6 +792,12 @@ async function start() {
     }
   });
   $("inside").onchange = async (ev) => {
+    if (ev.target.id === "locale") {
+      settings.locale = ev.target.value;
+      remember();
+      render();
+      return;
+    }
     if (ev.target.dataset.visibility) return changeShelf(ev.target);
     if (ev.target.dataset.set) {
       const el = ev.target;

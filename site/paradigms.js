@@ -1,7 +1,7 @@
 function paradigm(e) {
   if (!e.grid) return "";
   const counts = activeCorpus().index;
-  const searched = norm(query);
+  const searched = norm(lookup);
   const highlight = e.p !== "noun" || searched !== norm(e.w);
   function cell(w) {
     const count = counts.get(norm(w))?.size || 0;

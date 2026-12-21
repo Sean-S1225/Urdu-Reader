@@ -115,11 +115,14 @@ const fs = require("node:fs");
         await search("خوشبوئیں", "خوشبو");
         await search("मुलाकात", "without nukta");
       } else {
-        await search("मुलाकात", "Similar spellings");
-        await out.locator('[data-word="मुलाक़ात"]').click();
+        await search("मुलाकात", "Similar spelling");
+        await expect(out.locator("article h1").first()).toHaveText("मुलाक़ात");
       }
       await expect(out).toContainText("Hindi Reader");
-      await search("kitAAb", "No English matches");
+      await search("kitAAb", "کتاب");
+      await p.locator("#language").selectOption("ur");
+      await expect(out).toContainText("No English matches");
+      await p.locator("#language").selectOption("");
       await search("كتاب", "Urdu Reader");
       for (const [w, form] of [
         ["پڑھنا", "پڑھتی ہوں"],
@@ -162,8 +165,10 @@ const fs = require("node:fs");
       }
       await search("کتابوں", "plural");
       await search("किताबों", "I am writing a book.");
+      await p.locator("#language").selectOption("hi");
       await search("aam", "English lookup");
       await expect(out.locator("article")).toHaveCount(0);
+      await p.locator("#language").selectOption("");
       await search("آم", "Urdu Reader");
       await expect(out.locator("article").first()).toContainText("mango");
       expect(

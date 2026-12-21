@@ -215,7 +215,7 @@ function extraCard(k, items, native) {
   );
 }
 function dictionary() {
-  const n = norm(query),
+  const n = norm(lookup),
     native = nativeScript.test(n);
   const visible = [],
     optional = [];
@@ -228,7 +228,11 @@ function dictionary() {
   );
   const matches = [...(keys.get(n) || [])]
     .filter((e) => !lang.value || lang.value === e.l)
-    .sort((a, b) => Number(b.n === n) - Number(a.n === n));
+    .sort(
+      (a, b) =>
+        Number(b === preferredEntry) - Number(a === preferredEntry) ||
+        Number(b.n === n) - Number(a.n === n),
+    );
   const hits = native ? [] : reverseHits(n, true);
   if (!native)
     visible.push(
@@ -247,7 +251,15 @@ function dictionary() {
     else if (k === "tables") {
       if (native) {
         const html = sourceMatches(true);
-        if (html) draw = () => html;
+        if (html)
+          draw = () =>
+            state("tables") === "show" && find(lookup).length
+              ? '<details class="card moreTables"><summary>English translation tables · ' +
+                tableRows(byTarget, n).length +
+                " linked senses</summary>" +
+                html +
+                "</details>"
+              : html;
       } else if (!settings.tables) {
         const a = tableRows(tables, n, true);
         if (a.length) draw = () => renderEnglish(a, []);

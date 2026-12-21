@@ -94,42 +94,179 @@ function notesFor(e) {
         e.notes +
         '"><summary>Word details <span>Pronunciation, origins and related words where available</span></summary><div class="wordNotes"></div></details>';
 }
-function inlineSenses(e) {
-  const credits = e.s.map((s) => credit(e, s));
-  const shared =
-    ["Reader", "Hindi"].includes(e.k) &&
-    credits.length > 1 &&
-    credits.every((c) => c === credits[0]);
+// A preview is selected once per entry. Keep spelling evidence distinct from a sense citation.
+function exampleScore({ x, e: owner, wiki }, e) {
+  const [text, en, , , labels] = x;
+  const size = text.trim().split(/\s+/u).length;
+  if (
+    size < 2 ||
+    size > 25 ||
+    text.length > 180 ||
+    /https?:|\[|\]|\p{Cc}/u.test(text) ||
+    /vulgar|obscene|offensive|derogatory|slur|sexual|violence|\b(fuck\w*|shit\w*|bitch|rape|murder\w*|kill\w*|suicide|sex|porn|naked|idiot|bloody)\b|قتل|گالی|جنسی|بلاتکار|हत्या|बलात्कार|गाली/i.test(
+      [text, en, ...labels].join(" "),
+    )
+  )
+    return Infinity;
   return (
-    e.s
+    (owner === e ? 0 : 18) +
+    (en ? 0 : 10) +
+    (wiki ? 8 : 0) +
+    Math.abs(6 - size) +
+    (/[.!?؟۔॥।]$/u.test(text.trim()) ? 0 : 4) +
+    labels.length * 2
+  );
+}
+function selectExample(e, records) {
+  let best,
+    score = Infinity;
+  for (const row of records) {
+    const value = exampleScore(row, e);
+    if (value < score) {
+      score = value;
+      best = row;
+    }
+  }
+  return best;
+}
+function excerpt(e, row) {
+  const [text, en, r] = row.x;
+  return (
+    '<div class="sample"><p dir="auto" lang="' +
+    e.l +
+    '">' +
+    marked(text, spans(text, row.variant || e.n, norm), readable) +
+    "</p>" +
+    (r && settings.romanization ? "<em>" + esc(r) + "</em>" : "") +
+    (en ? translation(en) : "") +
+    '</div><div class="meta">' +
+    exampleCredit(row) +
+    "</div>"
+  );
+}
+function entryExample(e, senseNumbers) {
+  if (!enabled(e) || !["Reader", "Hindi"].includes(e.k)) return "";
+  const index = activeCorpus().index;
+  const records = [...(index.get(e.n) || [])];
+  if (e.n.includes("़") && !records.length) {
+    const plain = e.n.replaceAll("़", "");
+    for (const item of index.get(plain) || [])
+      records.push({ ...item, variant: plain });
+  }
+  const own = settings.examples
+    ? e.s.flatMap((sense) => sense.x.map((x) => ({ e, sense, x })))
+    : [];
+  const row = selectExample(e, [...own, ...records]);
+  const button =
+    '<button class="seeAll" data-sentence="' +
+    esc(e.w) +
+    '">More examples →</button>';
+  if (row) {
+    const ownSense = row.e === e ? senseNumbers.get(row.sense) : 0;
+    const caption =
+      ownSense && e.s.length > 1
+        ? "Example · sense " + ownSense
+        : ownSense
+          ? "Example"
+          : row.variant
+            ? "Without nukta · check meaning"
+            : "In context · spelling match";
+    return (
+      '<section class="spot"><div class="spotTitle"><span>' +
+      caption +
+      "</span>" +
+      button +
+      "</div>" +
+      (ownSense ? sample(e, row.x) : excerpt(e, row)) +
+      "</section>"
+    );
+  }
+  return emptyExample(e);
+}
+function emptyExample(e) {
+  if (db.profile !== "local" || (settings.parallel && settings.wiki)) return "";
+  return (
+    '<div class="spot"><button class="seeAll" data-check="' +
+    esc(e.w) +
+    '">Check optional examples for this word →</button></div>'
+  );
+}
+out.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-check]");
+  if (!b) return;
+  const w = b.dataset.check,
+    e = find(w).find(
+      (r) => r.n === norm(w) && ["Reader", "Hindi"].includes(r.k),
+    );
+  if (!e) return;
+  b.disabled = true;
+  b.textContent = "Looking for examples…";
+  const records = [];
+  for (const type of ["parallel", "wiki"]) {
+    if (settings[type] || !(await examplesReady(type))) continue;
+    for (const source of db[type]) {
+      if (source[0] !== e.l) continue;
+      const folded = norm(source[2]),
+        plain = e.n.replaceAll("़", "");
+      const exact = folded.includes(e.n) && spans(source[2], e.n, norm).length;
+      if (
+        !exact &&
+        (plain === e.n ||
+          !folded.includes(plain) ||
+          !spans(source[2], plain, norm).length)
+      )
+        continue;
+      records.push({
+        variant: exact ? null : plain,
+        [type === "parallel" ? "p" : "wiki"]: source,
+        x: [source[2], source[5] || "", "", [], []],
+      });
+    }
+  }
+  const best = selectExample(e, records);
+  if (!b.isConnected) return;
+  b.parentElement.innerHTML =
+    (best
+      ? (best.variant
+          ? "<small>One-time preview · without nukta · check meaning</small>"
+          : "<small>One-time preview · spelling match</small>") +
+        excerpt(e, best)
+      : "<small>No suitable preview found.</small>") +
+    "<button data-settings>Choose sources →</button>";
+});
+function inlineSenses(e) {
+  const grouped = new Map(),
+    senseNumbers = new Map();
+  for (const s of e.s) {
+    const key = JSON.stringify([s.q, s.g, s.m, s.b]);
+    if (!grouped.has(key))
+      grouped.set(key, { s, credits: new Set(), num: grouped.size + 1 });
+    senseNumbers.set(s, grouped.get(key).num);
+    grouped.get(key).credits.add(credit(e, s));
+  }
+  const rows = [...grouped.values()];
+  const common =
+    rows.every(
+      (row) => row.credits.size === 1 && row.credits.has(credit(e, rows[0].s)),
+    ) && ["Reader", "Hindi"].includes(e.k);
+  return (
+    rows
       .map(
-        (s, i) =>
+        ({ s, credits }, i) =>
           '<section class="sense"><div class="num">' +
           (i + 1) +
           '</div><div><p class="meaning">' +
           (s.q.length ? "<small>" + esc(s.q.join(", ")) + "</small> " : "") +
           esc(s.g) +
           "</p>" +
-          (shared ? "" : credits[i]) +
-          (settings.examples && s.x.length
-            ? sample(e, s.x[0]) +
-              (s.x.length > 1
-                ? "<details><summary>More examples (" +
-                  (s.x.length - 1) +
-                  ")</summary>" +
-                  s.x
-                    .slice(1)
-                    .map((x) => sample(e, x))
-                    .join("") +
-                  "</details>"
-                : "")
-            : "") +
+          (common ? "" : [...credits].join("")) +
           "</div></section>",
       )
-      .join("") + (shared ? '<div class="shared">' + credits[0] + "</div>" : "")
+      .join("") +
+    (common ? '<div class="shared">' + credit(e, rows[0].s) + "</div>" : "") +
+    entryExample(e, senseNumbers)
   );
 }
-
 // Keep only opted-in dictionary history. Never store typed suggestions or sentences.
 let recent = [];
 function recordLookup() {
@@ -228,4 +365,71 @@ function searchSort(a, b) {
     frequencyOrder(a.w, b.w) ||
     a.n.length - b.n.length
   );
+}
+
+// Cross-script examples remain in the source language and require an overlapping gloss.
+function linkedExamples(e) {
+  if (!settings.examples || !["Reader", "Hindi"].includes(e.k)) return "";
+  const rows = linkedTargets(e).flatMap(({ t, shared }) =>
+    shared.flatMap((sense) => sense.x.map((x) => ({ e: t, sense, x }))),
+  );
+  const row = selectExample(e, rows);
+  if (!row) return "";
+  return (
+    '<section class="card companion"><h3>' +
+    L[row.e.l] +
+    " usage</h3><small>Linked spelling · " +
+    esc(row.sense.g) +
+    "</small>" +
+    sample(row.e, row.x) +
+    credit(row.e, row.sense) +
+    "</section>"
+  );
+}
+
+// Navigation-only localization pilot. Keep language selection independent of the entry.
+function localePicker() {
+  return (
+    '<label>Navigation preview <select id="locale">' +
+    Object.entries({ en: "English", ur: "اردو", hi: "हिन्दी" })
+      .map(
+        ([l, name]) =>
+          '<option value="' +
+          l +
+          '" ' +
+          ((settings.locale || "en") === l ? "selected" : "") +
+          ">" +
+          name +
+          "</option>",
+      )
+      .join("") +
+    "</select></label>"
+  );
+}
+function localizeControls() {
+  const l = ["hi", "ur"].includes(settings.locale) ? settings.locale : "en";
+  const words = {
+    en: ["Dictionary", "Sentences", "Saved", "Sources", "Search"],
+    ur: ["لغت", "جملے", "محفوظ", "ماخذ", "تلاش"],
+    hi: ["शब्दकोश", "वाक्य", "सहेजे गए", "स्रोत", "खोजें"],
+  }[l];
+  const bar = document.querySelector(".bar");
+  bar.dir = l === "ur" ? "rtl" : "ltr";
+  ["word", "sent", "saved", "sources", "go"].forEach((id, i) => {
+    const b = $(id);
+    b.setAttribute("aria-label", words[i]);
+    if (id === "go") return;
+    const el = b.querySelector("span") || b;
+    el.lang = l;
+    el.textContent = words[i];
+  });
+  if (l !== "en")
+    q.placeholder =
+      l === "ur"
+        ? mode === "sent"
+          ? "جملے تلاش کریں"
+          : "لفظ تلاش کریں"
+        : mode === "sent"
+          ? "वाक्य खोजें"
+          : "शब्द खोजें";
 }

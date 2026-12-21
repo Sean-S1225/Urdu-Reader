@@ -246,3 +246,4 @@ if __name__ == "__main__":
             f'<meta http-equiv="refresh" content="0;url={href}">'
             f'<a href="{href}">Open Lafz · {layout}</a>'
         )
+    (OUT / "Lafz-Reading-Room.html").write_text(Path("site/gallery22.html").read_text())

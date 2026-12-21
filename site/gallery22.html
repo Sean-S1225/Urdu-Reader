@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"
+  />
+  <title>Lafz · Three ways to read</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #143b37;
+      background: #f8f6f0;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      width: min(1440px, 94%);
+      margin: 32px auto 60px;
+    }
+    header,
+    nav,
+    .bottom {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .bottom {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #b9c9bc;
+      padding: 12px 0 24px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font: normal clamp(29px, 3vw, 46px) Georgia;
+    }
+    h2 {
+      font-size: 28px;
+    }
+    small {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 650;
+      letter-spacing: 2px;
+      color: #a44129;
+      margin: 0 0 8px;
+    }
+    .cards {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 24px 0;
+    }
+    article {
+      background: white;
+      border: 1px solid #d9ddd7;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    article > div {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    p {
+      color: #53665f;
+      margin: 8px 0 16px;
+      max-width: 680px;
+    }
+    .hero {
+      display: block;
+      background: #e9eee9;
+      border-bottom: 1px solid #dde4dc;
+    }
+    img {
+      width: 100%;
+      display: block;
+    }
+    .phone {
+      display: none;
+    }
+    body.mobile .desktop {
+      display: none;
+    }
+    body.mobile .phone {
+      display: block;
+      max-width: 285px;
+      margin: auto;
+    }
+    a,
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    button,
+    select,
+    .open {
+      background: white;
+      padding: 9px 15px;
+      border: 1px solid #c9d2ca;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    button[aria-pressed="true"],
+    .open {
+      background: #143b37;
+      color: white;
+      border-color: #143b37;
+    }
+    .open {
+      margin-top: auto;
+      text-decoration: none;
+      align-self: flex-start;
+    }
+    a:hover,
+    button:hover {
+      filter: brightness(0.92);
+    }
+    section.tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      background: #e8f0e9;
+      border-radius: 15px;
+      padding: 28px;
+    }
+    section.tools a {
+      font-weight: 600;
+      margin-right: 10px;
+      display: inline-block;
+    }
+    @media (max-width: 870px) {
+      .cards,
+      section.tools {
+        grid-template-columns: 1fr;
+      }
+      main {
+        max-width: 520px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>Lafz &nbsp; / &nbsp; Reading room</small>
+        <h1>Three ways to read</h1>
+      </div>
+      <nav aria-label="Preview size">
+        <button aria-pressed="true">Desktop</button
+        ><button aria-pressed="false">Phone</button>
+      </nav>
+    </header>
+    <div class="bottom">
+      <p>
+        Compare the same entry in each view. Open a design and use the view
+        switcher to keep your place as you explore.
+      </p>
+      <label
+        >Open on &nbsp;<select id="trial">
+          <option value="خیال">خیال · thought</option>
+          <option value="فہرست">فہرست · list</option>
+          <option value="फ़ेहरिस्त">फ़ेहरिस्त · list</option>
+          <option value="pul?lang=ur-en">pul · Roman Urdu</option>
+          <option value="phuul?lang=hi-en">phuul · Roman Hindi</option>
+          <option value="main?lang=ur">main · English</option>
+          <option value="main?lang=ur-en">main · Roman Urdu</option>
+          <option value="اَزادی">اَزادی · spelling variant</option>
+        </select></label
+      >
+    </div>
+    <div class="cards" id="cards"></div>
+    <section class="tools">
+      <div>
+        <small>Research preview</small>
+        <h2>Across scripts</h2>
+        <p>
+          Explore both readings of پل and inspect 1,089 sentence drafts. Each
+          word has an evidence trail. These experimental conversions are kept
+          separate from dictionary entries.
+        </p>
+        <a href="Lafz-Script-Lab.html">Open Script Lab →</a>
+      </div>
+      <div>
+        <small>Try the new search</small>
+        <h2>One spelling, several readings</h2>
+        <p>
+          Choose Urdu → English to search Roman Urdu. Try these links and
+          compare the first result with the alternatives.
+        </p>
+        <a href="Lafz.html#word/pul?lang=ur-en">pul</a
+        ><a href="Lafz.html#word/phool?lang=ur-en">phool</a
+        ><a href="Lafz.html#word/kitaabain?lang=ur-en">kitaabain</a
+        ><a href="Lafz.html#word/likhta%20hoon?lang=ur-en">likhta hoon</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const items = [
+      [
+        "Reference",
+        "Scan compact definitions beside the headword. Check forms and expressions in the margin.",
+      ],
+      [
+        "Modern",
+        "Read a numbered set of meanings, one example and a linked entry in the other script.",
+      ],
+      [
+        "Study",
+        "Start with a sentence. Hide the meanings, recall the word and reveal them to check yourself.",
+      ],
+    ];
+    const cards = document.getElementById("cards"),
+      trial = document.getElementById("trial");
+    cards.innerHTML = items
+      .map(([name, desc]) => {
+        const id = name.toLowerCase(),
+          img = "../reports/m22/" + id;
+        return (
+          '<article><a class="hero" data-view="' +
+          id +
+          '"><img class="desktop" src="' +
+          img +
+          '.png" alt="Open ' +
+          name +
+          ' desktop preview"><img class="phone" src="' +
+          img +
+          '-phone.png" alt="Open ' +
+          name +
+          ' mobile preview"></a><div><h2>' +
+          name +
+          "</h2><p>" +
+          desc +
+          '</p><a class="open" data-view="' +
+          id +
+          '">Open ' +
+          name +
+          " →</a></div></article>"
+        );
+      })
+      .join("");
+    function links() {
+      for (const el of cards.querySelectorAll("[data-view]"))
+        el.href =
+          "Lafz.html?design=" + el.dataset.view + "#word/" + trial.value;
+    }
+    trial.onchange = links;
+    links();
+    const buttons = [...document.querySelectorAll("nav button")];
+    buttons.forEach(
+      (btn, i) =>
+        (btn.onclick = () => {
+          document.body.classList.toggle("mobile", i === 1);
+          buttons.forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn)),
+          );
+        }),
+    );
+  </script>
+</html>

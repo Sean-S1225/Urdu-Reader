@@ -1,0 +1,76 @@
+lang	word	category	observation
+ur	چلانا	Template	Unexpanded parameter 2 in present habitual
+ur	کھنکنا	Template	Unexpanded parameter 2 in present habitual
+ur	سدھارنا	Template	Unexpanded parameter 2 in present habitual
+ur	پکنا	Template	Unexpanded parameter 2 in present habitual
+ur	پھینکنا	Template	Unexpanded parameter 2 in present habitual
+ur	نبھانا	Template	Unexpanded parameter 2 and doubled infinitive ending
+ur	لیکھنی	Spelling	ندی paired with lekhanī
+ur	عرض	Spelling	عرخ paired with arẓ
+ur	دغا	Spelling	دعا paired with daġā
+ur	موتر	Spelling	Urdu singular loses final ر while the heading retains it
+ur	دنگا	Spelling	دنگاا duplicates alif
+ur	پوشیدگی	Spelling	پوشیدگیی duplicates final ye
+ur	دہشت گردی	Spelling	گردیی duplicates final ye
+ur	دوست یاری	Spelling	یاریی duplicates final ye
+ur	سریانی	Spelling	سریانیی duplicates final ye
+ur	مارونی	Spelling	مارونیی duplicates final ye
+ur	گردوارہ	Spelling	گردوارہہ after removing vowel marks
+ur	مرثیہ	Spelling	مرثیہہ after removing vowel marks
+ur	قیدخانہ	Spelling	خاہہ in the table loses the n of xānah
+ur	پرشنسا	Spelling	پررشنسا repeats re
+ur	لبھانا	Spelling	لبھانانا doubles the infinitive ending
+ur	طے کرنا	Reading	karnātā for کرتا in habitual forms
+ur	بھجن	Reading	Only õ for the full oblique plural
+ur	کیا	Reading	kaun attached to کیا in the plural
+hi	ये	Reading	इनसे paired with se alone
+hi	सब	Reading	सबका paired with sabko
+hi	तूने	Reading	तेरा paired with tera, missing final vowel length
+hi	विलायती पानी	Spelling	Only पानी survives beside the full reading
+hi	अपरिमेय संख्या	Spelling	Only संख्या survives beside the full reading
+hi	क्ष-किरण	Spelling	Only -किरण survives beside the full reading
+hi	सगर्भता	Spelling	Only -ता survives beside the full reading
+hi	प्राण पखेरू उड़ जाना	Spelling	राण in the infinitive drops the initial consonant
+hi	अंतरा	Spelling	Embedded asterisk inside linked alternative forms
+hi	गेंद	Gender	f → m
+hi	स्थान	Gender	m → f
+hi	साइकिल	Gender	f → m
+hi	ऐनक	Gender	f → m
+hi	शब	Gender	f → m
+hi	चमच	Gender	m → f
+hi	विजय	Gender	f → m
+hi	शपथ	Gender	f → m
+hi	रिश्वत	Gender	f → m
+hi	शक्ल	Gender	f → m
+hi	पतंग	Gender	m → f
+hi	लौंग	Gender	f → m
+hi	अज़ान	Gender	f → m
+hi	जुलूस	Gender	f → m
+hi	लात	Gender	f → m
+hi	दूरबीन	Gender	f → m
+hi	नकेल	Gender	f → m
+hi	मोहलत	Gender	f → m
+hi	कोहनी	Gender	f → m
+hi	जुगलबंदी	Gender	f → m
+hi	फ़तह	Gender	f → m
+hi	झनझन	Gender	m → f
+hi	उद्घाटन	Gender	m → f
+hi	वकालत	Gender	f → m
+hi	जवारी	Gender	f → m
+hi	शिकंजी	Gender	f → m
+hi	जुमेरात	Gender	f → m
+hi	वसीयत	Gender	f → m
+hi	बोरियत	Gender	m → f
+hi	पसेरी	Gender	f → m
+hi	असंतोष	Gender	m → f
+hi	झाँट	Gender	f → m
+hi	आँचल	Gender	m → f
+hi	बाटी	Gender	f → m
+hi	पताकिनी	Gender	f → m
+hi	पाखंड	Gender	f → m
+hi	सिसिर	Gender	m → f
+hi	संगत	Gender	f → m
+hi	स्रोतस्विनी	Gender	f → m
+hi	फफूंद	Gender	f → m
+hi	रहबर	Gender	f → m
+hi	झपताल	Gender	m → f

@@ -123,7 +123,9 @@ def partition(lang, word):
     return "test" if int(hashlib.sha256(seed).hexdigest(), 16) % 5 == 0 else "dev"
 
 
-def audit(lang, split):
+def audit(
+    lang, split, *, generator=predict, output=OUT, standardize=normalize, variants=None
+):
     stats = defaultdict(Counter)
     reverse = defaultdict(list)
     rows = []
@@ -132,7 +134,7 @@ def audit(lang, split):
         pos = r.get("pos")
         if pos not in ("noun", "adj", "verb") or r.get("lang_code") != lang:
             continue
-        word = normalize(lang, r["word"])
+        word = standardize(lang, r["word"])
         if (
             not word
             or partition(lang, word) != split
@@ -150,7 +152,8 @@ def audit(lang, split):
         ]
         if len(heads) != 1:
             continue
-        family, predicted = predict(lang, word, pos, heads[0].get("1"))
+        family, predicted = generator(lang, word, pos, heads[0].get("1"))
+        extra = variants(lang, word, pos, heads[0].get("1")) if variants else {}
         if not predicted:
             continue
         ref = reference(lang, r)
@@ -182,6 +185,7 @@ def audit(lang, split):
                     surface,
                     status,
                     sorted(source_values or []),
+                    sorted(extra.get(cell, [])),
                 )
             )
             reverse[surface].append((word, pos, cell, status, line))
@@ -235,13 +239,24 @@ def audit(lang, split):
         "news_lemma_pos": len(matches),
         "ambiguous_reverse": sum(len({a[0] for a in reverse[w]}) > 1 for w in changed),
     }
-    name = OUT / (lang + "-" + split)
+    name = output / (lang + "-" + split)
     name.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
     name.with_suffix(".reverse.json").write_text(
         json.dumps(reverse, ensure_ascii=False)
     )
     with name.with_suffix(".jsonl").open("w") as f:
-        for line, group, word, pos, family, cell, surface, status, refs in rows:
+        for (
+            line,
+            group,
+            word,
+            pos,
+            family,
+            cell,
+            surface,
+            status,
+            refs,
+            alternate,
+        ) in rows:
             record = dict(
                 line=line,
                 group=group,
@@ -253,6 +268,8 @@ def audit(lang, split):
                 status=status,
                 reference=refs,
             )
+            if alternate:
+                record["alternative_candidates"] = alternate
             if word != surface and surface in changed:
                 record.update(
                     wiki=wiki.get(surface, 0),

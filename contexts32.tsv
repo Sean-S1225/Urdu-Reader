@@ -1,0 +1,77 @@
+lang	word	cell	choice	pages
+hi	देवता	direct plural	table	142 912
+hi	देवता	oblique singular	table	59 142
+hi	परमात्मा	oblique singular	table	142 156
+hi	पिता	oblique plural	table	1478 10645
+hi	प्रबंधकर्ता	oblique singular	table	217040 217314
+hi	दादा	oblique singular	both	17885 4926 6139
+hi	दादा	oblique plural	both	1415938 25956 59968
+hi	गेंद	direct plural	rule	23285 382660
+hi	ख़ुदा	oblique singular	table	2981 5009
+hi	भ्राता	oblique singular	table	44910 45852
+hi	भ्राता	oblique plural	table	11770 29876
+hi	साइकिल	direct plural	rule	3289 36890
+hi	चाचा	direct plural	table	7813 20758
+hi	चाचा	oblique singular	both	813700 840064 2860 2981
+hi	चाचा	oblique plural	both	67450 6888 8454
+hi	मामा	oblique plural	table	13668 39583
+hi	भैया	oblique singular	table	2278 2977
+hi	बाबा	oblique plural	table	43450 262462
+hi	ख़र्चा	oblique singular	rule	28867 61106
+hi	जीजा	oblique singular	table	17364 20725
+hi	दाता	oblique singular	table	1625 1760
+hi	दाता	oblique plural	table	12871 12934
+hi	प्रयोगकर्ता	oblique singular	table	178 8066
+hi	प्रयोगकर्ता	oblique plural	table	8066 49299
+hi	ज्ञाता	oblique plural	table	1888 11792
+hi	व्याख्याता	oblique singular	table	5012 5990
+hi	व्याख्याता	oblique plural	table	11323 25229
+hi	प्रवक्ता	oblique plural	table	101757 163239
+hi	वक्ता	oblique singular	table	3423 5039
+hi	प्रदाता	oblique singular	table	4517 4874
+hi	प्रदाता	oblique plural	both	193977 820 828
+hi	दूरबीन	direct plural	rule	27000 222416
+hi	मतदाता	oblique singular	table	23170 32161
+hi	अधिवक्ता	oblique plural	table	3423 6871
+hi	आवेदनकर्ता	oblique singular	table	27001 38961
+hi	आवेदनकर्ता	oblique plural	table	193656 248352
+hi	कालाधन	oblique singular	table	756452 819020
+hi	ऋणदाता	oblique singular	table	8418 58051
+hi	ऋणदाता	oblique plural	table	60245 184543
+hi	अभियोक्ता	oblique singular	table	193613 214785
+hi	यज्ञकर्ता	oblique singular	table	213773 566597
+hi	पहचानकर्ता	oblique plural	table	928 1387525
+hi	श्रोता	direct plural	table	10288 556973
+hi	श्रोता	oblique singular	table	5009 6235
+hi	श्रोता	oblique plural	table	98 184
+hi	क्रेता	oblique singular	table	9356 16494
+hi	क्रेता	oblique plural	table	10637 184543
+hi	विक्रेता	direct plural	table	8905 47383
+hi	विक्रेता	oblique singular	table	6850 7269
+hi	विक्रेता	oblique plural	table	2142 2924
+hi	परदादा	oblique singular	table	841 12591
+hi	जमाकर्ता	oblique singular	table	6857 38961
+hi	हुतात्मा	oblique plural	table	99 214762
+hi	उपयोगकर्ता	direct plural	table	6041 6871
+hi	उपयोगकर्ता	oblique singular	table	928 2142
+hi	उपयोगकर्ता	oblique plural	both	4517 928 1877
+hi	शोधकर्ता	oblique singular	table	2459 24602
+hi	खोजकर्ता	direct plural	table	248801 574789
+hi	खोजकर्ता	oblique singular	table	5410 22588
+hi	खोजकर्ता	oblique plural	table	2605 3608
+hi	प्राप्तकर्ता	oblique singular	table	5591 6841
+hi	प्राप्तकर्ता	oblique plural	table	5009 11339
+hi	प्रश्नकर्ता	oblique singular	table	37064 45207
+hi	भोक्ता	oblique singular	table	5787 192575
+hi	स्रष्टा	oblique singular	table	26754 28722
+hi	आदाता	oblique singular	table	100978 193550
+ur	موقع	oblique singular	both	608 697 4635 5236
+ur	دیوار	direct plural	rule	1084 5281
+ur	ضلع	oblique singular	both	608 624 624 847
+ur	سزا	direct plural	table	2700 4139
+ur	سزا	oblique plural	table	696 5420
+ur	دنگا	direct plural	rule	784262 854818
+ur	دنگا	oblique plural	rule	668874 668901
+ur	مجمع	oblique singular	both	697 793 5323 8636
+ur	جوا	oblique singular	both	270549 516915 5559 7566
+ur	پوشیدگی	oblique singular	rule	270185 613398

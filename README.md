@@ -1,8 +1,8 @@
-# Urdu Reader 7 and Hindi Reader 2 for Yomitan
+# Urdu Reader 8 and Hindi Reader 3 for Yomitan
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
-[Inflection and romanization audit](docs/audit31.md) · **[Compact and the example and morphology audit](docs/quality30.md)** · [Original reading views, directional search and script experiments](docs/reading22.md) · [Cross-script evaluation](docs/cross24.md) · [Morphology](docs/morphology26.md) · [Audio plan](docs/audio28.md)
+**[Corpus evidence, reviewed links and Wiktionary drafts](docs/corpus32.md)** · [Inflection and romanization audit](docs/audit31.md) · **[Compact and the example and morphology audit](docs/quality30.md)** · [Original reading views, directional search and script experiments](docs/reading22.md) · [Cross-script evaluation](docs/cross24.md) · [Morphology](docs/morphology26.md) · [Audio plan](docs/audio28.md)
 
 After the local build and visual tests, open `artifacts/Lafz-Reading-Room.html` to compare designs or `artifacts/Lafz-Script-Lab.html` to inspect experimental conversions.
 
@@ -28,8 +28,8 @@ Open `artifacts/Lafz.html` after building to search English, Urdu and Hindi, bro
 
 |Archive under `artifacts/`|Distinct headwords|What it contains|
 |---|---:|---|
-|**Hindi-Reader-2.zip**|21,550|Devanagari entries from English Wiktionary, with sense-specific Urdu spellings where documented.|
-|**Urdu-Reader-7.zip**|12,153|English Wiktionary glosses, explicit Urdu mappings and selected translations with English sense captions.|
+|**Hindi-Reader-3.zip**|21,550|Devanagari entries from English Wiktionary, with sense-specific Urdu spellings where documented.|
+|**Urdu-Reader-8.zip**|12,153|English Wiktionary glosses, explicit Urdu mappings and selected translations with English sense captions.|
 |**Urdu-Terminology-5.zip**|231|Optional English and Urdu labels matched by Unicode CLDR 47 concept ID.|
 |**Urdu-Editorial-8.zip**|171|Optional AI-assisted definitions, including 153 original glosses and 20 adaptations. Speaker review pending.|
 |community/Urdu-Selected-Links-2.zip|110|Local Urdu Wiktionary pilot, including 15 more former Editorial entries.|

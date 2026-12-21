@@ -48,10 +48,13 @@ def validate():
     ]
     assert len([r for r in db["platts"] if len(r) == 8]) == 40
     assert len(local["wiki"]) == 20175
+    from examples15 import concordance_entries
+
+    selection = concordance_entries(local["entries"])
     for l in ("ur", "hi"):
         forms = {
             w
-            for e in local["entries"]
+            for e in selection
             if e["l"] == l
             for group in e.get("grid", [])
             for _, a, b in group[3]
@@ -93,7 +96,7 @@ def validate():
             l,
             "sentences",
             n,
-            "table forms",
+            "original selection forms",
             len(forms),
             "base",
             len(base),

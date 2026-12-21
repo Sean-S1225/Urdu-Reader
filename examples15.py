@@ -9,6 +9,21 @@ from check14 import payload
 ROOT = Path("reports/m15")
 
 
+def concordance_entries(entries):
+    """Reconstruct the original selection vocabulary independently of display policy."""
+    from website import tables_by_id
+    from paradigms import attach
+    from quarantine32 import GENDER
+
+    candidates = {
+        i: dict(e)
+        for i, e in enumerate(entries)
+        if e["w"] in GENDER and e["p"] == "noun" and not e.get("grid")
+    }
+    attach(candidates, tables_by_id())
+    return entries + list(candidates.values())
+
+
 def select(l, targets):
     stop = "۔" if l == "ur" else "।"
     chars = "ء-غف-ۓ" if l == "ur" else "ऀ-ॣॱ-ॿ"
@@ -64,11 +79,12 @@ def select(l, targets):
 if __name__ == "__main__":
     ROOT.mkdir(exist_ok=True, parents=True)
     db = payload("Lafz.html")
+    entries = concordance_entries(db["entries"])
     result = []
     for l in ("ur", "hi"):
         targets = {
             w
-            for e in db["entries"]
+            for e in entries
             if e["l"] == l
             for group in e.get("grid", [])
             for _, a, b in group[3]

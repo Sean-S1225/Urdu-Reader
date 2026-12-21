@@ -8,7 +8,7 @@ from coverage13 import wikirows
 from distribution import verify
 from previews import previews
 from companions import REPORT, STANDARD, OUT, LANG
-import review30
+import quarantine32
 import paradigms, details17, reader18, english27
 from reader14 import apply_local
 from functools import lru_cache
@@ -131,7 +131,7 @@ def payload(profile):
         if Path("reports/m17/mono18.json").exists():
             reader18.apply(entries)
     print("Paradigms", paradigms.attach(entries, tables_by_id()))
-    print("Withdrawn lookup spellings", review30.screen(entries.values()))
+    print("Quarantine", quarantine32.screen(entries.values()))
     for eid, e in entries.items():
         e["c"] = sorted(counterparts[e["l"], eid if e["l"] == "hi" else e["w"]])
     parallel = (

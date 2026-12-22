@@ -304,8 +304,29 @@ function renderEnglish(tablesForWord, hits, extra = false) {
       .slice()
       .sort((a, b) => Number(a[1] === "name") - Number(b[1] === "name")),
   );
+  // Collapse only complete, unqualified repetitions of the same gloss.
+  // A matching component in a longer definition remains visible in full.
+  const represented = new Set(
+    tablesForWord.flatMap((t) =>
+      matchingSources(t).length ? [glossKey(t[3], t[4], t[1], t[0])] : [],
+    ),
+  );
+  const repeated = new Set(
+    hits.filter(
+      ({ e, s, score }) =>
+        score === 0 &&
+        ["Reader", "Hindi"].includes(e.k) &&
+        e.l === s.t &&
+        !s.q.length &&
+        represented.has(glossKey(e.l, e.w, e.p, query)),
+    ),
+  );
   const sections = [
-    ["Matching definitions", hits.filter((x) => x.score < 3)],
+    [
+      "Matching definitions",
+      hits.filter((x) => x.score < 3 && !repeated.has(x)),
+    ],
+    ["Also credited in translation tables", [...repeated]],
     ["Related definitions", hits.filter((x) => x.score >= 3)],
   ];
   const title =
@@ -321,7 +342,7 @@ function renderEnglish(tablesForWord, hits, extra = false) {
     : "";
   for (const [label, list] of sections) {
     if (!list.length) continue;
-    const related = label === "Related definitions" && content.length > 0;
+    const related = label !== "Matching definitions" && content.length > 0;
     content +=
       (related
         ? '<details class="card"><summary>'

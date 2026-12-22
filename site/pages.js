@@ -5,6 +5,19 @@ const online = !!packs;
 async function loadPack(name) {
   const response = await fetch("/data/" + packs[name]);
   if (!response.ok) throw Error("Missing data for " + name);
+  // Plain static hosts may serve .gz bytes without an encoding header.
+  if (
+    !response.headers.get("Content-Encoding") &&
+    packs[name].endsWith(".gz")
+  ) {
+    const data = await response.blob();
+    const magic = new Uint8Array(await data.slice(0, 2).arrayBuffer());
+    if (magic[0] === 31 && magic[1] === 139)
+      return new Response(
+        data.stream().pipeThrough(new DecompressionStream("gzip")),
+      ).json();
+    return new Response(data).json();
+  }
   return response.json();
 }
 async function examplesReady(key) {
@@ -40,7 +53,11 @@ function currentPage() {
     : [location.pathname.slice(1), location.search];
   const params = new URLSearchParams(search);
   const [view, ...parts] = path.split("/");
-  if(view!=="saved")setDirection(params.get("lang") || (!view || view==="home" ? settings.direction||"" : ""));
+  if (view !== "saved")
+    setDirection(
+      params.get("lang") ||
+        (!view || view === "home" ? settings.direction || "" : ""),
+    );
   if (view === "sent" || view === "sentences")
     matchMode = ["partial", "exact"].includes(params.get("match"))
       ? params.get("match")

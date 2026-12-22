@@ -261,7 +261,9 @@ function romanButton({ e, surface, rank }) {
   return result({
     ...e,
     w: surface,
-    r: (surface === e.w ? e.r : e.w) + (rank === 1 ? " · approximate" : ""),
+    r:
+      (surface === e.w ? e.r : e.w + (e.r ? " · " + e.r : "")) +
+      (rank === 1 ? " · approximate" : ""),
   });
 }
 function offerRoman(text) {

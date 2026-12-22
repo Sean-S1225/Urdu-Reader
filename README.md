@@ -2,7 +2,7 @@
 
 Offline Urdu–English and Hindi–English dictionaries and [native language patches](patches/) for Yomitan. Pick the sources you want. The repository contains the builders, tests and editorial decisions. ZIPs and raw extracts stay local pending release review.
 
-[Local Claude and Codex collaboration](docs/handoff34.md)
+**[M35 reading, Roman search and web preview](docs/reading35.md)** · [Local Claude and Codex collaboration](docs/handoff34.md)
 
 **[Morphology improvements and conversational sources](docs/morphology33.md)** · [Corpus evidence, reviewed links and Wiktionary drafts](docs/corpus32.md) · [Inflection and romanization audit](docs/audit31.md) · **[Compact and the example and morphology audit](docs/quality30.md)** · [Original reading views, directional search and script experiments](docs/reading22.md) · [Cross-script evaluation](docs/cross24.md) · [Morphology](docs/morphology26.md) · [Audio plan](docs/audio28.md)
 

@@ -68,6 +68,10 @@ const romanKeys = new Map(),
   variants = new Map();
 const loose = (w) =>
   w
+    .replace(/ein$/g, "en")
+    .replace(/chh|cch/g, "ch")
+    .replace(/fi(?=hr)/g, "fe")
+    .replace(/o(?=h[a-z]{3})/g, "u")
     .replace(/([aeiou])n(?=[ ]|$)/g, "$1")
     .replace(/([aeiou])d(?=h)/g, "$1r")
     .replace(/([kg]h)e(?=y)/g, "$1a")
@@ -76,6 +80,8 @@ const loose = (w) =>
     .replace(/w/g, "v")
     .replace(/ai|ay/g, "e");
 const variant = (w) => w.replace(/^آ/, "ا").replaceAll("़", "");
+// Lookup-only variant. Keep the Reader spelling and sense provenance intact.
+const nativeAliases = new Map([["मोहब्बत", "मुहब्बत"]]);
 function addSpelling(e) {
   if (!["Reader", "Hindi"].includes(e.k)) return;
   if (variant(e.n) !== e.n) add(variants, variant(e.n), e);
@@ -85,6 +91,16 @@ function addSpelling(e) {
     const item = { key, e, surface };
     add(romanKeys, key, item);
     add(looseKeys, loose(key), item);
+    // Only a documented retroflex flap licenses a d-like search alias.
+    if (e.r.includes("ṛ")) {
+      const flap = latin(e.r).indexOf("r", latin(e.r.split("ṛ")[0]).length);
+      if (flap >= 0 && key[flap] === "r")
+        add(
+          looseKeys,
+          loose(key.slice(0, flap) + "d" + key.slice(flap + 1)),
+          item,
+        );
+    }
   };
   register(e.roman);
   if (/[̃͠]/u.test(e.r.normalize("NFD")) && !e.roman.endsWith("n"))
@@ -105,7 +121,19 @@ function addSpelling(e) {
         if (verb && value.startsWith(root)) add(keys, value, e);
       }
   for (const surface of forms) {
-    if (!surface.startsWith(root) || surface === e.n) continue;
+    if (surface === e.n) continue;
+    if (!verb) {
+      // Changing stems need the original suffix as well as the observed one.
+      // Register only if this Reader actually supplies the entire surface.
+      for (const [ending, roman, suffixes] of nominalChanges[e.l]) {
+        if (!root.endsWith(ending) || !base.endsWith(roman)) continue;
+        const stem = root.slice(0, -ending.length);
+        if (!surface.startsWith(stem)) continue;
+        const tail = suffixes[surface.slice(stem.length)];
+        if (tail) register(base.slice(0, -roman.length) + tail, surface);
+      }
+    }
+    if (!surface.startsWith(root)) continue;
     const rest = surface.slice(root.length),
       split = rest.indexOf(" ");
     const suffix = split < 0 ? rest : rest.slice(0, split);
@@ -133,6 +161,16 @@ const auxiliary = endingMap([
   ["تھے", "थे", "the"],
   ["تھیں", "थीं", "thin"],
 ]);
+const nominalChanges = {
+  hi: [
+    ["ा", "a", { "े": "e", "ों": "on", "ो": "o", एँ: "aen", ओं: "aon" }],
+    ["ी", "i", { "ियाँ": "iyan", "ियों": "iyon", "ियो": "iyo" }],
+  ],
+  ur: [
+    ["ا", "a", { ے: "e", وں: "on", و: "o", ئیں: "aen", ؤں: "aon" }],
+    ["ی", "i", { یاں: "iyan", یوں: "iyon", یو: "iyo" }],
+  ],
+};
 const nounEndings = endingMap([
   ["یں", "ें", "en", "ain"],
   ["وں", "ों", "on"],
@@ -160,7 +198,19 @@ function addTableReading([en, p, , l, w, , r]) {
   add(romanKeys, key, item);
   add(looseKeys, loose(key), item);
 }
-function romanCandidates(text, prefix = false) {
+let orderedRoman;
+function prefixStart(key) {
+  orderedRoman ??= [...romanKeys.keys()].sort();
+  let low = 0,
+    high = orderedRoman.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (orderedRoman[mid] < key) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+function romanCandidates(text, prefix = false, correct = false) {
   const key = latin(text);
   if (!key || key.length > 80) return [];
   const found = new Map();
@@ -181,14 +231,28 @@ function romanCandidates(text, prefix = false) {
   take(romanKeys.get(key), 0);
   if (key.length >= 3) take(looseKeys.get(loose(key)), 1);
   if (prefix && key.length >= 2 && found.size < 5) {
+    for (
+      let i = prefixStart(key);
+      i < orderedRoman.length && orderedRoman[i].startsWith(key);
+      i++
+    ) {
+      take(romanKeys.get(orderedRoman[i]), 2);
+      if (found.size >= 120) break;
+    }
+  }
+  // Offer one-edit suggestions only after a miss. Never resolve them implicitly.
+  if (correct && !found.size && key.length >= 5 && key.length <= 28) {
     for (const [k, items] of romanKeys) {
-      if (k.startsWith(key)) take(items, 2);
-      if (found.size >= 60) break;
+      if (oneEdit(key, k)) take(items, 3);
     }
   }
   return [...found.values()].sort(
     (a, b) =>
       a.rank - b.rank ||
+      // Keep nasal endings ahead of the shorter vocative when typed.
+      (a.rank === 1 && key.endsWith("n")
+        ? Number(b.key.endsWith("n")) - Number(a.key.endsWith("n"))
+        : 0) ||
       frequencyOrder(a.e.w, b.e.w) ||
       a.key.length - b.key.length,
   );
@@ -224,6 +288,10 @@ function resolveLookup() {
     if (find(query).length || tableRows(byTarget, n).length) return;
     const medial = n.replace(/ے(?=[ء-ے])/gu, "ی");
     const candidates = [...(variants.get(variant(n)) || [])];
+    if (nativeAliases.has(n)) {
+      const alias = norm(nativeAliases.get(n));
+      candidates.push(...find(alias).filter((e) => e.n === alias));
+    }
     if (medial !== n)
       candidates.push(...find(medial).filter((e) => e.n === medial));
     list = unique(candidates.filter(eligible)).map((e) => ({
@@ -242,11 +310,18 @@ function resolveLookup() {
       return;
     list = romanCandidates(query);
     if (!list.length && mode === "sent" && !romanInput()) return;
-    if (!list.length && romanInput())
+    if (!list.length && romanInput()) {
+      const suggestions = romanCandidates(query, false, true).slice(0, 5);
       interpretation =
         '<p class="notice">No matching Roman ' +
         L[lang.value] +
-        " spelling. Try a different spelling or switch the search direction.</p>";
+        " spelling. Try a different spelling or switch the search direction.</p>" +
+        (suggestions.length
+          ? '<section class="card corrections"><h3>Did you mean…</h3>' +
+            suggestions.map(romanButton).join("") +
+            "</section>"
+          : "");
+    }
   }
   if (!list.length) return;
   const best = list[0];

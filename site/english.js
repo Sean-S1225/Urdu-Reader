@@ -10,13 +10,16 @@ function frequencyLabel(w, detail = false) {
   const info = settings.frequency && db.frequency[norm(w)];
   if (!info) return "";
   const [rank, count, articles] = info.map((n) => n.toLocaleString("en-US"));
+  if (!detail)
+    return '<small class="frequency">Wikipedia #' + rank + "</small>";
   return (
-    '<small class="frequency">Wikipedia #' +
+    '<details class="frequency"><summary>Wikipedia #' +
     rank +
-    (detail
-      ? " · " + count + " occurrences in " + articles + " articles"
-      : "") +
-    "</small>"
+    "</summary>" +
+    count +
+    " occurrences in " +
+    articles +
+    " articles · all senses</details>"
   );
 }
 function frequencyOrder(a, b) {

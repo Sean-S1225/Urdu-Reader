@@ -3,6 +3,12 @@ function paradigm(e) {
   const counts = activeCorpus().index;
   const searched = norm(lookup);
   const highlight = e.p !== "noun" || searched !== norm(e.w);
+  const cells = new Set(
+    e.grid.flatMap(([, , , rows]) =>
+      rows.flatMap(([, a, b]) => [norm(a), norm(b)]),
+    ),
+  );
+  const attested = [...cells].filter((w) => counts.has(w)).length;
   function cell(w) {
     const count = counts.get(norm(w))?.size || 0;
     return (
@@ -31,7 +37,11 @@ function paradigm(e) {
     (e.p === "verb" ? "Conjugation" : "Declension") +
     " · " +
     tag(e.w, e.l) +
-    "</summary>" +
+    '<span class="formCounts">' +
+    attested +
+    " of " +
+    cells.size +
+    " spellings in examples</span></summary>" +
     '<p class="note">Selected rows from ' +
     (credit ? url(credit.u, "English Wiktionary") : "English Wiktionary") +
     " via Kaikki. Forms are normalized for search. Example counts use enabled sources and match the spelling. The sense or grammatical role can differ.</p>" +

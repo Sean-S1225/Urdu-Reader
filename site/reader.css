@@ -1282,3 +1282,137 @@ body[data-design="compact"] #reading:not(:empty) {
     padding: 8px 6px;
   }
 }
+
+/* Keep the reading path in the sense column. Only source-linked samples go here. */
+.sense .spot {
+  margin: 9px 0 8px;
+}
+.sense .spotTitle {
+  gap: 3px 10px;
+}
+.sense .spotTitle span {
+  font-size: 10px;
+}
+.sense .spot .sample {
+  margin-top: 5px;
+}
+.sense .spot .sample p[lang="hi"] {
+  line-height: 1.55;
+  padding-top: 4px;
+}
+.spot .sample em {
+  color: var(--muted);
+}
+body[data-design="compact"] article.card .frequency summary,
+article.card .frequency summary {
+  color: var(--muted);
+  font: 500 12px/1.5 system-ui;
+  padding: 0;
+}
+article.card .frequency {
+  margin: 0;
+}
+.formCounts {
+  display: inline-block;
+  margin-inline-start: 12px;
+  color: var(--muted);
+  font: 400 12px/1.5 system-ui;
+}
+nav.homographs {
+  margin: 0;
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.homographs button {
+  height: auto;
+  padding: 6px 12px;
+  border: 1px solid #ced9cd;
+  background: white;
+  border-radius: 18px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font: 550 14px/1.4 system-ui;
+  color: var(--ink);
+}
+.homographs span {
+  color: var(--muted);
+  font-weight: 400;
+  padding-right: 5px;
+}
+.homographs button:hover {
+  background: #e5eee2;
+}
+.stack article:focus {
+  outline: 2px solid #b96b42;
+  outline-offset: 2px;
+}
+body[data-design="compact"] article.card > .identity {
+  background: linear-gradient(160deg, #e6efe5, #f3f6f0 350px);
+}
+body[data-design="compact"] .identity .counterpart button {
+  border-bottom: 1px dotted #749384;
+}
+body[data-design="compact"] .identity .head .pos {
+  font-size: 13px;
+  max-width: 100%;
+  white-space: normal;
+}
+body[data-design="compact"] .identity .head h1 {
+  text-align: left;
+}
+body[data-design="compact"] .head .roman {
+  color: #446452;
+}
+body[data-design="compact"] .identity .head .mark {
+  min-width: 36px;
+  min-height: 36px;
+}
+body[data-design="compact"] article.card > .sense {
+  padding-block: 5px;
+}
+body[data-design="compact"] .sense .spot .sample {
+  background: #faf7ee;
+  border-left-width: 2px;
+}
+body[data-design="compact"] .identity .kicker {
+  align-items: flex-start;
+}
+body[data-design="compact"] .identity .head h1[lang="hi"] {
+  line-height: 1.45;
+  padding-bottom: 5px;
+}
+@media (max-width: 700px) {
+  body[data-design="compact"] .identity .head h1[lang="ur"] {
+    font-size: 33px;
+  }
+  body[data-design="compact"] .identity .head {
+    gap: 5px 10px;
+  }
+  .formCounts,
+  body[data-design="compact"] .notes > summary span {
+    display: block;
+    margin: 3px 0 0 14px;
+  }
+  .sense .spot .sample {
+    margin-inline-start: -32px;
+  }
+  .designs {
+    float: none;
+    width: fit-content;
+    margin: 0 auto 8px;
+  }
+  #reading:not(:empty) {
+    justify-content: start;
+    gap: 0 4px;
+    flex-wrap: wrap;
+  }
+  #reading button {
+    padding: 6px 3px;
+  }
+  .homographs button {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+}

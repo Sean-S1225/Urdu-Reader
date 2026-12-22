@@ -92,7 +92,7 @@ function notesFor(e) {
     ? ""
     : '<details class="notes" data-notes="' +
         e.notes +
-        '"><summary>Word details <span>Pronunciation, origins and related words where available</span></summary><div class="wordNotes"></div></details>';
+        '"><summary>Word details <span>Pronunciation, origins &amp; related words</span></summary><div class="wordNotes"></div></details>';
 }
 // A preview is selected once per entry. Keep spelling evidence distinct from a sense citation.
 function exampleScore({ x, e: owner, wiki }, e) {
@@ -144,7 +144,7 @@ function excerpt(e, row) {
     "</div>"
   );
 }
-function entryExample(e, senseNumbers) {
+function entryExample(e, senseNumbers, inline) {
   if (!enabled(e) || !["Reader", "Hindi"].includes(e.k)) return "";
   const index = activeCorpus().index;
   const records = [...(index.get(e.n) || [])];
@@ -156,7 +156,12 @@ function entryExample(e, senseNumbers) {
   const own = settings.examples
     ? e.s.flatMap((sense) => sense.x.map((x) => ({ e, sense, x })))
     : [];
-  const row = selectExample(e, [...own, ...records]);
+  // A spelling hit can belong to a completely different entry (आम).
+  const ambiguous = [...(keys.get(e.n) || [])].some(
+    (t) => t !== e && t.n === e.n && t.k === e.k,
+  );
+  const row =
+    selectExample(e, own) || (!ambiguous && selectExample(e, records));
   const button =
     '<button class="seeAll" data-sentence="' +
     esc(e.w) +
@@ -171,16 +176,26 @@ function entryExample(e, senseNumbers) {
           : row.variant
             ? "Without nukta · check meaning"
             : "In context · spelling match";
-    return (
+    const preview =
       '<section class="spot"><div class="spotTitle"><span>' +
       caption +
       "</span>" +
       button +
       "</div>" +
       (ownSense ? sample(e, row.x) : excerpt(e, row)) +
-      "</section>"
-    );
+      "</section>";
+    if (ownSense) {
+      inline.set(ownSense, preview);
+      return "";
+    }
+    return preview;
   }
+  if (ambiguous)
+    return (
+      '<div class="spot"><button class="seeAll" data-sentence="' +
+      esc(e.w) +
+      '">Examples across meanings →</button></div>'
+    );
   return emptyExample(e);
 }
 function emptyExample(e) {
@@ -245,6 +260,13 @@ function inlineSenses(e) {
     grouped.get(key).credits.add(credit(e, s));
   }
   const rows = [...grouped.values()];
+  const inline = new Map();
+  const context = entryExample(e, senseNumbers, inline);
+  const sharedLabels = commonLabels(e);
+  const labels = (s) => {
+    const local = s.q.filter((q) => !sharedLabels.includes(q));
+    return local.length ? "<small>" + esc(local.join(", ")) + "</small> " : "";
+  };
   const common =
     rows.every(
       (row) => row.credits.size === 1 && row.credits.has(credit(e, rows[0].s)),
@@ -256,15 +278,16 @@ function inlineSenses(e) {
           '<section class="sense"><div class="num">' +
           (i + 1) +
           '</div><div><p class="meaning">' +
-          (s.q.length ? "<small>" + esc(s.q.join(", ")) + "</small> " : "") +
+          labels(s) +
           esc(s.g) +
           "</p>" +
           (common ? "" : [...credits].join("")) +
+          (inline.get(i + 1) || "") +
           "</div></section>",
       )
       .join("") +
     (common ? '<div class="shared">' + credit(e, rows[0].s) + "</div>" : "") +
-    entryExample(e, senseNumbers)
+    context
   );
 }
 // Keep only opted-in dictionary history. Never store typed suggestions or sentences.

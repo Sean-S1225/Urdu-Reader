@@ -251,6 +251,19 @@ function credit(e, s) {
     "</div>"
   );
 }
+function commonLabels(e) {
+  if (!["Reader", "Hindi"].includes(e.k)) return [];
+  return e.s[0].q.filter(
+    (label) =>
+      [
+        "masculine",
+        "feminine",
+        "transitive",
+        "intransitive",
+        "indeclinable",
+      ].includes(label) && e.s.every((s) => s.q.includes(label)),
+  );
+}
 function entry(e) {
   const marked = saved.includes(e.w),
     match = e.f.find(([f]) => norm(f) === norm(lookup) && e.n !== norm(lookup));
@@ -273,7 +286,7 @@ function entry(e) {
     '</h1><span class="roman">' +
     esc(e.r) +
     '</span><span class="pos">' +
-    esc(e.p) +
+    esc([e.p, ...commonLabels(e)].join(" · ")) +
     '</span><button aria-label="' +
     (marked ? "Remove bookmark" : "Save word") +
     '" class="mark spacer ' +
@@ -376,6 +389,24 @@ function readerResults(a = find(lookup), withAside = true) {
       "</div>"
     );
   }
+  const same = a.filter((e) => e.n === norm(lookup)).slice(0, limit);
+  const navigator =
+    same.length > 1 && ["Reader", "Hindi"].includes(a[0].k)
+      ? '<nav class="homographs" aria-label="Entries for this spelling">' +
+        same
+          .map(
+            (e, i) =>
+              '<button data-entry="' +
+              i +
+              '"><span>' +
+              esc(e.p) +
+              "</span> " +
+              esc(e.s[0].g.split(/[,;]/)[0].slice(0, 36)) +
+              "</button>",
+          )
+          .join("") +
+        "</nav>"
+      : "";
   let first = unique(a);
   let choices =
     first.length > 1
@@ -391,6 +422,7 @@ function readerResults(a = find(lookup), withAside = true) {
       : "";
   return (
     '<div class="grid"><div class="stack">' +
+    navigator +
     choices +
     a.slice(0, limit).map(entry).join("") +
     more(a.length) +
@@ -408,7 +440,7 @@ function more(n) {
 /*READING*/
 /*SENTENCES*/
 function applyLayout() {
-  document.body.dataset.design = settings.layout || "modern";
+  document.body.dataset.design = settings.layout || "compact";
   for (const b of document.querySelectorAll("[data-layout]"))
     b.setAttribute(
       "aria-pressed",
@@ -727,6 +759,17 @@ async function start() {
     const b = ev.target.closest("button");
     if (!ev.target.closest(".field")) closeSuggestions();
     if (!b) return;
+    if (b.dataset.entry !== undefined) {
+      const card = b.closest(".stack").querySelectorAll("article.card")[
+        Number(b.dataset.entry)
+      ];
+      if (card) {
+        card.tabIndex = -1;
+        card.focus({ preventScroll: true });
+        card.scrollIntoView({ block: "start" });
+      }
+      return;
+    }
     if (b.classList.contains("recall")) {
       const hidden = b.closest("article").classList.toggle("concealed");
       b.textContent = hidden ? "Reveal meanings" : "Hide meanings";

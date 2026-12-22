@@ -1,0 +1,5 @@
+# Conversational speech for Urdu and Hindi
+
+Explore public dataset cards, publisher sites and license terms. Look for independently sourced spoken dialogue, especially Pakistani Urdu. Produce a comparison in REPORT.md covering at least two leads per language where evidence permits. Include primary source and license URLs, access date, country, conversational subset size if documented, transcription method, commercial display and adaptation permissions, attribution, privacy and any third-party rights concerns. Separate public audio, transcript excerpts and internal evaluation. Mark unknowns explicitly. Seek at least one option beyond IndicVoices and UrduSpeech. Exclude synthetic or translated prompts from spontaneous speech counts.
+
+Check docs/morphology33.md after your initial search to identify what is new. Recommend a small reproducible validation experiment. Use only public pages. No accounts, requests for access, downloads of corpora, contact, paid services or license acceptance. If web access is unavailable, record that in REPORT.md and block.

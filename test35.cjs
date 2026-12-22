@@ -114,6 +114,37 @@ const cases = [
     await input.press("ArrowDown");
     await input.press("Enter");
     await expect(head).toHaveText("किताब");
+    await search("आम");
+    await expect(p.locator(".homographs button")).toHaveCount(3);
+    await expect(
+      p.locator("article.card").first().locator(".sample"),
+    ).toHaveCount(0);
+    await p.locator(".homographs button").nth(1).click();
+    await expect(p.locator("article.card").nth(1)).toBeFocused();
+    await expect(
+      p.locator("article.card").nth(1).locator(".sense .sample"),
+    ).toHaveCount(1);
+    await search("फ़ेहरिस्त");
+    if (target === "Lafz.html") {
+      await p.locator("[data-companion]").click();
+      await expect(p.locator(".companion .sample mark").first()).toHaveText(
+        "فہرست",
+      );
+      expect(await p.evaluate(() => settings.parallel || settings.wiki)).toBe(
+        false,
+      );
+    }
+    await p.locator("[data-other-examples]").click();
+    await expect(input).toHaveValue("فہرست");
+    await expect(p.locator("#language")).toHaveValue("ur-en");
+    await p.goBack();
+    await expect(input).toHaveValue("फ़ेहरिस्त");
+    await expect(p.locator("#language")).toHaveValue("hi-en");
+    await search("خیال");
+    await expect(p.locator(".sense").first().locator(".sample")).toHaveCount(1);
+    await expect(p.locator(".formCounts").first()).toContainText(
+      "spellings in examples",
+    );
     for (const w of ["خیال", "فہرست", "आम", "پڑھنا", "کتاب", "main"]) {
       await p.selectOption("#language", "");
       await search(w);

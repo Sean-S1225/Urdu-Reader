@@ -641,12 +641,18 @@ function suggest() {
   q.setAttribute("aria-expanded", String(!!sg.innerHTML));
   sg.hidden = !sg.innerHTML;
 }
+function decodePayload(text) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
+  // Avoid a transient array of tens of millions of boxed values.
+  const raw = atob(text),
+    bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
 async function start() {
   if (online) db = await loadPack("core");
   else {
-    const bytes = Uint8Array.from(atob($("data").textContent.trim()), (c) =>
-      c.charCodeAt(0),
-    );
+    const bytes = decodePayload($("data").textContent.trim());
     $("data").remove();
     db = await new Response(
       new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),

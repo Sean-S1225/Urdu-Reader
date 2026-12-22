@@ -207,12 +207,12 @@ function emptyExample(e) {
   );
 }
 out.addEventListener("click", async (ev) => {
-  const b = ev.target.closest("[data-check]");
+  const b = ev.target.closest("[data-check], [data-companion]");
   if (!b) return;
-  const w = b.dataset.check,
-    e = find(w).find(
-      (r) => r.n === norm(w) && ["Reader", "Hindi"].includes(r.k),
-    );
+  const w = b.dataset.check || b.dataset.companion,
+    e = [...(keys.get(norm(w)) || [])]
+      .filter(enabled)
+      .find((r) => r.n === norm(w) && ["Reader", "Hindi"].includes(r.k));
   if (!e) return;
   b.disabled = true;
   b.textContent = "Looking for examples…";
@@ -392,23 +392,64 @@ function searchSort(a, b) {
 
 // Cross-script examples remain in the source language and require an overlapping gloss.
 function linkedExamples(e) {
-  if (!settings.examples || !["Reader", "Hindi"].includes(e.k)) return "";
-  const rows = linkedTargets(e).flatMap(({ t, shared }) =>
-    shared.flatMap((sense) => sense.x.map((x) => ({ e: t, sense, x }))),
-  );
+  if (!enabled(e) || !["Reader", "Hindi"].includes(e.k)) return "";
+  const targets = linkedTargets(e).filter(({ shared }) => shared.length);
+  if (!targets.length) return "";
+  const rows = settings.examples
+    ? targets.flatMap(({ t, shared }) =>
+        shared.flatMap((sense) => sense.x.map((x) => ({ e: t, sense, x }))),
+      )
+    : [];
   const row = selectExample(e, rows);
-  if (!row) return "";
+  const t = row?.e || targets[0].t;
+  const l = L[t.l];
+  const options =
+    db.profile === "local" && (!settings.parallel || !settings.wiki);
+  if (
+    !row &&
+    !options &&
+    !settings.examples &&
+    !settings.wiki &&
+    !settings.parallel
+  )
+    return "";
   return (
     '<section class="card companion"><h3>' +
-    L[row.e.l] +
-    " usage</h3><small>Linked spelling · " +
-    esc(row.sense.g) +
-    "</small>" +
-    sample(row.e, row.x) +
-    credit(row.e, row.sense) +
-    "</section>"
+    l +
+    " usage</h3>" +
+    '<button class="linkedWord" data-word="' +
+    esc(t.w) +
+    '">' +
+    tag(t.w, t.l) +
+    " ↗</button>" +
+    (row
+      ? "<small>" +
+        esc(row.sense.g) +
+        "</small>" +
+        sample(t, row.x) +
+        credit(t, row.sense)
+      : "<small>Linked spelling · meanings can differ</small>") +
+    (!row && options
+      ? '<div class="spot"><button data-companion="' +
+        esc(t.w) +
+        '" class="seeAll">Preview optional ' +
+        l +
+        " example →</button></div>"
+      : "") +
+    '<button class="seeAll" data-other-examples="' +
+    esc(t.w) +
+    '">Search ' +
+    l +
+    " sentences →</button></section>"
   );
 }
+out.addEventListener("click", (ev) => {
+  const target = ev.target.closest("[data-other-examples]")?.dataset
+    .otherExamples;
+  if (!target) return;
+  setDirection(scriptOf(target) + "-en");
+  go("sent", target);
+});
 
 // Navigation-only localization pilot. Keep language selection independent of the entry.
 function localePicker() {

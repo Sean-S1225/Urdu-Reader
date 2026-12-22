@@ -1416,3 +1416,17 @@ body[data-design="compact"] .identity .head h1[lang="hi"] {
     font-size: 13px;
   }
 }
+.companion .linkedWord {
+  display: inline-flex;
+  margin-inline-end: 8px;
+  padding: 0;
+  gap: 6px;
+  color: var(--ink);
+}
+.companion .linkedWord:hover {
+  text-decoration: underline;
+}
+.companion .seeAll {
+  padding: 9px 0 3px;
+  text-align: left;
+}

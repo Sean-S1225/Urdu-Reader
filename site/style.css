@@ -780,3 +780,23 @@ pre {
     gap: 6px 12px;
   }
 }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#retry {
+  background: var(--ink);
+  color: white;
+  border-radius: 8px;
+  padding: 12px 20px;
+}
+#panel h3 {
+  scroll-margin-top: 42px;
+}
+#search:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

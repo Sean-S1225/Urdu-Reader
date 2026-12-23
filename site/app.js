@@ -492,6 +492,13 @@ function render() {
               : crossInput()
                 ? crossResults()
                 : dictionary());
+  $("announcement").textContent =
+    mode === "home"
+      ? "Dictionary ready"
+      : mode === "saved"
+        ? "Saved words"
+        : (mode === "sent" ? "Sentences" : "Dictionary") +
+          (query ? " · " + query : "");
   readingLinks();
   if (mode === "sent") restoreCell();
 }
@@ -527,6 +534,12 @@ function remember() {
       JSON.stringify({ settings, saved, recent }),
     );
   } catch {}
+}
+function focusSection(id) {
+  const target = $(id);
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
 }
 function panel() {
   const choices = {
@@ -609,6 +622,7 @@ function panel() {
     esc(db.notice) +
     "</pre></details><p>Preview · bookmarks and preferences stay in this browser when storage is available.</p>";
   if (!$("panel").open) $("panel").showModal();
+  $("panel").scrollTop = 0;
 }
 function closeSuggestions() {
   sg.hidden = true;
@@ -664,8 +678,17 @@ async function start() {
   try {
     const prior = JSON.parse(localStorage.getItem("lafz-" + db.profile));
     if (prior) {
-      saved = prior.saved;
-      Object.assign(settings, prior.settings);
+      const strings = (xs) =>
+        Array.isArray(xs) ? xs.filter((x) => typeof x === "string") : [];
+      saved = strings(prior.saved);
+      const prefs = prior.settings || {};
+      for (const k of [...Object.keys(settings), ...Object.keys(shelf)]) {
+        if (typeof prefs[k] === "boolean" && !Array.isArray(settings[k]))
+          settings[k] = prefs[k];
+      }
+      for (const k of ["hidden", "order"]) settings[k] = strings(prefs[k]);
+      for (const k of ["locale", "direction", "layout"])
+        if (typeof prefs[k] === "string") settings[k] = prefs[k];
       if (settings.history && Array.isArray(prior.recent))
         recent = prior.recent.filter((x) => typeof x === "string").slice(0, 10);
     }
@@ -689,7 +712,11 @@ async function start() {
       }
     };
   q.disabled = false;
-  $("sources").onclick = $("credits").onclick = panel;
+  $("sources").onclick = panel;
+  $("credits").onclick = () => {
+    panel();
+    focusSection("licenses");
+  };
   $("close").onclick = () => $("panel").close();
   $("word").onclick = () => go("word", originCell?.query || q.value.trim());
   $("sent").onclick = () => go("sent", q.value.trim());
@@ -804,7 +831,7 @@ async function start() {
       return;
     }
     if (b.dataset.jump) {
-      $(b.dataset.jump).scrollIntoView({ block: "start" });
+      focusSection(b.dataset.jump);
       return;
     }
     if (b.dataset.move) return moveSource(b);
@@ -867,9 +894,32 @@ async function start() {
   } else window.onhashchange = route;
   route();
 }
-start().catch((error) => {
-  out.textContent =
-    "Could not load the dictionary. Open this file in a current browser. " +
-    error.message;
-  console.error(error);
-});
+// Keep slow or failed first visits actionable without leaking exception details.
+const startupControls = document.querySelectorAll(
+  "header button, #search button, #language, [data-layout], #credits",
+);
+for (const control of startupControls) control.disabled = true;
+const slowStart = setTimeout(() => {
+  if ($("loading"))
+    $("loading").textContent = online
+      ? "Still loading… The first visit downloads the dictionary so you can search on this device."
+      : "Preparing the search index…";
+}, 1800);
+start()
+  .then(() => {
+    // setDirection already manages the swap button.
+    for (const control of startupControls)
+      if (control.id !== "swap") control.disabled = false;
+  })
+  .catch((error) => {
+    q.disabled = true;
+    out.innerHTML =
+      '<p role="alert">Could not open the dictionary. ' +
+      (online
+        ? "Check your connection and try again."
+        : "Use a current browser and a complete copy of the file.") +
+      '</p><button id="retry" type="button">Try again</button>';
+    $("retry").onclick = () => location.reload();
+    console.error(error);
+  })
+  .finally(() => clearTimeout(slowStart));

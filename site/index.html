@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Look up Urdu, Hindi and English words in Lafz. Search by script or romanization and explore examples, word forms and sources.">
 <title>Lafz · Urdu &amp; Hindi Dictionary</title>
 <style>/*CSS*/</style></head>
 <body class="home">
@@ -11,16 +12,16 @@
 <button id="saved"></button><button id="sources"></button></div></header>
 <section id="mast"><div class="wrap">
 <div class="hero"><div><div class="eyebrow">لفظ &nbsp; ✦ &nbsp; लफ़्ज़</div><h1>Urdu &amp; Hindi<br><i>Dictionary</i></h1></div><!--GARDEN--></div>
-<form id="search" autocomplete="off">
+<form role="search" id="search" autocomplete="off">
 <div class="field"><input disabled id="q" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false" aria-keyshortcuts="/" aria-label="Search English, Urdu or Hindi" dir="auto" placeholder="Search English, Urdu or Hindi…" spellcheck="false"><button type="button" id="clear" aria-label="Clear search">×</button>
 <div id="suggest" role="listbox" aria-label="Search suggestions" hidden></div></div>
 <div class="routePair"><select id="language" aria-label="Search direction"><option value="">Auto</option><option value="ur">English → Urdu</option><option value="hi">English → Hindi</option><option value="ur-en">Urdu → English</option><option value="hi-en">Hindi → English</option><option value="ur-hi">Urdu → Hindi</option><option value="hi-ur">Hindi → Urdu</option></select><button type="button" id="swap" title="Swap languages" aria-label="Swap languages">⇄</button></div>
 <button id="go" aria-label="Search"></button></form>
 </div></section><main class="wrap">
 <div class="designs" aria-label="Entry design" role="group"><span>View</span><button data-layout="compact">Compact</button><button data-layout="reference">Reference</button><button data-layout="modern">Modern</button><button data-layout="study">Study</button></div><div id="permalink" hidden><a href="#home">Home</a><span> / </span><bdi></bdi><button id="copy"></button></div>
-<div id="reading" role="navigation" aria-label="On this page"></div><div id="out"><p role="status">Opening the dictionary…</p></div>
+<div id="reading" role="navigation" aria-label="On this page"></div><div id="announcement" role="status" class="visually-hidden"></div><div id="out"><noscript>Enable JavaScript to search Lafz.</noscript><p id="loading" role="status">Opening the dictionary…</p></div>
 <footer>Lafz &nbsp; · &nbsp; Urdu &amp; Hindi Dictionary <button id="credits">Sources &amp; licenses</button></footer>
 </main>
-<dialog id="panel"><button id="close" aria-label="Close">×</button><div id="inside"></div></dialog>
+<dialog id="panel" aria-label="Sources and preferences"><button id="close" aria-label="Close">×</button><div id="inside"></div></dialog>
 <script type="application/octet-stream" id="data">DATA_HERE</script>
 <script>/*JS*/</script></body></html>

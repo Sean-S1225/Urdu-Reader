@@ -60,6 +60,66 @@ def review(run, name, pages):
         allow.add("joins.tsv")
         rows = tab(run / "joins.tsv", 6, 4 if "bridges" in name else 3)
         require(len({tuple(r[:2]) for r in rows}) == len(rows), "duplicate boundary")
+    elif name in (
+        "u37-noor-typography",
+        "u37-noor-layout",
+        "u37-noor-reprint",
+        "u37-noor-license",
+    ):
+        # Optional supplemental tables inspected in M39. Never execute worker files.
+        filename, header, count = {
+            "u37-noor-typography": (
+                "segments.tsv",
+                "images printed_pages content source_seen evidence_images",
+                14,
+            ),
+            "u37-noor-license": (
+                "rights-chain.tsv",
+                "material who date evidence status",
+                7,
+            ),
+            "u37-noor-layout": (
+                "page-gaps.tsv",
+                "part image_before printed_before image_after printed_after numbers_absent check",
+                9,
+            ),
+            "u37-noor-reprint": (
+                "scans.tsv",
+                "item part title_or_record_details images page_rule largest_image_seen state",
+                6,
+            ),
+        }[name]
+        if (run / filename).exists():
+            allow.add(filename)
+            require(
+                text(run / filename).splitlines()[0].split("\t") == header.split(),
+                "page map header",
+            )
+            rows = tab(run / filename, len(header.split()), count)
+            require(all(all(x.strip() for x in r) for r in rows), "page map")
+    elif name.startswith("p37-ocr-source-"):
+        # Validate the structure of inspected evidence. Counts do not imply
+        # agreement with the model files (see glyph39.py).
+        schemas = {
+            "0": [("models.tsv", 8, 5), ("characters.tsv", 5, 18)],
+            "1": [("models.tsv", 8, 5), ("characters.tsv", 5, 20)],
+            "2": [("models.tsv", 8, 3), ("naskh-training-pages.tsv", 3, 7)],
+            "3": [("datasets.tsv", 6, 5), ("letters-sample.tsv", 2, 16)],
+            "4": [("models.tsv", 7, 4), ("published-scores.tsv", 7, 4)],
+        }
+        for filename, width, count in schemas[name.split("-")[-1]]:
+            if (run / filename).exists():
+                allow.add(filename)
+                records = tab(run / filename, width, count)
+                require(len({r[0] for r in records}) == count, "OCR evidence IDs")
+                if filename == "characters.tsv":
+                    require(
+                        all(
+                            len(r[0]) == 1 and r[1] == f"U+{ord(r[0]):04X}"
+                            for r in records
+                        ),
+                        "OCR code points",
+                    )
     elif name.startswith("p37-glyph-"):
         allow.add("glyphs.tsv")
         ids = set(range(int(name[-1]) + 1, 38, 4))

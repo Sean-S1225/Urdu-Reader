@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+  />
+  <title>Platts · Evidence review</title>
+  <style>
+    body {
+      max-width: 1180px;
+      margin: auto;
+      background: #faf8f1;
+      color: #153f3c;
+      padding: 22px;
+      font: 16px/1.5 system-ui;
+    }
+    h1 {
+      font: 36px Georgia;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    button,
+    select {
+      background: #153f3c;
+      color: white;
+      padding: 10px;
+      border: 0;
+      border-radius: 6px;
+      font: inherit;
+    }
+    article {
+      margin-top: 18px;
+      padding: 14px;
+      background: white;
+      border: 1px solid #ddd;
+    }
+    p {
+      overflow-wrap: anywhere;
+    }
+    bdi {
+      margin-inline: 8px;
+      font: 24px/1.8 Georgia;
+    }
+    bdi[lang="ur"] {
+      font-size: 32px;
+    }
+    #images {
+      overflow: auto;
+      max-height: 52vh;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      border-top: 4px solid #d1b888;
+    }
+    #images.zoom canvas {
+      width: auto;
+    }
+    #status {
+      color: #994022;
+    }
+  </style>
+  <h1>Platts · Evidence review</h1>
+  <p>
+    Provisional model readings. Compare the original marker with the blue ruler.
+    Adjacent strips overlap. Click a strip to zoom.
+  </p>
+  <nav>
+    <select aria-label="Filter" id="filter">
+      <option>Flagged</option>
+      <option>Disagreement</option>
+      <option>Illegible</option>
+      <option>Column end</option>
+      <option>Continuation</option>
+      <option>All</option></select
+    ><button id="prev">Previous</button><button id="next">Next</button
+    ><span id="status"></span>
+  </nav>
+  <article>
+    <div id="images"></div>
+    <section id="readings"></section>
+  </article>
+  <script>
+    const data = /*DATA*/ [],
+      get = (id) => document.getElementById(id);
+    let pos = 0,
+      rows = [];
+    function show() {
+      const item = rows[pos];
+      get("prev").disabled = !pos;
+      get("next").disabled = pos + 1 >= rows.length;
+      get("status").textContent =
+        pos +
+        1 +
+        " / " +
+        rows.length +
+        " · " +
+        item.region +
+        " · y " +
+        item.row[0] +
+        " · " +
+        item.flags.join(", ");
+      const images = get("images");
+      images.replaceChildren();
+      images.scrollTo(0, 0);
+      for (const [name, a, b] of item.images) {
+        const im = new Image(),
+          c = document.createElement("canvas");
+        images.append(c);
+        im.onload = () => {
+          c.width = im.width;
+          c.height = b - a;
+          c.getContext("2d").drawImage(im, 0, -a);
+        };
+        im.onerror = () => c.replaceWith("Missing image " + name);
+        im.src = "../m36/scans/" + name;
+      }
+      const out = get("readings");
+      out.replaceChildren();
+      for (const r of [item.row, item.second]) {
+        if (!r) continue;
+        const p = document.createElement("p");
+        p.append(r === item.row ? "Primary" : "Second");
+        for (let i = 1; i <= 4; i++) {
+          const b = document.createElement("bdi");
+          b.lang = i === 2 ? "ur" : i === 3 ? "hi" : "en";
+          b.textContent = r[i];
+          p.append(b);
+        }
+        out.append(p);
+        if (r[5]) out.append(document.createTextNode(r[5]));
+        if (r[6]) {
+          const n = document.createElement("p");
+          n.textContent = "Note · " + r[6];
+          out.append(n);
+        }
+      }
+    }
+    get("filter").onchange = () => {
+      pos = 0;
+      rows = data.filter(
+        (c) =>
+          [
+            c.flags.length,
+            c.flags.some((x) =>
+              ["Urdu", "Hindi", "Roman", "origin", "unpaired"].includes(x),
+            ),
+            c.flags.includes("illegible"),
+            c.flags.includes("column end"),
+            c.flags.includes("continuation"),
+            true,
+          ][get("filter").selectedIndex],
+      );
+      show();
+    };
+    get("images").onclick = () => get("images").classList.toggle("zoom");
+    get("prev").onclick = () => {
+      if (pos > 0) {
+        pos--;
+        show();
+      }
+    };
+    get("next").onclick = () => {
+      if (pos + 1 < rows.length) {
+        pos++;
+        show();
+      }
+    };
+    get("filter").onchange();
+  </script>
+</html>

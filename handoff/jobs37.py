@@ -199,6 +199,15 @@ for start in range(0, len(keys), 20):
 assert len(jobs) == 630, len(jobs)
 
 
+def guidance(name):
+    if name.startswith(("p37-full-", "p37-heads-", "p37-repeat-")):
+        return "Recheck Urdu ہ / ھ / ة, ی / ي, ک / ك, dots and Roman combining marks against the image. Describe uncertain shapes in note. Do not silently normalize them. Explain every empty full-reading tail, including braces. Checkpoint directly in result.json. Leave no scratch files or helper scripts. Finish all corrections before submitting. Never revisit a submitted run.\n"
+    if name.startswith("u37-") and ("-heads-" in name or "-text-" in name):
+        _, title, _, i = name.split("-")
+        return f"The numeric row ID above can also be written {title}-{i}. Verify that exactly one of these IDs occurs, on data row {int(i)}, before reading. Block on mismatch.\n"
+    return ""
+
+
 def copy(src):
     target = dest / src.name
     if not target.exists():
@@ -224,8 +233,29 @@ with (LIVE / "lock").open("a") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
     path = LIVE / "tasks.json"
     q = json.loads(path.read_text())
+    # Upgrade only known, untouched briefs while the claim lock is held.
+    for name, j in jobs.items():
+        if guidance(name) and name in q:
+            f = LIVE / "assignments" / (name + ".md")
+            require(
+                f.is_file()
+                and not f.is_symlink()
+                and f.read_text() in (j["text"], j["text"] + guidance(name)),
+                name,
+            )
     for name, j in jobs.items():
         f = LIVE / "assignments" / (name + ".md")
+        if guidance(name):
+            if name not in q or (
+                q[name]["state"] == "queued" and not q[name]["history"]
+            ):
+                j["text"] += guidance(name)
+                if f.exists() and f.read_text() != j["text"]:
+                    tmp = f.with_suffix(".new")
+                    tmp.write_text(j["text"])
+                    os.replace(tmp, f)
+            elif f.read_text() == j["text"] + guidance(name):
+                j["text"] += guidance(name)
         if not f.exists():
             f.write_text(j["text"])
         require(f.read_text() == j["text"], name)

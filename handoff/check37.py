@@ -32,8 +32,14 @@ def review(run, name, pages):
     if name.startswith("u37-") and name.endswith("-edition"):
         allow.add("pages.tsv")
         rows = tab(run / "pages.tsv", 5, 20)
+        title = name.split("-")[1]
         require(
-            [r[0] for r in rows] == list(map(str, range(1, 21)))
+            [r[0] for r in rows]
+            in (list(map(str, range(1, 21))), [f"{title}-{i:02}" for i in range(1, 21)])
+            and len({r[3] for r in rows}) == 20
+            and all(
+                r[3].startswith("https://") and all(x.strip() for x in r) for r in rows
+            )
             and len({tuple(r[3:]) for r in rows}) == 20,
             "page locators",
         )

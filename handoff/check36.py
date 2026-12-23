@@ -24,7 +24,7 @@ def text(p):
     return value
 
 
-def check(run, job):
+def check(run, job, *, inventory=None):
     require(run.is_dir() and not run.is_symlink(), "invalid run")
     text(run / "REPORT.md")
     expected = job["expected"]
@@ -89,6 +89,15 @@ def check(run, job):
                     require(not r[5], "unexpected tail")
                 prev = r[0]
     for p in run.iterdir():
+        if (
+            inventory is not None
+            and (p.is_file() or p.is_dir())
+            and not p.is_symlink()
+            and p.name not in allowed
+            and p.suffix.lower() != ".png"
+        ):
+            inventory.append(str(p))
+            continue
         require(
             p.is_file()
             and not p.is_symlink()

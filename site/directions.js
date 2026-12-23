@@ -82,9 +82,28 @@ const loose = (w) =>
 const variant = (w) => w.replace(/^آ/, "ا").replaceAll("़", "");
 // Lookup-only variant. Keep the Reader spelling and sense provenance intact.
 const nativeAliases = new Map([["मोहब्बत", "मुहब्बत"]]);
+// Search hints only. Avoid extending ambiguous substitutions to unrelated words.
+const informal = new Map();
+const informalWords = new Map();
+for (const [words, aliases] of [
+  ["چائے चाय", "chai chay chaay"],
+  ["کیوں क्यों", "kyon kyun kyoon"],
+  ["کیسا कैसा", "kaisa"],
+  ["بہت बहुत", "bohat bohot"],
+  ["شہر शहर", "sheher shehar"],
+  ["بچہ बच्चा", "bacha bachcha"],
+  ["بہن बहन", "behen behn"],
+  ["زبان ज़बान", "zuban zabaan"],
+])
+  for (const word of words.split(" "))
+    informalWords.set(norm(word), aliases.split(" "));
 function addSpelling(e) {
   if (!["Reader", "Hindi"].includes(e.k)) return;
   if (variant(e.n) !== e.n) add(variants, variant(e.n), e);
+  for (const alias of informalWords.get(e.n) || []) {
+    const key = latin(alias);
+    add(informal, key, { key, e, surface: e.w });
+  }
   if (!e.roman) return;
   const register = (key, surface = e.w) => {
     if (!key) return;
@@ -103,8 +122,14 @@ function addSpelling(e) {
     }
   };
   register(e.roman);
-  if (/[̃͠]/u.test(e.r.normalize("NFD")) && !e.roman.endsWith("n"))
-    register(e.roman + "n");
+  const nasal = e.r.normalize("NFD");
+  if (/[̃͠]/u.test(nasal) && !e.roman.endsWith("n")) {
+    // Internal nasal aliases before k/g are hints, not canonical readings.
+    const key = latin(nasal.replace(/([aeiou]\u0304?)\u0303/giu, "$1n"));
+    if (key !== e.roman && /n[kg]/.test(key))
+      add(informal, key, { key, e, surface: e.w });
+    else register(e.roman + "n");
+  }
   // Index only spellings actually present on this lemma. No new forms or senses.
   if (e.p !== "noun" && e.p !== "verb") return;
   const verb = e.p === "verb";
@@ -210,6 +235,19 @@ function prefixStart(key) {
   }
   return low;
 }
+// Probe the existing indexes instead of scanning every reading on a miss.
+function editKeys(key, emit) {
+  for (let i = 0; i <= key.length; i++) {
+    const head = key.slice(0, i),
+      rest = key.slice(i);
+    if (rest) emit(head + rest.slice(1));
+    if (rest.length > 1) emit(head + rest[1] + rest[0] + rest.slice(2));
+    for (const c of "abcdefghijklmnopqrstuvwxyz -") {
+      emit(head + c + rest);
+      if (rest && rest[0] !== c) emit(head + c + rest.slice(1));
+    }
+  }
+}
 function romanCandidates(text, prefix = false, correct = false) {
   const key = latin(text);
   if (!key || key.length > 80) return [];
@@ -229,6 +267,7 @@ function romanCandidates(text, prefix = false, correct = false) {
     }
   }
   take(romanKeys.get(key), 0);
+  take(informal.get(key), 1);
   if (key.length >= 3) take(looseKeys.get(loose(key)), 1);
   if (prefix && key.length >= 2 && found.size < 5) {
     for (
@@ -241,10 +280,22 @@ function romanCandidates(text, prefix = false, correct = false) {
     }
   }
   // Offer one-edit suggestions only after a miss. Never resolve them implicitly.
-  if (correct && !found.size && key.length >= 5 && key.length <= 28) {
-    for (const [k, items] of romanKeys) {
-      if (oneEdit(key, k)) take(items, 3);
+  if (correct && !found.size && /^[a-z -]{3,28}$/.test(key)) {
+    // For short keys only suggest a missing internal vowel or aspiration.
+    for (let i = 1; i < key.length; i++) {
+      for (const c of "aiueoh") {
+        const candidate = key.slice(0, i) + c + key.slice(i);
+        take(romanKeys.get(candidate), 3);
+      }
     }
+    if (key.length >= 5) editKeys(key, (k) => take(romanKeys.get(k), 3));
+    // Two long vowel letters split by a mistyped character may normalize
+    // only after deletion. Keep these behind all single-edit candidates.
+    if (key.length >= 4)
+      for (let i = 1; i < key.length - 1; i++) {
+        if (key[i - 1] === key[i + 1] && "aiuoe".includes(key[i - 1]))
+          take(romanKeys.get(latin(key.slice(0, i) + key.slice(i + 1))), 4);
+      }
   }
   return [...found.values()].sort(
     (a, b) =>

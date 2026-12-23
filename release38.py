@@ -82,8 +82,8 @@ def audit(db, notes):
     )
 
 
-def build():
-    with tempfile.TemporaryDirectory(dir=DEST.parent) as folder:
+def build(dest=DEST, report_dir=Path("reports/m38")):
+    with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
         archive = Path(folder) / "release.zip"
         assemble(dest=archive)
         with zipfile.ZipFile(archive, "a", compression=zipfile.ZIP_DEFLATED) as z:
@@ -131,13 +131,13 @@ def build():
                 "404.html",
                 '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found · Lafz</title><h1>Page not found</h1><a href="/">Search Lafz</a></html>',
             )
-        archive.replace(DEST)
+        archive.replace(dest)
     report.update(
         core_bytes=size,
-        archive_bytes=DEST.stat().st_size,
-        sha256=hashlib.sha256(DEST.read_bytes()).hexdigest(),
+        archive_bytes=dest.stat().st_size,
+        sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),
     )
-    path = Path("reports/m38/release.json")
+    path = report_dir / "release.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report, indent=2))
     print(report)

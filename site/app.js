@@ -437,6 +437,7 @@ function more(n) {
 /*DIRECTIONS*/
 /*READER*/
 /*PAGES*/
+/*BETA*/
 /*READING*/
 /*SENTENCES*/
 function applyLayout() {
@@ -476,16 +477,7 @@ function render() {
             ? ""
             : sentences())
         : mode === "saved"
-          ? '<div class="card"><h2>Saved words</h2>' +
-            (saved.length
-              ? saved
-                  .map((w) =>
-                    jump(w, /[\u0900-\u097f]/u.test(w) ? "hi" : "ur", "Open"),
-                  )
-                  .join("")
-              : "Save words with the bookmark beside each entry.") +
-            "</div>" +
-            historyList()
+          ? savedList()
           : interpretation +
             (romanInput() && !nativeScript.test(lookup)
               ? ""
@@ -690,7 +682,15 @@ async function start() {
       for (const k of ["locale", "direction", "layout"])
         if (typeof prefs[k] === "string") settings[k] = prefs[k];
       if (settings.history && Array.isArray(prior.recent))
-        recent = prior.recent.filter((x) => typeof x === "string").slice(0, 10);
+        recent = prior.recent
+          .map((x) => (typeof x === "string" ? [x, ""] : x))
+          .filter(
+            (x) =>
+              Array.isArray(x) &&
+              typeof x[0] === "string" &&
+              [...direction.options].some((o) => o.value === x[1]),
+          )
+          .slice(0, 10);
     }
   } catch {}
   for (const k of ["wiki", "parallel"])

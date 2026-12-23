@@ -296,8 +296,10 @@ function recordLookup() {
   if (!settings.history || mode !== "word" || !query || query.length > 90)
     return;
   recent = [
-    query,
-    ...recent.filter((value) => norm(value) !== norm(query)),
+    [query, direction.value],
+    ...recent.filter(
+      ([value, d]) => norm(value) !== norm(query) || d !== direction.value,
+    ),
   ].slice(0, 10);
   remember();
 }
@@ -307,15 +309,15 @@ function historyList() {
     '<section class="recent"><div><h3>Recent searches</h3><button data-forget>Clear history</button></div><div class="family">' +
     recent
       .map(
-        (word) =>
-          '<button data-word="' +
-          esc(word) +
+        ([word, d]) =>
+          '<a href="' +
+          esc(destination("word", word, d)) +
           '">' +
-          tag(
-            word,
-            /[ऀ-ॿ]/u.test(word) ? "hi" : nativeScript.test(word) ? "ur" : "en",
-          ) +
-          "</button>",
+          tag(word, scriptOf(word)) +
+          (d
+            ? "<small>" + esc(d.toUpperCase().replace("-", " → ")) + "</small>"
+            : "") +
+          "</a>",
       )
       .join("") +
     "</div></section>"

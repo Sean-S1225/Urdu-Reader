@@ -2,7 +2,7 @@
 const { chromium } = require("../yomitan/node_modules/playwright");
 const { expect } = require("../yomitan/node_modules/@playwright/test");
 const { execFileSync } = require("node:child_process");
-const archive = "artifacts/Lafz-Web-M38.zip";
+const archive = process.argv[2] || "artifacts/Lafz-Web-M38.zip";
 const read = (name) =>
   execFileSync("unzip", ["-p", archive, name], { maxBuffer: 26 * 1024 ** 2 });
 const files = new Set(
@@ -129,7 +129,12 @@ const origin = "https://lafz.test";
         () => document.documentElement.scrollWidth,
       );
       expect(width, "Viewport " + w).toBeLessThanOrEqual(w);
-      if (w === 390) await p.screenshot({ path: "reports/m38/mobile.png" });
+      if (w === 390)
+        await p.screenshot({
+          path: archive.endsWith("M39.zip")
+            ? "reports/m39/mobile.png"
+            : "reports/m38/mobile.png",
+        });
     }
     await p.locator("#q").fill("کتاب");
     await p.locator("#q").press("Enter");

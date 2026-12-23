@@ -3,7 +3,7 @@ const tables = new Map(),
   byTarget = new Map(),
   glossIndex = new Map();
 const examplesByWord = new Map(),
-  exactGloss = new Map(),
+  matchedCredits = new WeakMap(),
   formTargets = new Map(),
   alternativeKeys = new Map();
 function frequencyLabel(w, detail = false) {
@@ -35,9 +35,31 @@ function usage(w) {
 function glossKey(l, w, pos, en) {
   return JSON.stringify([l, norm(w), pos, norm(en)]);
 }
-function matchingSources([en, pos, , l, w]) {
-  if (!settings[l === "ur" ? "Reader" : "Hindi"]) return [];
-  return [...(exactGloss.get(glossKey(l, w, pos, en)) || [])];
+function matchingSources(t) {
+  const [en, pos, , l, w] = t;
+  const pack = l === "ur" ? "Reader" : "Hindi";
+  if (!settings[pack]) return [];
+  if (matchedCredits.has(t)) return matchedCredits.get(t);
+  const credits = new Set();
+  const word = norm(w),
+    target = norm(en);
+  for (const e of keys.get(word) || []) {
+    if (e.n !== word || e.k !== pack || e.p !== pos) continue;
+    for (const s of e.s) {
+      const parts = norm(s.g)
+        .replace(/[.!?]$/, "")
+        .split(/[,;]\s*/);
+      if (
+        parts.some(
+          (part) => norm(part.replace(/^(a|an|the|to) /, "")) === target,
+        )
+      )
+        credits.add(url(s.u, "Wiktionary · " + L[s.t]));
+    }
+  }
+  const result = [...credits];
+  matchedCredits.set(t, result);
+  return result;
 }
 function uncommon(text) {
   return Number(
@@ -81,13 +103,6 @@ function englishIndex() {
     for (const s of e.s) {
       const gloss = norm(s.g),
         item = { e, s, gloss };
-      if (["Reader", "Hindi"].includes(e.k))
-        for (const part of gloss.replace(/[.!?]$/, "").split(/[,;]\s*/))
-          add(
-            exactGloss,
-            glossKey(e.l, e.w, e.p, part.replace(/^(a|an|the|to) /, "")),
-            url(s.u, "Wiktionary · " + L[s.t]),
-          );
       for (const token of new Set(gloss.match(/[a-z]+/g) || []))
         add(glossIndex, token, item);
     }
@@ -372,9 +387,35 @@ function renderEnglish(tablesForWord, hits, extra = false) {
         .join("") +
       (related ? "</details>" : "</section>");
   }
-  if (!content && !extra)
+  if (!content && !extra) {
+    const near = new Set();
+    const key = norm(query);
+    if (settings.tables && /^[a-z]{4,24}$/.test(key))
+      editKeys(key, (k) => {
+        if (tableRows(tables, k).length) near.add(k);
+      });
     content =
-      '<section class="card">No English matches in the enabled sources.</section>';
+      '<section class="card"><h3>No English matches in the enabled sources.</h3>' +
+      (near.size
+        ? "<p>Did you mean…</p>" +
+          [...near]
+            .sort(
+              (a, b) =>
+                tableRows(tables, b).length - tableRows(tables, a).length,
+            )
+            .slice(0, 5)
+            .map(
+              (k) =>
+                '<button class="row" data-english="' +
+                esc(k) +
+                '">' +
+                esc(k) +
+                " →</button>",
+            )
+            .join("")
+        : "<p>Try a shorter word or choose another search direction.</p>") +
+      "<button data-settings>Choose sources →</button></section>";
+  }
   return (
     '<div class="stack"><div>' +
     title +

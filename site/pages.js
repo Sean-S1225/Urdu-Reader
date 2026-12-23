@@ -100,10 +100,13 @@ function home() {
     esc(w) +
     "</a>";
   return (
-    '<div class="intro">Try ' +
-    ["خیال", "आम", "water", "محبت"]
-      .map((w) => '<a href="' + destination("word", w, "") + '">' + w + "</a>")
-      .join("") +
+    '<div class="intro"><span>Try a search</span>' +
+    link("خیال", "ur") +
+    link("आम", "hi") +
+    link("water", "en") +
+    '<a href="' +
+    destination("word", "phool", "ur-en") +
+    '" title="Roman Urdu">phool</a>' +
     "</div>" +
     historyList() +
     '<div class="homeTitle"><h2>Explore by word</h2><span></span></div><section class="themes">' +

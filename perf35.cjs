@@ -9,7 +9,10 @@ const median = (xs) =>
   const site = await serve("web", 0);
   try {
     const log = [];
-    const targets = ["Lafz-M34.html", "Lafz.html", "web"];
+    const beta = process.argv.includes("--beta");
+    const targets = beta
+      ? ["Lafz-web-M38.html", "Lafz-web-preview.html", "web"]
+      : ["Lafz-M34.html", "Lafz.html", "web"];
     for (let round = 0; round < 3; round++)
       for (const target of targets) {
         if (target !== "web" && !fs.existsSync("artifacts/" + target)) continue;
@@ -74,8 +77,9 @@ const median = (xs) =>
           ]),
         );
     }
-    fs.mkdirSync("reports/m35", { recursive: true });
-    fs.writeFileSync("reports/m35/perf.json", JSON.stringify(log, null, 2));
+    const dir = beta ? "reports/m39" : "reports/m35";
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + "/perf.json", JSON.stringify(log, null, 2));
   } finally {
     await b.close();
     site.server.close();

@@ -197,7 +197,8 @@ def build(profile, shell_only=False):
             font_css
             + Path("site/style.css").read_text()
             + Path("site/pages.css").read_text()
-            + Path("site/reader.css").read_text(),
+            + Path("site/reader.css").read_text()
+            + Path("site/beta.css").read_text(),
         )
         .replace(
             "/*JS*/",
@@ -210,6 +211,7 @@ def build(profile, shell_only=False):
                 .replace("/*LICENSES*/ null", json.dumps(licenses)),
             )
             .replace("/*DIRECTIONS*/", Path("site/directions.js").read_text())
+            .replace("/*BETA*/", Path("site/beta.js").read_text())
             .replace("/*PAGES*/", Path("site/pages.js").read_text())
             .replace("/*READING*/", Path("site/reading.js").read_text())
             .replace("/*PARADIGMS*/", Path("site/paradigms.js").read_text())

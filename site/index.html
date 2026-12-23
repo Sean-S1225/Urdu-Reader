@@ -20,8 +20,27 @@
 </div></section><main class="wrap">
 <div class="designs" aria-label="Entry design" role="group"><span>View</span><button data-layout="compact">Compact</button><button data-layout="reference">Reference</button><button data-layout="modern">Modern</button><button data-layout="study">Study</button></div><div id="permalink" hidden><a href="#home">Home</a><span> / </span><bdi></bdi><button id="copy"></button></div>
 <div id="reading" role="navigation" aria-label="On this page"></div><div id="announcement" role="status" class="visually-hidden"></div><div id="out"><noscript>Enable JavaScript to search Lafz.</noscript><p id="loading" role="status">Opening the dictionary…</p></div>
-<footer>Lafz &nbsp; · &nbsp; Urdu &amp; Hindi Dictionary <button id="credits">Sources &amp; licenses</button></footer>
+<footer><strong>Lafz</strong><button data-info="about">About</button><button id="credits">Sources &amp; licenses</button><button data-info="privacy">Privacy</button><button data-info="report">Suggest a correction</button></footer>
 </main>
+<dialog id="info" aria-labelledby="infoTitle">
+<button id="closeInfo" aria-label="Close">×</button><h2 id="infoTitle"></h2>
+<section data-page="about">
+<p>Lafz is an Urdu, Hindi and English dictionary for readers and learners.</p>
+<h3>Search in the script you know</h3>
+<p>Try <bdi lang="ur">پھول</bdi>, <bdi lang="hi">फूल</bdi> or <i>flower</i>. For <i>phool</i>, choose Urdu → English or Hindi → English. Auto checks English first.</p>
+<h3>Follow the evidence</h3>
+<p>Open a source link to see the original entry. A sentence attached to a meaning comes from that sense. Sentence search also finds other uses of the spelling.</p>
+<p>Use Sources to choose dictionaries and reading preferences. Generated spellings are suggestions. A word can have different meanings across scripts. AI-assisted definitions in the local edition are labeled separately.</p>
+</section>
+<section data-page="privacy"><h3>On this device</h3>
+<p>Lafz stores saved words and preferences in this browser when possible. Recent searches are off by default. Turn them on in Sources to keep up to ten lookups. Clear them in Saved or turn history off. Clear site data to remove all preferences and bookmarks.</p>
+<h3>When you search</h3>
+<p>Search runs on your device. A hosted version downloads dictionary data, fonts and reading notes. Opening or refreshing a link can send the search term in its address to the host, along with ordinary request information such as your IP address. Links can also appear in browser history.</p>
+<p>This build includes no advertising or analytics. External sources have their own privacy policies. Correction drafts stay here unless you copy and share them.</p></section>
+<section data-page="report"><p>Prepare a note for the beta organizer. You decide what to share. No screenshot or history is included.</p>
+<small id="reportDirection"></small><label>Word or phrase<input id="reportWord" dir="auto" autocomplete="off"></label><label>What should we check?<textarea dir="auto" id="correction" rows="5" maxlength="3000" placeholder="Include the meaning, source or example if relevant."></textarea></label>
+<button id="copyDraft">Copy report</button><p id="draftStatus" role="status"></p></section>
+</dialog>
 <dialog id="panel" aria-label="Sources and preferences"><button id="close" aria-label="Close">×</button><div id="inside"></div></dialog>
 <script type="application/octet-stream" id="data">DATA_HERE</script>
 <script>/*JS*/</script></body></html>

@@ -15,7 +15,7 @@ def build(profile):
     def write(name, obj):
         data = gzip.compress(
             json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(),
-            compresslevel=5,
+            compresslevel=9 if profile == "web" else 5,
             mtime=0,
         )
         file = name + "-" + hashlib.sha256(data).hexdigest()[:16] + ".json.gz"
